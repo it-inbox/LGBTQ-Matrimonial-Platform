@@ -597,15 +597,23 @@ export const MemberProfileDetailPage: React.FC = () => {
 
               {/* UNIFIED PROFILE DETAILS SECTION */}
               <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-8">
-                {/* SECTION 1: ABOUT ME & PERSONAL BIO */}
+                {/* BIO SECTION */}
+                {profile.bio && (
+                  <div className="space-y-3 pb-6 border-b border-slate-100">
+                    <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                      Bio
+                    </h2>
+                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line font-normal">
+                      {profile.bio}
+                    </p>
+                  </div>
+                )}
+
+                {/* SECTION: ABOUT */}
                 <div className="space-y-4">
                   <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                    About {profile.displayName}
+                    About
                   </h2>
-
-                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line font-normal">
-                    {profile.bio || "No biography shared yet. Connect and initiate a conversation to get to know them!"}
-                  </p>
 
                   {/* Basic Details List (Two left-aligned columns matching reference) */}
                   <div className="divide-y divide-slate-100 pt-1">

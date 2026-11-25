@@ -479,16 +479,23 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
             {/* UNIFIED DETAILS SURFACE (Web Typographic Parity) */}
             <View className="p-4">
               <View className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-6">
-                {/* SECTION 1: ABOUT ME & PERSONAL BIO */}
-                <View>
-                  <Text className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2.5">
-                    Basic Details
-                  </Text>
-                  {profile.bio ? (
-                    <Text className="text-xs text-slate-700 leading-relaxed font-normal mb-4">
+                {/* BIO SECTION */}
+                {profile.bio ? (
+                  <View className="pb-5 border-b border-slate-100">
+                    <Text className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2.5">
+                      Bio
+                    </Text>
+                    <Text className="text-xs text-slate-700 leading-relaxed font-normal">
                       {profile.bio}
                     </Text>
-                  ) : null}
+                  </View>
+                ) : null}
+
+                {/* ABOUT / BASIC DETAILS SECTION */}
+                <View>
+                  <Text className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2.5">
+                    About
+                  </Text>
 
                   {/* Basic Details Vertical List (Two left-aligned columns) */}
                   <View className="divide-y divide-slate-100">
