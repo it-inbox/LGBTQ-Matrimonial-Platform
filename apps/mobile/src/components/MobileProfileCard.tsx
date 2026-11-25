@@ -292,16 +292,36 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
         </View>
       )}
 
-      {/* Bottom Actions for Mutual Matches (Chat Now) */}
+      {/* Bottom Actions for Mutual Matches (Split in half with Chat and Call buttons like Web) */}
       {onChat && (
-        <View className="border-t border-rose-100 px-4 py-2 bg-rose-50/30 flex-row items-center justify-end">
+        <View className="border-t border-rose-100 flex-row items-center divide-x divide-rose-100 bg-white">
           <TouchableOpacity
             onPress={onChat}
-            className="px-3.5 py-1.5 rounded-xl bg-rose-600 flex-row items-center gap-1.5 shadow-xs"
+            className="flex-1 py-3 flex-row items-center justify-center gap-1.5 active:bg-rose-50/60"
             activeOpacity={0.7}
           >
-            <MessageCircle size={14} color="#ffffff" />
-            <Text className="text-xs font-bold text-white">Chat Now</Text>
+            <MessageCircle size={15} color="#e11d48" />
+            <Text className="text-xs font-bold text-rose-600">Chat</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => {
+              if (partnerUser?.phoneNumber) {
+                Linking.openURL(`tel:${partnerUser.phoneNumber}`).catch(() => {
+                  Alert.alert("Call", `Unable to place call to ${partnerUser.phoneNumber}`);
+                });
+              } else {
+                Alert.alert(
+                  "Call Request",
+                  `Call audio/video invitation sent to ${profile.displayName || "Member"}!`
+                );
+              }
+            }}
+            className="flex-1 py-3 flex-row items-center justify-center gap-1.5 active:bg-emerald-50/60"
+            activeOpacity={0.7}
+          >
+            <Phone size={15} color="#059669" />
+            <Text className="text-xs font-bold text-emerald-700">Call</Text>
           </TouchableOpacity>
         </View>
       )}

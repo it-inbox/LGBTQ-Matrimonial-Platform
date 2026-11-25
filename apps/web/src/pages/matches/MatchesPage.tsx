@@ -120,7 +120,7 @@ export const MatchesPage: React.FC = () => {
                       headerStatusLeft={
                         formattedDate ? (
                           <span className="text-xs font-semibold text-slate-500">
-                            Connected on {formattedDate}
+                            Matched on {formattedDate}
                           </span>
                         ) : undefined
                       }
@@ -149,7 +149,7 @@ export const MatchesPage: React.FC = () => {
                               className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-rose-600 hover:bg-rose-50 transition-colors font-bold text-xs cursor-pointer group"
                             >
                               <MessageCircle className="w-4 h-4 text-rose-600 group-hover:scale-110 transition-transform" />
-                              <span>Message</span>
+                              <span>Chat</span>
                             </button>
 
                             {match.user?.phoneNumber ? (
@@ -179,7 +179,7 @@ export const MatchesPage: React.FC = () => {
                   );
                 })}
               </div>
-          )}
+            )}
           </div>
         </main>
       </div>
