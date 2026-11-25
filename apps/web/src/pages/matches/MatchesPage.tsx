@@ -117,7 +117,6 @@ export const MatchesPage: React.FC = () => {
                       key={match.interestId}
                       profile={profile}
                       userId={match.user?.id}
-                      badge="matched"
                       headerStatusLeft={
                         formattedDate ? (
                           <span className="text-xs font-semibold text-slate-500">
