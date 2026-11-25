@@ -579,96 +579,20 @@ export const MemberProfileDetailPage: React.FC = () => {
               />
 
               {/* INTERACTION ACTION BAR / BANNER */}
-              {!isOwn && !isBlockedByMe && (
-                hasBlockedMe ? (
-                  <div className="bg-slate-100 rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
-                      <Ban className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-bold text-slate-800 block">
-                        Profile unavailable
-                      </span>
-                      <span className="text-[11px] text-slate-500">
-                        Interactions and messaging with this account are currently unavailable.
-                      </span>
-                    </div>
+              {!isOwn && !isBlockedByMe && hasBlockedMe && (
+                <div className="bg-slate-100 rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                    <Ban className="w-4 h-4" />
                   </div>
-                ) : (
-                  <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="text-xs font-bold text-slate-900 block">
-                        {isMutualMatch
-                          ? "Connected Match! You have mutual interest."
-                          : receivedInterestStatus === "PENDING"
-                            ? `${profile.displayName} sent you an interest!`
-                            : sentInterestStatus === "PENDING"
-                              ? "Interest sent. Waiting for response."
-                              : "Connect with " + profile.displayName}
-                      </span>
-                      <span className="text-[11px] text-slate-500">
-                        {isMutualMatch
-                          ? "Exchange messages directly in real-time."
-                          : "Take the next step towards genuine queer partnership."}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {isMutualMatch ? (
-                        <button
-                          type="button"
-                          onClick={() => navigate("/messages")}
-                          className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md shadow-brand-500/20 flex items-center gap-1.5 transition-all cursor-pointer"
-                        >
-                          <MessageCircle className="w-4 h-4" />
-                          <span>Open Chat</span>
-                        </button>
-                      ) : receivedInterestStatus === "PENDING" ? (
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              respondInterestMutation.mutate({
-                                id: profile.interaction.receivedInterestId,
-                                status: "ACCEPTED",
-                              })
-                            }
-                            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 cursor-pointer"
-                          >
-                            <Check className="w-4 h-4" />
-                            <span>Accept Interest</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              respondInterestMutation.mutate({
-                                id: profile.interaction.receivedInterestId,
-                                status: "DECLINED",
-                              })
-                            }
-                            className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
-                          >
-                            Decline
-                          </button>
-                        </div>
-                      ) : sentInterestStatus === "PENDING" ? (
-                        <span className="px-4 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span>Interest Sent</span>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setIsInterestModalOpen(true)}
-                          className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-600/20 flex items-center gap-1.5 transition-all cursor-pointer"
-                        >
-                          <Heart className="w-4 h-4 fill-current" />
-                          <span>Send Interest</span>
-                        </button>
-                      )}
-                    </div>
+                  <div>
+                    <span className="text-xs font-bold text-slate-800 block">
+                      Profile unavailable
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      Interactions and messaging with this account are currently unavailable.
+                    </span>
                   </div>
-                )
+                </div>
               )}
 
               {/* UNIFIED PROFILE DETAILS SECTION */}
