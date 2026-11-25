@@ -47,14 +47,11 @@ export const AuthScreen: React.FC = () => {
   const [showExistingAccountPrompt, setShowExistingAccountPrompt] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "register">("register");
 
-  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
-
   // Clear inputs on mount
   useEffect(() => {
     setPhoneNumber("");
     setOtp("");
     setOtpSent(false);
-    setDevOtpHint(null);
     setIsRegistering(true);
     setShowNewAccountPrompt(false);
     setShowExistingAccountPrompt(false);
@@ -125,14 +122,10 @@ export const AuthScreen: React.FC = () => {
         setIsRegistering(false);
       }
 
-      const otpResponse = await sendOtp(fullPhone);
+      await sendOtp(fullPhone);
       setShowNewAccountPrompt(false);
       setShowExistingAccountPrompt(false);
       setOtpSent(true);
-      if (otpResponse?.devOtp) {
-        setDevOtpHint(otpResponse.devOtp);
-        setOtp(otpResponse.devOtp);
-      }
     } catch (err: any) {
       if (!err.response) {
         setErrorMsg("Unable to connect to the server. Please check backend connection.");
@@ -467,14 +460,6 @@ export const AuthScreen: React.FC = () => {
                     autoFocus
                   />
                 </View>
-
-                {devOtpHint && (
-                  <View className="mt-2 p-2 bg-amber-50 border border-amber-200 rounded-lg items-center">
-                    <Text className="text-[11px] text-amber-800">
-                      Test Mode Code: <Text className="font-bold">{devOtpHint}</Text> (or <Text className="font-bold">123456</Text>)
-                    </Text>
-                  </View>
-                )}
 
                 <TouchableOpacity
                   onPress={handleLogin}
