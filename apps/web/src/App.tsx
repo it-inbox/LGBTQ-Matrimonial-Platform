@@ -21,6 +21,7 @@ import { SuccessStoriesPage } from "./pages/stories/SuccessStoriesPage";
 import { LoginModal } from "./components/auth/LoginModal";
 import { ChatNotificationToast } from "./components/chat/ChatNotificationToast";
 import { AppLoadingScreen } from "./components/common/AppLoadingScreen";
+import { ScreenWidthGuard } from "./components/layout/ScreenWidthGuard";
 import { useAuthStore } from "./stores/auth.store";
 import { useChatStore } from "./stores/chat.store";
 
@@ -95,9 +96,10 @@ export function App() {
             <LoginModal />
             <ChatNotificationToast />
             <main className="flex-1 min-h-0 overflow-y-auto pb-16 lg:pb-0">
-              <ErrorBoundary>
-                <Routes>
-                  {/* Public Routes */}
+              <ScreenWidthGuard>
+                <ErrorBoundary>
+                  <Routes>
+                    {/* Public Routes */}
                   <Route path="/" element={<PublicLandingRoute />} />
                   <Route path="/login" element={<Navigate to="/" replace />} />
                   <Route
@@ -246,7 +248,8 @@ export function App() {
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </ErrorBoundary>
-            </main>
+            </ScreenWidthGuard>
+          </main>
           </div>
         </BrowserRouter>
       </QueryClientProvider>

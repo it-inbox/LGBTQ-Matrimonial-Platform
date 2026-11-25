@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, Alert, Linking } from "react-native";
 import { Image } from "expo-image";
 import {
   Briefcase,
@@ -13,6 +13,7 @@ import {
   XCircle,
   RotateCcw,
   MessageCircle,
+  Phone,
   Sparkles,
   ImageOff,
 } from "lucide-react-native";
@@ -160,10 +161,10 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
               </Text>
               <View
                 className={`px-2 py-0.5 rounded-full flex-row items-center gap-1 ${onChat || isAccepted
-                    ? "bg-emerald-50 border border-emerald-200"
-                    : isDeclined
-                      ? "bg-rose-50 border border-rose-200"
-                      : "bg-amber-50 border border-amber-200"
+                  ? "bg-emerald-50 border border-emerald-200"
+                  : isDeclined
+                    ? "bg-rose-50 border border-rose-200"
+                    : "bg-amber-50 border border-amber-200"
                   }`}
               >
                 {onChat ? (
@@ -177,12 +178,12 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
                 )}
                 <Text
                   className={`text-[10px] font-bold ${onChat
+                    ? "text-emerald-700"
+                    : isAccepted
                       ? "text-emerald-700"
-                      : isAccepted
-                        ? "text-emerald-700"
-                        : isDeclined
-                          ? "text-rose-600"
-                          : "text-amber-700"
+                      : isDeclined
+                        ? "text-rose-600"
+                        : "text-amber-700"
                     }`}
                 >
                   {onChat ? "Matched" : isAccepted ? "Accepted" : isDeclined ? "Declined" : "Pending"}
