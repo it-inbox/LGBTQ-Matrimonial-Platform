@@ -207,11 +207,10 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
                     key={filter}
                     type="button"
                     onClick={() => setStatusFilter(filter)}
-                    className={`px-3 py-1.5 rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
-                      isSelected
+                    className={`px-3 py-1.5 rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${isSelected
                         ? "bg-slate-900 text-white shadow-2xs"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
+                      }`}
                   >
                     {filter === "ALL" ? "All Requests" : filter.charAt(0) + filter.slice(1).toLowerCase()} ({count})
                   </button>
@@ -234,155 +233,154 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
               </div>
             ) : (
               <div className="space-y-4">
-              {filteredList.map((item: any) => {
-                const targetProfile = currentTab === "received" ? item.requester?.profile : item.target?.profile;
-                if (!targetProfile) return null;
+                {filteredList.map((item: any) => {
+                  const targetProfile = currentTab === "received" ? item.requester?.profile : item.target?.profile;
+                  if (!targetProfile) return null;
 
-                return (
-                  <UniversalProfileCard
-                    key={item.id}
-                    profile={targetProfile}
-                    userId={currentTab === "received" ? item.requester?.id : item.target?.id}
-                    headerStatusLeft={
-                      <span>
-                        {currentTab === "received" ? "Request received on " : "Request sent on "}
-                        {new Date(item.createdAt).toLocaleDateString()}
-                      </span>
-                    }
-                    headerStatusRight={renderStatusBadge(item.status, item.isHidden, item.isRevoked)}
-                    actionsFooter={
-                      currentTab === "received" ? (
-                        item.status === "PENDING" ? (
-                          <>
-                            <button
-                              type="button"
-                              disabled={respondMutation.isPending}
-                              onClick={() =>
-                                respondMutation.mutate({ id: item.id, status: "ACCEPTED" })
-                              }
-                              className="flex-1 flex items-center justify-center gap-1.5 py-2 px-1 text-emerald-600 hover:bg-emerald-50 transition-colors font-bold text-xs cursor-pointer disabled:opacity-50 group"
-                            >
-                              <Check className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
-                              <span>Allow Unblur</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={respondMutation.isPending}
-                              onClick={() =>
-                                respondMutation.mutate({ id: item.id, status: "DECLINED" })
-                              }
-                              className="flex-1 flex items-center justify-center gap-1.5 py-2 px-1 text-rose-600 hover:bg-rose-50 transition-colors font-bold text-xs cursor-pointer disabled:opacity-50 group"
-                            >
-                              <X className="w-4 h-4 text-rose-600 group-hover:scale-110 transition-transform" />
-                              <span>Decline</span>
-                            </button>
-                          </>
-                        ) : (
-                          <div className="flex-1 flex flex-col sm:flex-row items-center justify-between gap-2 py-2 px-3 bg-slate-50/70 rounded-xl">
-                            <div className="text-xs text-slate-600 font-medium text-center sm:text-left">
-                              {item.status === "ACCEPTED" ? (
-                                item.isHidden ? (
-                                  <span className="text-amber-700 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
-                                    <EyeOff className="w-3.5 h-3.5 text-amber-600" />
-                                    <span>Photos temporarily hidden from this member</span>
-                                  </span>
-                                ) : (
-                                  <span className="text-emerald-700 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                    <span>Unblur access active</span>
-                                  </span>
-                                )
-                              ) : item.isRevoked ? (
-                                <span className="text-rose-700 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
-                                  <ShieldBan className="w-3.5 h-3.5 text-rose-600" />
-                                  <span>You revoked photo unblur access for this member.</span>
-                                </span>
-                              ) : (
-                                "You declined this unblur photo request."
-                              )}
-                            </div>
-
-                            {/* Management Actions for ACCEPTED requests */}
-                            {item.status === "ACCEPTED" && (
-                              <div className="flex items-center gap-2 shrink-0">
-                                <button
-                                  type="button"
-                                  disabled={toggleHideMutation.isPending}
-                                  onClick={() =>
-                                    toggleHideMutation.mutate({
-                                      id: item.id,
-                                      isHidden: !item.isHidden,
-                                    })
-                                  }
-                                  className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border ${
-                                    item.isHidden
-                                      ? "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
-                                      : "bg-white hover:bg-slate-100 text-slate-700 border-slate-200"
-                                  }`}
-                                  title={item.isHidden ? "Unhide pictures" : "Temporarily hide pictures"}
-                                >
-                                  {item.isHidden ? (
-                                    <>
-                                      <Eye className="w-3.5 h-3.5 text-amber-600" />
-                                      <span>Unhide Pictures</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <EyeOff className="w-3.5 h-3.5 text-slate-500" />
-                                      <span>Temporarily Hide</span>
-                                    </>
-                                  )}
-                                </button>
-
-                                <button
-                                  type="button"
-                                  disabled={revokeMutation.isPending}
-                                  onClick={() => setRevokingRequest(item)}
-                                  className="px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
-                                  title="Completely revoke photo access"
-                                >
-                                  <ShieldBan className="w-3.5 h-3.5 text-rose-600" />
-                                  <span>Revoke</span>
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        )
-                      ) : (
-                        <div className="flex-1 flex flex-col sm:flex-row items-center justify-between gap-2 px-4 py-2">
-                          <span className="text-slate-600 font-medium text-xs truncate">
-                            {item.status === "ACCEPTED"
-                              ? item.isHidden
-                                ? "Member has temporarily hidden their photos."
-                                : "Member approved your request! Their original photos are visible."
-                              : item.isRevoked
-                              ? "Member revoked your unblur request."
-                              : item.status === "DECLINED"
-                              ? "Member declined your unblur request."
-                              : "Waiting for the member to approve photo access."}
-                          </span>
-                          <div className="flex items-center gap-2 shrink-0">
-                            {renderStatusBadge(item.status, item.isHidden, item.isRevoked)}
-                            {item.status === "PENDING" && (
+                  return (
+                    <UniversalProfileCard
+                      key={item.id}
+                      profile={targetProfile}
+                      userId={currentTab === "received" ? item.requester?.id : item.target?.id}
+                      headerStatusLeft={
+                        <span>
+                          {currentTab === "received" ? "Received on " : "Sent on "}
+                          {new Date(item.createdAt).toLocaleDateString()}
+                        </span>
+                      }
+                      headerStatusRight={renderStatusBadge(item.status, item.isHidden, item.isRevoked)}
+                      actionsFooter={
+                        currentTab === "received" ? (
+                          item.status === "PENDING" ? (
+                            <>
                               <button
                                 type="button"
-                                disabled={unsendPhotoMutation.isPending}
-                                onClick={() => setUnsendPhotoTarget(item)}
-                                className="px-2.5 py-1 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
-                                title="Unsend unblur request"
+                                disabled={respondMutation.isPending}
+                                onClick={() =>
+                                  respondMutation.mutate({ id: item.id, status: "ACCEPTED" })
+                                }
+                                className="flex-1 flex items-center justify-center gap-1.5 py-2 px-1 text-emerald-600 hover:bg-emerald-50 transition-colors font-bold text-xs cursor-pointer disabled:opacity-50 group"
                               >
-                                Unsend
+                                <Check className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
+                                <span>Allow Unblur</span>
                               </button>
-                            )}
+                              <button
+                                type="button"
+                                disabled={respondMutation.isPending}
+                                onClick={() =>
+                                  respondMutation.mutate({ id: item.id, status: "DECLINED" })
+                                }
+                                className="flex-1 flex items-center justify-center gap-1.5 py-2 px-1 text-rose-600 hover:bg-rose-50 transition-colors font-bold text-xs cursor-pointer disabled:opacity-50 group"
+                              >
+                                <X className="w-4 h-4 text-rose-600 group-hover:scale-110 transition-transform" />
+                                <span>Decline</span>
+                              </button>
+                            </>
+                          ) : (
+                            <div className="flex-1 flex flex-col sm:flex-row items-center justify-between gap-2 py-2 px-3 bg-slate-50/70 rounded-xl">
+                              <div className="text-xs text-slate-600 font-medium text-center sm:text-left">
+                                {item.status === "ACCEPTED" ? (
+                                  item.isHidden ? (
+                                    <span className="text-amber-700 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
+                                      <EyeOff className="w-3.5 h-3.5 text-amber-600" />
+                                      <span>Photos temporarily hidden from this member</span>
+                                    </span>
+                                  ) : (
+                                    <span className="text-emerald-700 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
+                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                      <span>Unblur access active</span>
+                                    </span>
+                                  )
+                                ) : item.isRevoked ? (
+                                  <span className="text-rose-700 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
+                                    <ShieldBan className="w-3.5 h-3.5 text-rose-600" />
+                                    <span>You revoked photo unblur access for this member.</span>
+                                  </span>
+                                ) : (
+                                  "You declined this unblur photo request."
+                                )}
+                              </div>
+
+                              {/* Management Actions for ACCEPTED requests */}
+                              {item.status === "ACCEPTED" && (
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <button
+                                    type="button"
+                                    disabled={toggleHideMutation.isPending}
+                                    onClick={() =>
+                                      toggleHideMutation.mutate({
+                                        id: item.id,
+                                        isHidden: !item.isHidden,
+                                      })
+                                    }
+                                    className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border ${item.isHidden
+                                        ? "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
+                                        : "bg-white hover:bg-slate-100 text-slate-700 border-slate-200"
+                                      }`}
+                                    title={item.isHidden ? "Unhide pictures" : "Temporarily hide pictures"}
+                                  >
+                                    {item.isHidden ? (
+                                      <>
+                                        <Eye className="w-3.5 h-3.5 text-amber-600" />
+                                        <span>Unhide Pictures</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <EyeOff className="w-3.5 h-3.5 text-slate-500" />
+                                        <span>Temporarily Hide</span>
+                                      </>
+                                    )}
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    disabled={revokeMutation.isPending}
+                                    onClick={() => setRevokingRequest(item)}
+                                    className="px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
+                                    title="Completely revoke photo access"
+                                  >
+                                    <ShieldBan className="w-3.5 h-3.5 text-rose-600" />
+                                    <span>Revoke</span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )
+                        ) : (
+                          <div className="flex-1 flex flex-col sm:flex-row items-center justify-between gap-2 px-4 py-2">
+                            <span className="text-slate-600 font-medium text-xs truncate">
+                              {item.status === "ACCEPTED"
+                                ? item.isHidden
+                                  ? "Member has temporarily hidden their photos."
+                                  : "Member approved your request! Their original photos are visible."
+                                : item.isRevoked
+                                  ? "Member revoked your unblur request."
+                                  : item.status === "DECLINED"
+                                    ? "Member declined your unblur request."
+                                    : "Waiting for the member to approve photo access."}
+                            </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              {renderStatusBadge(item.status, item.isHidden, item.isRevoked)}
+                              {item.status === "PENDING" && (
+                                <button
+                                  type="button"
+                                  disabled={unsendPhotoMutation.isPending}
+                                  onClick={() => setUnsendPhotoTarget(item)}
+                                  className="px-2.5 py-1 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                                  title="Unsend unblur request"
+                                >
+                                  Unsend
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      )
-                    }
-                  />
-                );
-              })}
-            </div>
-          )}
+                        )
+                      }
+                    />
+                  );
+                })}
+              </div>
+            )}
           </div>
         </main>
       </div>

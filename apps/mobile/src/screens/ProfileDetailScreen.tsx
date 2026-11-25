@@ -297,7 +297,7 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
         ) : (
           <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 110 }}>
             {/* HERO PHOTO CAROUSEL */}
-            <View className="w-full bg-slate-900 relative" style={{ height: Math.min(Math.round(SCREEN_WIDTH * 0.72), 600) }}>
+            <View className="w-full bg-slate-900 relative" style={{ height: Math.round(SCREEN_WIDTH * 0.75) }}>
               {currentPhoto?.url || profile.photoUrl ? (
                 <Image
                   source={{ uri: currentPhoto?.url || profile.photoUrl }}
@@ -328,11 +328,10 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                     if (!activityStatus) return null;
                     return (
                       <View
-                        className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 shadow-xs ${
-                          activityStatus.isActiveRecently
-                            ? "bg-emerald-500/90"
-                            : "bg-slate-800/85"
-                        }`}
+                        className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 shadow-xs ${activityStatus.isActiveRecently
+                          ? "bg-emerald-500/90"
+                          : "bg-slate-800/85"
+                          }`}
                       >
                         {activityStatus.isActiveRecently && (
                           <View className="w-1.5 h-1.5 rounded-full bg-white" />
@@ -345,13 +344,12 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                   })()}
                   {profile.outnessStatus && (
                     <View
-                      className={`px-2.5 py-1 rounded-full shadow-xs ${
-                        profile.outnessStatus === "DISCREET_NOT_OUT"
-                          ? "bg-amber-500/90"
-                          : profile.outnessStatus === "OUT_TO_SELECT_FEW"
-                            ? "bg-slate-700/90"
-                            : "bg-teal-500/90"
-                      }`}
+                      className={`px-2.5 py-1 rounded-full shadow-xs ${profile.outnessStatus === "DISCREET_NOT_OUT"
+                        ? "bg-amber-500/90"
+                        : profile.outnessStatus === "OUT_TO_SELECT_FEW"
+                          ? "bg-slate-700/90"
+                          : "bg-teal-500/90"
+                        }`}
                     >
                       <Text className="text-white text-[10px] font-bold">
                         {profile.outnessStatus === "DISCREET_NOT_OUT"

@@ -318,8 +318,8 @@ export const DiscoveryFeedPage: React.FC = () => {
                 type="button"
                 onClick={openFilterModal}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-semibold shrink-0 shadow-xs cursor-pointer transition-colors ${activeFilterCount > 0
-                    ? "bg-rose-600 text-white border border-rose-600"
-                    : "bg-white border border-slate-200 hover:border-slate-300 text-slate-700"
+                  ? "bg-rose-600 text-white border border-rose-600"
+                  : "bg-white border border-slate-200 hover:border-slate-300 text-slate-700"
                   }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -337,8 +337,8 @@ export const DiscoveryFeedPage: React.FC = () => {
                   key={pill}
                   onClick={() => setActiveQuickFilter(pill)}
                   className={`px-3 py-1.5 rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${activeQuickFilter === pill
-                      ? "bg-slate-900 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                 >
                   {pill}
@@ -646,8 +646,8 @@ export const DiscoveryFeedPage: React.FC = () => {
                                 setNationalitySearchInput("");
                               }}
                               className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${isSelected
-                                  ? "bg-rose-50 text-rose-700 font-bold"
-                                  : "text-slate-700 hover:bg-slate-50"
+                                ? "bg-rose-50 text-rose-700 font-bold"
+                                : "text-slate-700 hover:bg-slate-50"
                                 }`}
                             >
                               <span>{c.name}</span>
@@ -730,8 +730,8 @@ export const DiscoveryFeedPage: React.FC = () => {
                         type="button"
                         onClick={() => toggleFilter(selectedReligions, setSelectedReligions, rel)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer ${isSelected
-                            ? "bg-rose-600 border-rose-600 text-white font-semibold shadow-xs"
-                            : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:border-slate-300"
+                          ? "bg-rose-600 border-rose-600 text-white font-semibold shadow-xs"
+                          : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:border-slate-300"
                           }`}
                       >
                         {rel}
@@ -766,8 +766,8 @@ export const DiscoveryFeedPage: React.FC = () => {
                         type="button"
                         onClick={() => toggleFilter(selectedMaritalStatuses, setSelectedMaritalStatuses, status)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer ${isSelected
-                            ? "bg-rose-600 border-rose-600 text-white font-semibold shadow-xs"
-                            : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:border-slate-300"
+                          ? "bg-rose-600 border-rose-600 text-white font-semibold shadow-xs"
+                          : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:border-slate-300"
                           }`}
                       >
                         {status}

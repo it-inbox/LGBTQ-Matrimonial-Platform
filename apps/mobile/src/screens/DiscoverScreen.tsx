@@ -349,16 +349,6 @@ export const DiscoverScreen: React.FC<{
                     {item.education}
                   </Text>
                 ) : null}
-
-                {/* Bio snippet */}
-                {item.bio ? (
-                  <Text
-                    numberOfLines={1}
-                    className="text-[11px] text-slate-500 italic mt-1"
-                  >
-                    "{item.bio}"
-                  </Text>
-                ) : null}
               </View>
             </View>
           </TouchableOpacity>
