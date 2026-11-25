@@ -336,9 +336,13 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                   <View className="w-12 h-12 rounded-2xl bg-white/20 items-center justify-center mb-2">
                     <Lock size={22} color="#ffffff" />
                   </View>
-                  <Text className="text-white font-bold text-sm text-center">Photo Protected</Text>
+                  <Text className="text-white font-bold text-sm text-center">
+                    {profile.photoVisibility === "MUTUAL_MATCHES_ONLY"
+                      ? "Matches Only"
+                      : "Photo Protected"}
+                  </Text>
                   <Text className="text-white/80 text-[11px] text-center mt-1 max-w-xs leading-4">
-                    Photos are blurred according to privacy shield preferences.
+                    Photos are private. Request access to view.
                   </Text>
 
                   {photoAccessStatus === "PENDING" ? (

@@ -108,14 +108,12 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
               <Lock className="w-5 h-5" />
             </div>
             <h2 className="text-sm font-bold text-white">
-              {photoVisibility === "REQUEST_REQUIRED"
-                ? "Requires Approval"
-                : photoVisibility === "MUTUAL_MATCHES_ONLY"
-                  ? "Matches Only"
-                  : "Photo Shield Active"}
+              {photoVisibility === "MUTUAL_MATCHES_ONLY"
+                ? "Matches Only"
+                : "Photo Protected"}
             </h2>
             <p className="text-[11px] text-slate-300 mt-1 mb-3">
-              {displayName} maintains private photos. Send a request to view clear original pictures.
+              Photos are private. Request access to view.
             </p>
             {shieldContent ? (
               shieldContent
