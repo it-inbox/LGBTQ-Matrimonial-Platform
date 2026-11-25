@@ -30,7 +30,7 @@ import {
   ImageOff,
 } from "lucide-react-native";
 import { DiscoveryFilterModal, DiscoveryFilters } from "../components/DiscoveryFilterModal";
-import { formatActivityStatus } from "@everpride/shared";
+import { formatActivityStatus, formatOutnessStatus } from "@everpride/shared";
 
 import { ProfileDetailScreen } from "./ProfileDetailScreen";
 
@@ -177,29 +177,6 @@ export const DiscoverScreen: React.FC<{
       setAppliedSearchQuery("");
     };
 
-    const getOutnessBadge = (status?: string | null) => {
-      switch (status) {
-        case "DISCREET_NOT_OUT":
-          return {
-            label: "Discreet",
-            bg: "bg-amber-100",
-            text: "text-amber-800",
-          };
-        case "OUT_TO_SELECT_FEW":
-          return {
-            label: "Out to friends",
-            bg: "bg-blue-100",
-            text: "text-blue-800",
-          };
-        default:
-          return {
-            label: "Openly Out",
-            bg: "bg-emerald-100",
-            text: "text-emerald-800",
-          };
-      }
-    };
-
     // Render an individual horizontal profile card matching the web-mobile design
     const renderProfileCard = ({ item }: { item: any }) => {
       const primaryPhoto =
@@ -212,7 +189,30 @@ export const DiscoverScreen: React.FC<{
 
       const isBlurred = primaryPhoto?.isBlurred ?? false;
       const age = calculateAge(item.dateOfBirth) || item.age;
-      const outness = getOutnessBadge(item.outnessStatus);
+
+      const formatHeight = (heightCm?: number | null) => {
+        if (!heightCm) return null;
+        const totalInches = heightCm / 2.54;
+        const feet = Math.floor(totalInches / 12);
+        const inches = Math.round(totalInches % 12);
+        return `${feet}ft ${inches}in`;
+      };
+
+      const identityRow = [
+        item.gender?.replace(/_/g, " "),
+        item.orientation,
+        formatOutnessStatus(item.outnessStatus),
+      ]
+        .filter(Boolean)
+        .join(" • ");
+
+      const locationString = [item.city, item.country || item.state].filter(Boolean).join(", ");
+      const heightLocationRow = [
+        formatHeight(item.heightCm),
+        locationString,
+      ]
+        .filter(Boolean)
+        .join(" • ");
 
       return (
         <View className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm mb-4">
@@ -266,35 +266,23 @@ export const DiscoverScreen: React.FC<{
                   </TouchableOpacity>
                 </View>
               )}
-
-              {/* Outness Badge (Top Right of Photo, always rendered over blur) */}
-              {item.outnessStatus && (
-                <View
-                  style={{ zIndex: 20, elevation: 5 }}
-                  className={`absolute top-2 right-2 px-2 py-0.5 rounded-full ${outness.bg}`}
-                >
-                  <Text className={`text-[10px] font-bold ${outness.text}`}>
-                    {outness.label}
-                  </Text>
-                </View>
-              )}
             </View>
 
             {/* Right Details Container */}
             <View className="p-3.5 flex-1 min-w-0 justify-between">
               <View>
-                {/* Active status */}
+                {/* Row 1: Note (Active status) */}
                 {(() => {
                   const activityStatus = formatActivityStatus(item.lastActiveAt || item.updatedAt);
                   if (!activityStatus) return null;
                   return (
-                    <Text className="text-slate-500 text-[11px] font-semibold mb-1">
+                    <Text className="text-slate-500 text-[11px] font-semibold mb-1" numberOfLines={1}>
                       {activityStatus.label}
                     </Text>
                   );
                 })()}
 
-                {/* Name & Age with Web Typography */}
+                {/* Row 2: Name & Age */}
                 <Text
                   numberOfLines={1}
                   className="text-base font-bold text-slate-900 tracking-tight"
@@ -303,59 +291,64 @@ export const DiscoverScreen: React.FC<{
                   {age ? (
                     <Text className="font-medium text-slate-600">, {age}</Text>
                   ) : null}
-                  {item.pronouns ? (
-                    <Text className="text-xs font-normal text-slate-400">
-                      {" "}
-                      ({item.pronouns})
-                    </Text>
-                  ) : null}
                 </Text>
 
-                {/* Gender & Orientation */}
-                <Text
-                  numberOfLines={1}
-                  className="text-xs font-semibold text-rose-600 uppercase mt-0.5"
-                >
-                  {item.gender?.replace(/_/g, " ") || "MAN"} •{" "}
-                  {item.orientation || "GAY"}
-                </Text>
+                {/* Row 3: (Pronouns) */}
+                {item.pronouns ? (
+                  <Text className="text-xs font-normal text-slate-400" numberOfLines={1}>
+                    ({item.pronouns})
+                  </Text>
+                ) : null}
 
-                {/* Location & Religion */}
-                <Text
-                  numberOfLines={1}
-                  className="text-xs text-slate-600 font-medium mt-1.5"
-                >
-                  {item.heightCm
-                    ? `${Math.floor(item.heightCm / 30.48)}ft ${Math.round(
-                      (item.heightCm % 30.48) / 2.54
-                    )}in • `
-                    : ""}
-                  {[item.city, item.state].filter(Boolean).join(", ") || "India"}
-                  {item.religion ? ` • ${item.religion}` : ""}
-                </Text>
-
-                {/* Profession & Income */}
-                <View className="flex-row items-center mt-1">
-                  <Briefcase size={12} color="#94a3b8" />
+                {/* Row 4: Gender • Sexual Orientation • Outness Status */}
+                {identityRow ? (
                   <Text
                     numberOfLines={1}
-                    className="text-xs text-slate-600 ml-1.5 flex-1"
+                    className="text-xs font-semibold text-rose-600 uppercase mt-0.5"
                   >
-                    {item.profession || item.occupation || "Professional"}
+                    {identityRow}
                   </Text>
-                </View>
+                ) : null}
 
-                {/* Education & Marital Status */}
-                <View className="flex-row items-center mt-1">
-                  <GraduationCap size={12} color="#94a3b8" />
+                {/* Row 5: Height • City, Country */}
+                {heightLocationRow ? (
                   <Text
                     numberOfLines={1}
-                    className="text-xs text-slate-600 ml-1.5 flex-1"
+                    className="text-xs text-slate-600 font-medium mt-1"
                   >
-                    {item.education || "Graduate"}
-                    {item.maritalStatus ? ` • ${item.maritalStatus}` : ""}
+                    {heightLocationRow}
                   </Text>
-                </View>
+                ) : null}
+
+                {/* Row 6: Marital Status */}
+                {item.maritalStatus ? (
+                  <Text
+                    numberOfLines={1}
+                    className="text-xs text-slate-600 mt-0.5"
+                  >
+                    {item.maritalStatus.replace(/_/g, " ")}
+                  </Text>
+                ) : null}
+
+                {/* Row 7: Profession */}
+                {(item.profession || item.occupation) ? (
+                  <Text
+                    numberOfLines={1}
+                    className="text-xs text-slate-600 mt-0.5"
+                  >
+                    {item.profession || item.occupation}
+                  </Text>
+                ) : null}
+
+                {/* Row 8: Education */}
+                {item.education ? (
+                  <Text
+                    numberOfLines={1}
+                    className="text-xs text-slate-600 mt-0.5"
+                  >
+                    {item.education}
+                  </Text>
+                ) : null}
 
                 {/* Bio snippet */}
                 {item.bio ? (

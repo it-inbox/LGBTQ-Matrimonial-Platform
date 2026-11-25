@@ -49,3 +49,23 @@ export function formatActivityStatus(date?: string | Date | null): ActivityStatu
   const formattedDate = d.toLocaleDateString("en-GB"); // DD/MM/YYYY
   return { label: `Last active on ${formattedDate}`, isActiveRecently: false };
 }
+
+/**
+ * Standardize outness status label across platforms:
+ * - "OUT_TO_ALL" -> "Openly Out"
+ * - "OUT_TO_SELECT_FEW" -> "Out to select few"
+ * - "DISCREET_NOT_OUT" -> "Not out"
+ */
+export function formatOutnessStatus(status?: string | null): string {
+  if (!status) return "";
+  switch (status) {
+    case "OUT_TO_ALL":
+      return "Openly Out";
+    case "OUT_TO_SELECT_FEW":
+      return "Out to select few";
+    case "DISCREET_NOT_OUT":
+      return "Not out";
+    default:
+      return status.replace(/_/g, " ");
+  }
+}

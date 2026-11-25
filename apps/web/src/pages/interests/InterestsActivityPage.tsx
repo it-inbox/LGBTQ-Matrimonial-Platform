@@ -178,7 +178,6 @@ export const InterestsActivityPage: React.FC<InterestsActivityPageProps> = ({
                       key={item.id}
                       profile={targetProfile}
                       userId={currentTab === "received" ? item.sender?.id : item.receiver?.id}
-                      badge="outness"
                       headerStatusLeft={
                         <span>
                           {currentTab === "received" ? "Received on " : "Sent on "}

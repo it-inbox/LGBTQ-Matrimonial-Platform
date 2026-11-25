@@ -17,6 +17,7 @@ import {
   Sparkles,
   ImageOff,
 } from "lucide-react-native";
+import { formatOutnessStatus } from "@everpride/shared";
 
 export interface MobileProfileCardProps {
   item: any;
@@ -86,8 +87,15 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
 
   const vitalsText = [
     formatHeight(profile.heightCm),
-    [profile.city, profile.state].filter(Boolean).join(", "),
-    profile.religion,
+    [profile.city, profile.country || profile.state].filter(Boolean).join(", "),
+  ]
+    .filter(Boolean)
+    .join(" • ");
+
+  const identityText = [
+    profile.gender?.replace(/_/g, " "),
+    profile.orientation,
+    formatOutnessStatus(profile.outnessStatus),
   ]
     .filter(Boolean)
     .join(" • ");
@@ -149,7 +157,7 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
         {/* Right Details Container */}
         <View className="flex-1 p-3.5 justify-between">
           <View>
-            {/* Header: Date + Status Badge */}
+            {/* Row 1: Header Note & Badge (omit "Matched" badge in Matches) */}
             <View className="flex-row items-center justify-between mb-1 gap-1">
               <Text className="text-[11px] font-medium text-slate-500 flex-1" numberOfLines={1}>
                 {onChat
@@ -159,89 +167,83 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
                     : "Sent on "}
                 {formattedDate}
               </Text>
-              <View
-                className={`px-2 py-0.5 rounded-full flex-row items-center gap-1 ${onChat || isAccepted
-                  ? "bg-emerald-50 border border-emerald-200"
-                  : isDeclined
-                    ? "bg-rose-50 border border-rose-200"
-                    : "bg-amber-50 border border-amber-200"
-                  }`}
-              >
-                {onChat ? (
-                  <Sparkles size={10} color="#059669" />
-                ) : isAccepted ? (
-                  <CheckCircle2 size={10} color="#059669" />
-                ) : isDeclined ? (
-                  <XCircle size={10} color="#e11d48" />
-                ) : (
-                  <Clock size={10} color="#d97706" />
-                )}
-                <Text
-                  className={`text-[10px] font-bold ${onChat
-                    ? "text-emerald-700"
-                    : isAccepted
+              {!onChat && (
+                <View
+                  className={`px-2 py-0.5 rounded-full flex-row items-center gap-1 ${isAccepted
+                    ? "bg-emerald-50 border border-emerald-200"
+                    : isDeclined
+                      ? "bg-rose-50 border border-rose-200"
+                      : "bg-amber-50 border border-amber-200"
+                    }`}
+                >
+                  {isAccepted ? (
+                    <CheckCircle2 size={10} color="#059669" />
+                  ) : isDeclined ? (
+                    <XCircle size={10} color="#e11d48" />
+                  ) : (
+                    <Clock size={10} color="#d97706" />
+                  )}
+                  <Text
+                    className={`text-[10px] font-bold ${isAccepted
                       ? "text-emerald-700"
                       : isDeclined
                         ? "text-rose-600"
                         : "text-amber-700"
-                    }`}
-                >
-                  {onChat ? "Matched" : isAccepted ? "Accepted" : isDeclined ? "Declined" : "Pending"}
-                </Text>
-              </View>
+                      }`}
+                  >
+                    {isAccepted ? "Accepted" : isDeclined ? "Declined" : "Pending"}
+                  </Text>
+                </View>
+              )}
             </View>
 
-            {/* Name & Age */}
+            {/* Row 2: Name & Age */}
             <Text className="text-base font-extrabold text-slate-900" numberOfLines={1}>
               {profile.displayName || profile.name || "Member"}
               {age ? `, ${age}` : ""}
             </Text>
 
-            {/* Gender • Orientation */}
-            {(profile.gender || profile.orientation) && (
-              <Text className="text-[11px] font-bold text-rose-600 tracking-wide mt-0.5 uppercase" numberOfLines={1}>
-                {[profile.gender?.replace(/_/g, " "), profile.orientation]
-                  .filter(Boolean)
-                  .join(" • ")}
+            {/* Row 3: (Pronouns) */}
+            {profile.pronouns ? (
+              <Text className="text-xs font-normal text-slate-400" numberOfLines={1}>
+                ({profile.pronouns})
               </Text>
-            )}
+            ) : null}
 
-            {/* Vitals row */}
+            {/* Row 4: Gender • Sexual Orientation • Outness Status */}
+            {identityText ? (
+              <Text className="text-[11px] font-bold text-rose-600 tracking-wide mt-0.5 uppercase" numberOfLines={1}>
+                {identityText}
+              </Text>
+            ) : null}
+
+            {/* Row 5: Height • City, Country */}
             {vitalsText ? (
               <Text className="text-[11px] text-slate-600 font-medium mt-1" numberOfLines={1}>
                 {vitalsText}
               </Text>
             ) : null}
 
-            {/* Profession */}
-            {profile.profession && (
-              <View className="flex-row items-center gap-1.5 mt-1">
-                <Briefcase size={12} color="#94a3b8" />
-                <Text className="text-[11px] text-slate-600 flex-1" numberOfLines={1}>
-                  {profile.profession}
-                </Text>
-              </View>
-            )}
+            {/* Row 6: Marital Status */}
+            {profile.maritalStatus ? (
+              <Text className="text-[11px] text-slate-600 mt-0.5" numberOfLines={1}>
+                {profile.maritalStatus.replace(/_/g, " ")}
+              </Text>
+            ) : null}
 
-            {/* Education & Marital Status */}
-            <View className="flex-row items-center gap-3 mt-1 flex-wrap">
-              {profile.education && (
-                <View className="flex-row items-center gap-1">
-                  <GraduationCap size={12} color="#94a3b8" />
-                  <Text className="text-[11px] text-slate-600" numberOfLines={1}>
-                    {profile.education}
-                  </Text>
-                </View>
-              )}
-              {profile.maritalStatus && (
-                <View className="flex-row items-center gap-1">
-                  <Heart size={12} color="#94a3b8" />
-                  <Text className="text-[11px] text-slate-600" numberOfLines={1}>
-                    {profile.maritalStatus.replace(/_/g, " ")}
-                  </Text>
-                </View>
-              )}
-            </View>
+            {/* Row 7: Profession */}
+            {profile.profession ? (
+              <Text className="text-[11px] text-slate-600 mt-0.5" numberOfLines={1}>
+                {profile.profession}
+              </Text>
+            ) : null}
+
+            {/* Row 8: Education */}
+            {profile.education ? (
+              <Text className="text-[11px] text-slate-600 mt-0.5" numberOfLines={1}>
+                {profile.education}
+              </Text>
+            ) : null}
           </View>
         </View>
       </TouchableOpacity>

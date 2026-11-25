@@ -1,13 +1,9 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Heart,
-  Briefcase,
-  GraduationCap,
-  Sparkles,
   ChevronRight,
 } from "lucide-react";
-import { Badge } from "../ui/Badge";
+import { formatOutnessStatus } from "@everpride/shared";
 import { ProfileAvatarWithShield } from "../ui/ProfileAvatarWithShield";
 
 export interface ProfileCardData {
@@ -22,6 +18,7 @@ export interface ProfileCardData {
   heightCm?: number | null;
   city?: string | null;
   state?: string | null;
+  country?: string | null;
   religion?: string | null;
   profession?: string | null;
   education?: string | null;
@@ -56,7 +53,6 @@ export const UniversalProfileCard: React.FC<UniversalProfileCardProps> = ({
   messageSnippet,
   actionsFooter,
   onRequestUnblur,
-  badge = "outness",
 }) => {
   const navigate = useNavigate();
 
@@ -86,28 +82,29 @@ export const UniversalProfileCard: React.FC<UniversalProfileCardProps> = ({
   const isBlurred = primaryPhoto?.isBlurred ?? false;
   const age = calculateAge(profile.dateOfBirth);
 
-  const getOutnessBadge = (status?: string | null) => {
-    switch (status) {
-      case "DISCREET_NOT_OUT":
-        return (
-          <Badge variant="warning" size="sm">
-            Discreet
-          </Badge>
-        );
-      case "OUT_TO_SELECT_FEW":
-        return (
-          <Badge variant="neutral" size="sm">
-            Out to friends
-          </Badge>
-        );
-      default:
-        return (
-          <Badge variant="success" size="sm">
-            Openly Out
-          </Badge>
-        );
-    }
+  const formatHeight = (heightCm?: number | null) => {
+    if (!heightCm) return null;
+    const totalInches = heightCm / 2.54;
+    const feet = Math.floor(totalInches / 12);
+    const inches = Math.round(totalInches % 12);
+    return `${feet}ft ${inches}in`;
   };
+
+  const identityRow = [
+    profile.gender?.replace(/_/g, " "),
+    profile.orientation,
+    formatOutnessStatus(profile.outnessStatus),
+  ]
+    .filter(Boolean)
+    .join(" • ");
+
+  const locationString = [profile.city, profile.country || profile.state].filter(Boolean).join(", ");
+  const heightLocationRow = [
+    formatHeight(profile.heightCm),
+    locationString,
+  ]
+    .filter(Boolean)
+    .join(" • ");
 
   return (
     <div
@@ -123,21 +120,12 @@ export const UniversalProfileCard: React.FC<UniversalProfileCardProps> = ({
         photoCount={profile.photos?.length}
         onRequestUnblur={onRequestUnblur}
         className="w-36 xs:w-44 sm:w-56 md:w-60 h-full shrink-0"
-        topContent={
-          badge === "matched" ? (
-            <Badge variant="success" size="sm" icon={<Sparkles className="w-2.5 h-2.5" />}>
-              Matched
-            </Badge>
-          ) : badge === "outness" && profile.outnessStatus ? (
-            getOutnessBadge(profile.outnessStatus)
-          ) : null
-        }
       />
 
       {/* Details Container */}
       <div className="p-3 sm:p-5 flex-1 min-w-0 flex flex-col justify-between h-full overflow-hidden">
         <div className="min-w-0">
-          {/* Header Status Bar */}
+          {/* Row 1: Header Status Bar (Note on left, Badge on right) */}
           {(headerStatusLeft || headerStatusRight) && (
             <div className="flex items-center justify-between mb-1 gap-1.5 flex-wrap">
               <div className="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">
@@ -147,55 +135,54 @@ export const UniversalProfileCard: React.FC<UniversalProfileCardProps> = ({
             </div>
           )}
 
-          {/* Name & Age with Display Typography */}
-          <h2 className="text-base sm:text-lg font-display font-bold text-slate-900 flex items-center gap-2 flex-wrap group-hover:text-brand-600 transition-colors tracking-tight">
-            <span>{profile.displayName || "Member"}</span>
-            {age ? <span className="font-sans font-medium text-slate-600">, {age}</span> : ""}
-            {profile.pronouns && (
-              <span className="text-xs font-normal text-slate-400">
-                ({profile.pronouns})
-              </span>
-            )}
-            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all ml-auto hidden sm:block" />
+          {/* Row 2: Name & Age */}
+          <h2 className="text-base sm:text-lg font-display font-bold text-slate-900 flex items-center gap-1.5 group-hover:text-brand-600 transition-colors tracking-tight truncate">
+            <span className="truncate">{profile.displayName || "Member"}</span>
+            {age ? <span className="font-sans font-medium text-slate-600 shrink-0">, {age}</span> : ""}
+            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all ml-auto hidden sm:block shrink-0" />
           </h2>
 
-          {/* Sexual / Gender Identity */}
-          <p className="text-xs font-semibold text-brand-600 mb-1.5 truncate">
-            {profile.gender?.replace(/_/g, " ")} • {profile.orientation}
-          </p>
-
-          {/* Vitals row */}
-          <div className="space-y-1 text-xs text-slate-600 mb-1.5">
-            <p className="flex items-center gap-1.5 text-slate-700 font-medium flex-wrap">
-              {profile.heightCm
-                ? `${Math.floor(profile.heightCm / 30.48)}ft ${Math.round(
-                  (profile.heightCm % 30.48) / 2.54
-                )}in • `
-                : ""}
-              {profile.city && <span>{profile.city}</span>}
-              {profile.state && <span>, {profile.state}</span>}
-              {profile.religion && (
-                <>
-                  <span>•</span>
-                  <span className="text-slate-500">{profile.religion}</span>
-                </>
-              )}
+          {/* Row 3: (Pronouns) */}
+          {profile.pronouns && (
+            <p className="text-xs font-normal text-slate-400 -mt-0.5 mb-1 truncate">
+              ({profile.pronouns})
             </p>
-            <div className="flex items-center gap-1.5 text-slate-600 flex-wrap">
-              <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span className="truncate max-w-[200px]">{profile.profession || "Professional"}</span>
-            </div>
-            <div className="flex items-center gap-4 text-slate-600 flex-wrap">
-              <div className="flex items-center gap-1.5">
-                <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="truncate max-w-[180px]">{profile.education || "Graduate"}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Heart className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="truncate">{profile.maritalStatus || "Never Married"}</span>
-              </div>
-            </div>
-          </div>
+          )}
+
+          {/* Row 4: Gender • Sexual Orientation • Outness Status */}
+          {identityRow && (
+            <p className="text-xs font-semibold text-rose-600 tracking-wide uppercase truncate mt-0.5">
+              {identityRow}
+            </p>
+          )}
+
+          {/* Row 5: Height • City, Country */}
+          {heightLocationRow && (
+            <p className="text-xs text-slate-600 font-medium truncate mt-1">
+              {heightLocationRow}
+            </p>
+          )}
+
+          {/* Row 6: Marital Status */}
+          {profile.maritalStatus && (
+            <p className="text-xs text-slate-600 truncate mt-0.5">
+              {profile.maritalStatus.replace(/_/g, " ")}
+            </p>
+          )}
+
+          {/* Row 7: Profession */}
+          {profile.profession && (
+            <p className="text-xs text-slate-600 truncate mt-0.5">
+              {profile.profession}
+            </p>
+          )}
+
+          {/* Row 8: Education */}
+          {profile.education && (
+            <p className="text-xs text-slate-600 truncate mt-0.5">
+              {profile.education}
+            </p>
+          )}
 
           {messageSnippet && (
             <div className="text-xs italic text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100 mt-1 truncate max-w-full">

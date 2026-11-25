@@ -419,7 +419,6 @@ export const DiscoveryFeedPage: React.FC = () => {
                       key={profile.id}
                       profile={profile}
                       userId={profile.userId || profile.id}
-                      badge="outness"
                       headerStatusLeft={
                         activityStatus ? (
                           <span className="text-xs font-semibold text-slate-500">

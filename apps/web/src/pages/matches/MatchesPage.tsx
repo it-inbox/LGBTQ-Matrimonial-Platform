@@ -129,11 +129,7 @@ export const MatchesPage: React.FC = () => {
                           <Badge variant="danger" icon={<Ban className="w-3.5 h-3.5" />}>
                             Blocked
                           </Badge>
-                        ) : (
-                          <Badge variant="success" icon={<Heart className="w-3.5 h-3.5 fill-current" />}>
-                            Matched
-                          </Badge>
-                        )
+                        ) : undefined
                       }
                       messageSnippet={match.message}
                       actionsFooter={

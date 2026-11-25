@@ -243,7 +243,6 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
                     key={item.id}
                     profile={targetProfile}
                     userId={currentTab === "received" ? item.requester?.id : item.target?.id}
-                    badge="outness"
                     headerStatusLeft={
                       <span>
                         {currentTab === "received" ? "Request received on " : "Request sent on "}
