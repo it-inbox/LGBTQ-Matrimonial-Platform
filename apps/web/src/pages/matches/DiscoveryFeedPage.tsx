@@ -453,18 +453,6 @@ export const DiscoveryFeedPage: React.FC = () => {
                             <X className="w-3.5 h-3.5 text-rose-600 group-hover:scale-110 transition-transform" />
                             <span>Ignore</span>
                           </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveModalProfile(profile);
-                              setModalType("interest");
-                            }}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-2 px-1 text-rose-600 hover:bg-rose-100/60 transition-colors font-bold text-xs cursor-pointer group"
-                          >
-                            <MessageSquare className="w-3.5 h-3.5 text-rose-600 group-hover:scale-110 transition-transform" />
-                            <span>Chat</span>
-                          </button>
                         </>
                       }
                     />

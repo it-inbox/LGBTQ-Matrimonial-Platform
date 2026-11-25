@@ -362,7 +362,7 @@ export const DiscoverScreen: React.FC<{
             </View>
           </TouchableOpacity>
 
-          {/* Bottom Actions Footer: Interest, Ignore, Chat */}
+          {/* Bottom Actions Footer: Interest, Ignore */}
           <View className="flex-row border-t border-rose-100 bg-rose-50/50 h-11 items-center">
             <TouchableOpacity
               onPress={() => openInterestModal(item)}
@@ -385,16 +385,6 @@ export const DiscoverScreen: React.FC<{
             >
               <X size={14} color="#e11d48" />
               <Text className="text-rose-600 font-bold text-xs">Ignore</Text>
-            </TouchableOpacity>
-
-            <View className="w-px h-6 bg-rose-200/80" />
-
-            <TouchableOpacity
-              onPress={() => openInterestModal(item)}
-              className="flex-1 flex-row items-center justify-center gap-1.5 py-2"
-            >
-              <MessageCircle size={14} color="#e11d48" />
-              <Text className="text-rose-600 font-bold text-xs">Chat</Text>
             </TouchableOpacity>
           </View>
         </View>
