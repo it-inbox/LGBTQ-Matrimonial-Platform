@@ -9,6 +9,15 @@ export class ChatService {
 
   constructor(private readonly prisma: PrismaService) {}
 
+  async updateUserActivity(userId: string) {
+    await this.prisma.client.user
+      .update({
+        where: { id: userId },
+        data: { updatedAt: new Date() },
+      })
+      .catch(() => {});
+  }
+
   // ─────────────────────────────────────────────────────────────
   // Presence Tracking
   // ─────────────────────────────────────────────────────────────

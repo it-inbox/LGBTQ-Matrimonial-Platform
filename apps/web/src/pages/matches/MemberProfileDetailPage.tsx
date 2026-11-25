@@ -34,6 +34,7 @@ import { Button } from "../../components/ui/Button";
 import { Badge } from "../../components/ui/Badge";
 import { Modal } from "../../components/ui/Modal";
 import { ProfileAvatarWithShield } from "../../components/ui/ProfileAvatarWithShield";
+import { formatActivityStatus } from "@everpride/shared";
 
 export const MemberProfileDetailPage: React.FC = () => {
   const { userId: paramUserId } = useParams<{ userId: string }>();
@@ -408,10 +409,24 @@ export const MemberProfileDetailPage: React.FC = () => {
                 className="w-full aspect-[4/3] sm:aspect-[16/10] max-h-[380px] sm:max-h-[420px]"
                 topContent={
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/90 text-white backdrop-blur-md flex items-center gap-1 shadow-sm">
-                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                      Active Member
-                    </span>
+                    {(() => {
+                      const activityStatus = formatActivityStatus(profile.lastActiveAt || profile.updatedAt);
+                      if (!activityStatus) return null;
+                      return (
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md flex items-center gap-1 shadow-sm ${
+                            activityStatus.isActiveRecently
+                              ? "bg-emerald-500/90 text-white"
+                              : "bg-slate-800/80 text-slate-200"
+                          }`}
+                        >
+                          {activityStatus.isActiveRecently && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                          )}
+                          {activityStatus.label}
+                        </span>
+                      );
+                    })()}
                     {isMutualMatch && (
                       <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-pink-500/90 text-white backdrop-blur-md flex items-center gap-1 shadow-sm">
                         <Sparkles className="w-3 h-3" />
@@ -531,9 +546,8 @@ export const MemberProfileDetailPage: React.FC = () => {
                             <img
                               src={p.url || p.originalUrl}
                               alt={`Thumbnail ${idx + 1}`}
-                              className={`w-full h-full object-cover ${
-                                isBlurred || p.isBlurred ? "filter blur-xl scale-125" : ""
-                              }`}
+                              className={`w-full h-full object-cover ${isBlurred || p.isBlurred ? "filter blur-xl scale-125" : ""
+                                }`}
                             />
                             {(isBlurred || p.isBlurred) && (
                               <div className="absolute inset-0 bg-slate-950/40 flex items-center justify-center text-white">

@@ -7,3 +7,4 @@ export * from "./schemas/match.schema.js";
 export * from "./schemas/chat.schema.js";
 export * from "./schemas/payment.schema.js";
 export * from "./styles/theme.js";
+export * from "./utils/activity.js";

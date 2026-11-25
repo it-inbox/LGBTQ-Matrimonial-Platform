@@ -82,6 +82,9 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
           userId: payload.userId,
           isOnline: true,
         });
+
+        // Touch user.updatedAt to record presence activity
+        this.chatService.updateUserActivity(payload.userId).catch(() => {});
       }
     } catch (err) {
       this.logger.error(`[ChatGateway] Socket auth verification failed: ${err}`);

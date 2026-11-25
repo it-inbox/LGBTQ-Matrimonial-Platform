@@ -168,6 +168,11 @@ export class MatchesService {
       this.prisma.client.profile.findMany({
         where: whereClause,
         include: {
+          user: {
+            select: {
+              updatedAt: true,
+            },
+          },
           photos: {
             select: {
               id: true,
@@ -199,8 +204,11 @@ export class MatchesService {
       const canViewOriginal =
         p.photoVisibility === "ALL_MEMBERS" || grantedTargetIds.has(p.userId);
 
+      const lastActiveAt = (p as any).user?.updatedAt || p.updatedAt;
+
       return {
         ...p,
+        lastActiveAt,
         photos: this.sanitizePhotos(p.photos, canViewOriginal),
       };
     });

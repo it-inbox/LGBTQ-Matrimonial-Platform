@@ -30,6 +30,7 @@ import {
   ImageOff,
 } from "lucide-react-native";
 import { DiscoveryFilterModal, DiscoveryFilters } from "../components/DiscoveryFilterModal";
+import { formatActivityStatus } from "@everpride/shared";
 
 import { ProfileDetailScreen } from "./ProfileDetailScreen";
 
@@ -281,10 +282,16 @@ export const DiscoverScreen: React.FC<{
             {/* Right Details Container */}
             <View className="p-3.5 flex-1 min-w-0 justify-between">
               <View>
-                {/* Active Today status */}
-                <Text className="text-slate-500 text-[11px] font-semibold mb-1">
-                  Active Today
-                </Text>
+                {/* Active status */}
+                {(() => {
+                  const activityStatus = formatActivityStatus(item.lastActiveAt || item.updatedAt);
+                  if (!activityStatus) return null;
+                  return (
+                    <Text className="text-slate-500 text-[11px] font-semibold mb-1">
+                      {activityStatus.label}
+                    </Text>
+                  );
+                })()}
 
                 {/* Name & Age with Web Typography */}
                 <Text

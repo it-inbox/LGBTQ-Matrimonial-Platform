@@ -236,6 +236,12 @@ export class AuthService {
       throw new UnauthorizedException("User account is deactivated");
     }
 
+    // Touch user.updatedAt to record activity timestamp
+    await this.prisma.client.user.update({
+      where: { id: user.id },
+      data: { updatedAt: new Date() },
+    }).catch(() => {});
+
     const [profile, membership] = await Promise.all([
       this.prisma.client.profile.findUnique({
         where: { userId: user.id },

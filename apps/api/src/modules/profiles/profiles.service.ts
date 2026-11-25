@@ -25,6 +25,11 @@ export class ProfilesService {
         photos: {
           orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
         },
+        user: {
+          select: {
+            updatedAt: true,
+          },
+        },
         educations: {
           orderBy: { createdAt: "asc" },
         },
@@ -49,6 +54,11 @@ export class ProfilesService {
       include: {
         photos: {
           orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+        },
+        user: {
+          select: {
+            updatedAt: true,
+          },
         },
         educations: {
           orderBy: { createdAt: "asc" },
@@ -144,6 +154,7 @@ export class ProfilesService {
 
     return {
       ...profile,
+      lastActiveAt: (profile as any).user?.updatedAt || profile.updatedAt,
       photos: sanitizedPhotos,
       interaction: {
         isOwn,

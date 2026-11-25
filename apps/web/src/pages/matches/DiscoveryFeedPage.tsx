@@ -24,6 +24,7 @@ import {
 import { UniversalProfileCard } from "../../components/activity/UniversalProfileCard";
 import { allCountries } from "../../data/countries";
 import { Modal, Button, EmptyState } from "../../components/ui";
+import { formatActivityStatus } from "@everpride/shared";
 
 const DISCOVERY_SESSION_STORAGE_KEY = "everpride_discovery_session_filters";
 
@@ -412,6 +413,7 @@ export const DiscoveryFeedPage: React.FC = () => {
             ) : (
               <div className="space-y-4">
                 {filteredMatches.map((profile: any) => {
+                  const activityStatus = formatActivityStatus(profile.lastActiveAt || profile.updatedAt);
                   return (
                     <UniversalProfileCard
                       key={profile.id}
@@ -419,9 +421,11 @@ export const DiscoveryFeedPage: React.FC = () => {
                       userId={profile.userId || profile.id}
                       badge="outness"
                       headerStatusLeft={
-                        <span className="text-xs font-semibold text-slate-500">
-                          Active Today
-                        </span>
+                        activityStatus ? (
+                          <span className="text-xs font-semibold text-slate-500">
+                            {activityStatus.label}
+                          </span>
+                        ) : undefined
                       }
                       onRequestUnblur={() => {
                         setActiveModalProfile(profile);

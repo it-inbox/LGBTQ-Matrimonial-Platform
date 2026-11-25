@@ -31,6 +31,7 @@ import {
   Check,
   ImageOff,
 } from "lucide-react-native";
+import { formatActivityStatus } from "@everpride/shared";
 
 interface ProfileDetailScreenProps {
   userId: string | null;
@@ -318,10 +319,26 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
 
               {/* Top Badges */}
               <View className="absolute top-4 left-4 flex-row items-center gap-2">
-                <View className="px-2.5 py-1 rounded-full bg-emerald-500/90 flex-row items-center gap-1 shadow-xs">
-                  <View className="w-1.5 h-1.5 rounded-full bg-white" />
-                  <Text className="text-white text-[10px] font-bold">Active Member</Text>
-                </View>
+                {(() => {
+                  const activityStatus = formatActivityStatus(profile.lastActiveAt || profile.updatedAt);
+                  if (!activityStatus) return null;
+                  return (
+                    <View
+                      className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 shadow-xs ${
+                        activityStatus.isActiveRecently
+                          ? "bg-emerald-500/90"
+                          : "bg-slate-800/85"
+                      }`}
+                    >
+                      {activityStatus.isActiveRecently && (
+                        <View className="w-1.5 h-1.5 rounded-full bg-white" />
+                      )}
+                      <Text className="text-white text-[10px] font-bold">
+                        {activityStatus.label}
+                      </Text>
+                    </View>
+                  );
+                })()}
                 {isMutualMatch && (
                   <View className="px-2.5 py-1 rounded-full bg-pink-500/90 flex-row items-center gap-1 shadow-xs">
                     <Sparkles size={11} color="#ffffff" />
