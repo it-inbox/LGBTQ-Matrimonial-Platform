@@ -414,11 +414,10 @@ export const MemberProfileDetailPage: React.FC = () => {
                       if (!activityStatus) return null;
                       return (
                         <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md flex items-center gap-1 shadow-sm ${
-                            activityStatus.isActiveRecently
-                              ? "bg-emerald-500/90 text-white"
-                              : "bg-slate-800/80 text-slate-200"
-                          }`}
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md flex items-center gap-1 shadow-sm ${activityStatus.isActiveRecently
+                            ? "bg-emerald-500/90 text-white"
+                            : "bg-slate-800/80 text-slate-200"
+                            }`}
                         >
                           {activityStatus.isActiveRecently && (
                             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
@@ -427,6 +426,23 @@ export const MemberProfileDetailPage: React.FC = () => {
                         </span>
                       );
                     })()}
+                    {profile.outnessStatus && (
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md flex items-center gap-1 shadow-sm ${
+                          profile.outnessStatus === "DISCREET_NOT_OUT"
+                            ? "bg-amber-500/90 text-white"
+                            : profile.outnessStatus === "OUT_TO_SELECT_FEW"
+                              ? "bg-slate-700/90 text-white"
+                              : "bg-teal-500/90 text-white"
+                        }`}
+                      >
+                        {profile.outnessStatus === "DISCREET_NOT_OUT"
+                          ? "Discreet"
+                          : profile.outnessStatus === "OUT_TO_SELECT_FEW"
+                            ? "Out to friends"
+                            : "Openly Out"}
+                      </span>
+                    )}
                     {isMutualMatch && (
                       <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-pink-500/90 text-white backdrop-blur-md flex items-center gap-1 shadow-sm">
                         <Sparkles className="w-3 h-3" />

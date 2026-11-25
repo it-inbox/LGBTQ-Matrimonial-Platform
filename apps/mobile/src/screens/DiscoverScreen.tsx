@@ -240,20 +240,9 @@ export const DiscoverScreen: React.FC<{
                 </View>
               )}
 
-              {/* Outness Badge (Top Right of Photo) */}
-              {item.outnessStatus && (
-                <View
-                  className={`absolute top-2 right-2 px-2 py-0.5 rounded-full ${outness.bg}`}
-                >
-                  <Text className={`text-[10px] font-bold ${outness.text}`}>
-                    {outness.label}
-                  </Text>
-                </View>
-              )}
-
               {/* Photo Protected Vignette */}
               {isBlurred && (
-                <View className="absolute inset-0 bg-slate-950/45 items-center justify-center p-2">
+                <View className="absolute inset-0 bg-slate-950/45 items-center justify-center p-2 z-10">
                   <View className="w-8 h-8 rounded-xl bg-white/20 items-center justify-center mb-1">
                     <Lock size={14} color="#ffffff" />
                   </View>
@@ -275,6 +264,18 @@ export const DiscoverScreen: React.FC<{
                       Request Unblur
                     </Text>
                   </TouchableOpacity>
+                </View>
+              )}
+
+              {/* Outness Badge (Top Right of Photo, always rendered over blur) */}
+              {item.outnessStatus && (
+                <View
+                  style={{ zIndex: 20, elevation: 5 }}
+                  className={`absolute top-2 right-2 px-2 py-0.5 rounded-full ${outness.bg}`}
+                >
+                  <Text className={`text-[10px] font-bold ${outness.text}`}>
+                    {outness.label}
+                  </Text>
                 </View>
               )}
             </View>

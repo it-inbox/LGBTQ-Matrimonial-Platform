@@ -317,34 +317,58 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
               {/* Gradient Vignette for Text legibility */}
               <View className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
-              {/* Top Badges */}
-              <View className="absolute top-4 left-4 flex-row items-center gap-2">
-                {(() => {
-                  const activityStatus = formatActivityStatus(profile.lastActiveAt || profile.updatedAt);
-                  if (!activityStatus) return null;
-                  return (
+              {/* Top Badges (Rendered with high zIndex so they stay over blur) */}
+              <View
+                style={{ zIndex: 25, elevation: 6 }}
+                className="absolute top-4 left-4 right-4 flex-row items-center justify-between pointer-events-none"
+              >
+                <View className="flex-row items-center gap-2 flex-wrap">
+                  {(() => {
+                    const activityStatus = formatActivityStatus(profile.lastActiveAt || profile.updatedAt);
+                    if (!activityStatus) return null;
+                    return (
+                      <View
+                        className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 shadow-xs ${
+                          activityStatus.isActiveRecently
+                            ? "bg-emerald-500/90"
+                            : "bg-slate-800/85"
+                        }`}
+                      >
+                        {activityStatus.isActiveRecently && (
+                          <View className="w-1.5 h-1.5 rounded-full bg-white" />
+                        )}
+                        <Text className="text-white text-[10px] font-bold">
+                          {activityStatus.label}
+                        </Text>
+                      </View>
+                    );
+                  })()}
+                  {profile.outnessStatus && (
                     <View
-                      className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 shadow-xs ${
-                        activityStatus.isActiveRecently
-                          ? "bg-emerald-500/90"
-                          : "bg-slate-800/85"
+                      className={`px-2.5 py-1 rounded-full shadow-xs ${
+                        profile.outnessStatus === "DISCREET_NOT_OUT"
+                          ? "bg-amber-500/90"
+                          : profile.outnessStatus === "OUT_TO_SELECT_FEW"
+                            ? "bg-slate-700/90"
+                            : "bg-teal-500/90"
                       }`}
                     >
-                      {activityStatus.isActiveRecently && (
-                        <View className="w-1.5 h-1.5 rounded-full bg-white" />
-                      )}
                       <Text className="text-white text-[10px] font-bold">
-                        {activityStatus.label}
+                        {profile.outnessStatus === "DISCREET_NOT_OUT"
+                          ? "Discreet"
+                          : profile.outnessStatus === "OUT_TO_SELECT_FEW"
+                            ? "Out to friends"
+                            : "Openly Out"}
                       </Text>
                     </View>
-                  );
-                })()}
-                {isMutualMatch && (
-                  <View className="px-2.5 py-1 rounded-full bg-pink-500/90 flex-row items-center gap-1 shadow-xs">
-                    <Sparkles size={11} color="#ffffff" />
-                    <Text className="text-white text-[10px] font-bold">Mutual Match</Text>
-                  </View>
-                )}
+                  )}
+                  {isMutualMatch && (
+                    <View className="px-2.5 py-1 rounded-full bg-pink-500/90 flex-row items-center gap-1 shadow-xs">
+                      <Sparkles size={11} color="#ffffff" />
+                      <Text className="text-white text-[10px] font-bold">Mutual Match</Text>
+                    </View>
+                  )}
+                </View>
               </View>
 
               {/* Blurred Photo Privacy Shield Overlay */}

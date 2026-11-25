@@ -91,7 +91,7 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
 
         {/* Top Overlay / Info Bar */}
         {(topContent || (photoCount && photoCount > 1)) && (
-          <div className="relative z-10 p-4 flex items-center justify-between">
+          <div className="relative z-20 p-4 flex items-center justify-between">
             <div>{topContent}</div>
             {photoCount && photoCount > 1 && (
               <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/50 text-white/90 backdrop-blur-md border border-white/10">
@@ -174,13 +174,6 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
         </span>
       )}
 
-      {/* Top Custom Content (e.g. badges) */}
-      {topContent && (
-        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10">
-          {topContent}
-        </div>
-      )}
-
       {/* Frosted Privacy Shield Vignette */}
       {isBlurred && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-2 sm:p-4 bg-slate-950/45 backdrop-blur-md text-white text-center transition-colors">
@@ -204,6 +197,13 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
               {unblurButtonText}
             </button>
           ) : null}
+        </div>
+      )}
+
+      {/* Top Custom Content (e.g. badges: Openly Out, Out to friends, Discreet) */}
+      {topContent && (
+        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20 pointer-events-auto">
+          {topContent}
         </div>
       )}
 
