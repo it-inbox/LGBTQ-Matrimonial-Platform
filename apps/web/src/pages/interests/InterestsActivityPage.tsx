@@ -215,36 +215,36 @@ export const InterestsActivityPage: React.FC<InterestsActivityPageProps> = ({
                               </button>
                             </>
                           ) : (
-                            <div className="flex-1 flex items-center justify-center py-2 px-3 text-slate-500 font-medium text-xs text-center">
-                              {item.status === "ACCEPTED"
-                                ? "You accepted this interest. Added to Mutual Matches."
-                                : "You declined this match interest."}
-                            </div>
+                            item.status === "DECLINED" ? (
+                              <div className="flex-1 flex items-center justify-center py-2 px-3 text-slate-500 font-medium text-xs text-center">
+                                You declined this match interest.
+                              </div>
+                            ) : null
                           )
                         ) : (
-                          <div className="flex-1 flex flex-col sm:flex-row items-center justify-between gap-2 px-4 py-2">
-                            <span className="text-slate-600 font-medium text-xs truncate">
-                              {item.status === "ACCEPTED"
-                                ? "Member accepted your match interest! You are now connected."
-                                : item.status === "DECLINED"
+                          item.status === "ACCEPTED" ? null : (
+                            <div className="flex-1 flex flex-col sm:flex-row items-center justify-between gap-2 px-4 py-2">
+                              <span className="text-slate-600 font-medium text-xs truncate">
+                                {item.status === "DECLINED"
                                   ? "Member declined this match interest."
                                   : "Waiting for the member to respond."}
-                            </span>
-                            <div className="flex items-center gap-2 shrink-0">
-                              {renderStatusBadge(item.status)}
-                              {item.status === "PENDING" && (
-                                <button
-                                  type="button"
-                                  disabled={unsendMutation.isPending}
-                                  onClick={() => setUnsendTarget(item)}
-                                  className="px-2.5 py-1 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
-                                  title="Unsend interest"
-                                >
-                                  Unsend
-                                </button>
-                              )}
+                              </span>
+                              <div className="flex items-center gap-2 shrink-0">
+                                {renderStatusBadge(item.status)}
+                                {item.status === "PENDING" && (
+                                  <button
+                                    type="button"
+                                    disabled={unsendMutation.isPending}
+                                    onClick={() => setUnsendTarget(item)}
+                                    className="px-2.5 py-1 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                                    title="Unsend interest"
+                                  >
+                                    Unsend
+                                  </button>
+                                )}
+                              </div>
                             </div>
-                          </div>
+                          )
                         )
                       }
                     />

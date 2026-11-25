@@ -9,7 +9,6 @@ import { UniversalProfileCard } from "../../components/activity/UniversalProfile
 import {
   Heart,
   MessageCircle,
-  Phone,
   Ban,
 } from "lucide-react";
 import { useChatStore } from "../../stores/chat.store";
@@ -107,12 +106,24 @@ export const MatchesPage: React.FC = () => {
                   const profile = match.user?.profile;
                   if (!profile) return null;
 
+                  const rawDate = match.matchedAt || match.createdAt || match.updatedAt;
+                  const formattedDate = rawDate
+                    ? new Date(rawDate).toLocaleDateString("en-GB")
+                    : null;
+
                   return (
                     <UniversalProfileCard
                       key={match.interestId}
                       profile={profile}
                       userId={match.user?.id}
                       badge="matched"
+                      headerStatusLeft={
+                        formattedDate ? (
+                          <span className="text-xs font-semibold text-slate-500">
+                            Connected on {formattedDate}
+                          </span>
+                        ) : undefined
+                      }
                       headerStatusRight={
                         match.isBlockedByMe ? (
                           <Badge variant="danger" icon={<Ban className="w-3.5 h-3.5" />}>
@@ -120,7 +131,7 @@ export const MatchesPage: React.FC = () => {
                           </Badge>
                         ) : (
                           <Badge variant="success" icon={<Heart className="w-3.5 h-3.5 fill-current" />}>
-                            Connected
+                            Matched
                           </Badge>
                         )
                       }
@@ -131,37 +142,14 @@ export const MatchesPage: React.FC = () => {
                             You blocked this member. Tap profile to manage.
                           </div>
                         ) : (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => handleOpenChat(match.user?.id)}
-                              className="flex-1 flex items-center justify-center gap-1.5 py-2 px-1 text-rose-600 hover:bg-rose-100/60 transition-colors font-bold text-xs cursor-pointer group"
-                            >
-                              <MessageCircle className="w-3.5 h-3.5 text-rose-600 group-hover:scale-110 transition-transform" />
-                              <span>Message</span>
-                            </button>
-
-                            {match.user?.phoneNumber ? (
-                              <a
-                                href={`tel:${match.user.phoneNumber}`}
-                                className="flex-1 flex items-center justify-center gap-1.5 py-2 px-1 text-emerald-600 hover:bg-emerald-50 transition-colors font-bold text-xs cursor-pointer group"
-                              >
-                                <Phone className="w-3.5 h-3.5 text-emerald-600 group-hover:scale-110 transition-transform" />
-                                <span>Call</span>
-                              </a>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  alert(`Call audio/video invitation sent to ${profile.displayName || "Member"}!`)
-                                }
-                                className="flex-1 flex items-center justify-center gap-1.5 py-2 px-1 text-emerald-600 hover:bg-emerald-50 transition-colors font-bold text-xs cursor-pointer group"
-                              >
-                                <Phone className="w-3.5 h-3.5 text-emerald-600 group-hover:scale-110 transition-transform" />
-                                <span>Call</span>
-                              </button>
-                            )}
-                          </>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenChat(match.user?.id)}
+                            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-rose-600 hover:bg-rose-50 transition-colors font-bold text-xs cursor-pointer group"
+                          >
+                            <MessageCircle className="w-4 h-4 text-rose-600 group-hover:scale-110 transition-transform" />
+                            <span>Message</span>
+                          </button>
                         )
                       }
                     />

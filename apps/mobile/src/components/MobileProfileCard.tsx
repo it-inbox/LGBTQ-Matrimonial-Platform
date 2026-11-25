@@ -270,14 +270,12 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
       )}
 
       {/* Bottom Actions for Sent items */}
-      {!isReceived && !onChat && (
+      {!isReceived && !onChat && !isAccepted && (
         <View className="border-t border-slate-100 px-4 py-2.5 bg-slate-50/50 flex-row items-center justify-between">
           <Text className="text-xs text-slate-500 font-medium flex-1 mr-2" numberOfLines={1}>
-            {isAccepted
-              ? "Member accepted your interest! Connected."
-              : isDeclined
-                ? "Member declined this match interest."
-                : "Waiting for member to respond."}
+            {isDeclined
+              ? "Member declined this match interest."
+              : "Waiting for member to respond."}
           </Text>
           {isPending && onUnsend && (
             <TouchableOpacity
