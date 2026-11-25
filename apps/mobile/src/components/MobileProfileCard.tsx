@@ -295,10 +295,7 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
 
       {/* Bottom Actions for Mutual Matches (Chat Now) */}
       {onChat && (
-        <View className="border-t border-rose-100 px-4 py-2 bg-rose-50/30 flex-row items-center justify-between">
-          <Text className="text-xs text-slate-600 font-semibold flex-1 mr-2" numberOfLines={1}>
-            Mutual Match • Connected
-          </Text>
+        <View className="border-t border-rose-100 px-4 py-2 bg-rose-50/30 flex-row items-center justify-end">
           <TouchableOpacity
             onPress={onChat}
             className="px-3.5 py-1.5 rounded-xl bg-rose-600 flex-row items-center gap-1.5 shadow-xs"

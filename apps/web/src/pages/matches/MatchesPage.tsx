@@ -113,11 +113,6 @@ export const MatchesPage: React.FC = () => {
                       profile={profile}
                       userId={match.user?.id}
                       badge="matched"
-                      headerStatusLeft={
-                        <span className="text-xs font-semibold text-slate-500">
-                          Mutual Match
-                        </span>
-                      }
                       headerStatusRight={
                         match.isBlockedByMe ? (
                           <Badge variant="danger" icon={<Ban className="w-3.5 h-3.5" />}>
