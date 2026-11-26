@@ -848,9 +848,7 @@ export const MemberProfileDetailPage: React.FC = () => {
       {!isOwn && (
         <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 py-3.5 shadow-lg">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-            <div className="min-w-0 hidden lg:block w-64 shrink-0 text-slate-400 text-xs font-semibold">
-              Profile Interaction
-            </div>
+            <div className="min-w-0 hidden lg:block w-64 shrink-0" />
 
             <div className="flex-1 min-w-0 max-w-3xl mx-auto flex items-center justify-between gap-3">
               <div className="min-w-0 hidden sm:block">
