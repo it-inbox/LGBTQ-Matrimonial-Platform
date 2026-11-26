@@ -154,18 +154,21 @@ export const MatchesPage: React.FC = () => {
                                 className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-emerald-600 hover:bg-emerald-50 transition-colors font-bold text-xs cursor-pointer group"
                               >
                                 <Phone className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
-                                <span>Call</span>
+                                <span>Call ({match.user.phoneNumber})</span>
                               </a>
                             ) : (
                               <button
                                 type="button"
-                                onClick={() =>
-                                  alert(`Call audio/video invitation sent to ${profile.displayName || "Member"}!`)
-                                }
-                                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-emerald-600 hover:bg-emerald-50 transition-colors font-bold text-xs cursor-pointer group"
+                                onClick={() => {
+                                  if (confirm("Direct phone number contact requires a Pro or higher membership plan. Would you like to view membership plans?")) {
+                                    navigate("/membership/upgrade");
+                                  }
+                                }}
+                                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-slate-500 hover:bg-slate-50 transition-colors font-bold text-xs cursor-pointer group"
+                                title="Upgrade to reveal phone number"
                               >
-                                <Phone className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
-                                <span>Call</span>
+                                <Phone className="w-4 h-4 text-slate-400 group-hover:scale-110 transition-transform" />
+                                <span>Unlock Phone (Pro)</span>
                               </button>
                             )}
                           </>

@@ -33,9 +33,14 @@ export interface UserMembership {
   expiresAt: string | null;
   status: "ACTIVE" | "EXPIRED" | "NONE";
   superInterestsRemaining: number;
+  phoneRevealsRemaining: number;
+  dailyInterestsLimit: number;
+  dailyInterestsUsed: number;
   spotlightsRemaining: number;
   hasGoldBadge: boolean;
   canViewPhoneNumbers: boolean;
+  canInitiateDirectChat: boolean;
+  canBrowseInGhostMode: boolean;
   lastPaymentAt?: string;
   lastPaymentAmount?: number;
 }
@@ -131,24 +136,35 @@ export class PaymentsService {
     let tier: UserMembership["tier"] = "PRO";
     let planName = "Pro";
     let superInterests = 25;
+    let phoneReveals = 10;
     let spotlights = 0;
+    let canInitiateDirectChat = false;
+    let canBrowseInGhostMode = false;
     const norm = dto.planTier.toLowerCase();
 
     if (norm.includes("max")) {
       tier = "PRO_MAX";
       planName = "Pro Max";
       superInterests = 50;
+      phoneReveals = 35;
       spotlights = 50;
+      canInitiateDirectChat = true;
     } else if (norm.includes("supreme")) {
       tier = "PRO_SUPREME";
       planName = "Pro Supreme";
       superInterests = 80;
+      phoneReveals = 999; // Unlimited
       spotlights = 80;
+      canInitiateDirectChat = true;
+      canBrowseInGhostMode = true;
     } else if (norm.includes("premier") || norm.includes("assisted")) {
       tier = "PREMIER_LITE";
       planName = "Premier Lite (Assisted)";
       superInterests = 150;
+      phoneReveals = 999;
       spotlights = 150;
+      canInitiateDirectChat = true;
+      canBrowseInGhostMode = true;
     }
 
     const membership: UserMembership = {
@@ -157,9 +173,14 @@ export class PaymentsService {
       expiresAt,
       status: "ACTIVE",
       superInterestsRemaining: superInterests,
+      phoneRevealsRemaining: phoneReveals,
+      dailyInterestsLimit: tier === "PRO" ? 25 : 9999,
+      dailyInterestsUsed: 0,
       spotlightsRemaining: spotlights,
       hasGoldBadge: true,
       canViewPhoneNumbers: true,
+      canInitiateDirectChat,
+      canBrowseInGhostMode,
       lastPaymentAt: now.toISOString(),
       lastPaymentAmount: dto.amount,
     };
@@ -176,9 +197,14 @@ export class PaymentsService {
             status: "ACTIVE",
             expiresAt: new Date(expiresAt),
             superInterestsRemaining: superInterests,
+            phoneRevealsRemaining: phoneReveals,
+            dailyInterestsUsed: 0,
+            dailyInterestsResetAt: now,
             spotlightsRemaining: spotlights,
             hasGoldBadge: true,
             canViewPhoneNumbers: true,
+            canInitiateDirectChat,
+            canBrowseInGhostMode,
             lastPaymentAt: now,
             lastPaymentAmount: dto.amount,
           },
@@ -188,9 +214,14 @@ export class PaymentsService {
             status: "ACTIVE",
             expiresAt: new Date(expiresAt),
             superInterestsRemaining: superInterests,
+            phoneRevealsRemaining: phoneReveals,
+            dailyInterestsUsed: 0,
+            dailyInterestsResetAt: now,
             spotlightsRemaining: spotlights,
             hasGoldBadge: true,
             canViewPhoneNumbers: true,
+            canInitiateDirectChat,
+            canBrowseInGhostMode,
             lastPaymentAt: now,
             lastPaymentAmount: dto.amount,
           },
@@ -242,15 +273,37 @@ export class PaymentsService {
       });
 
       if (persisted) {
+        const isFree = persisted.tier === "FREE" || persisted.status !== "ACTIVE";
+        const dailyLimit = isFree ? 5 : persisted.tier === "PRO" ? 25 : 9999;
+
+        // Check if daily reset is needed (reset at 00:00 UTC or 24 hours)
+        let dailyUsed = persisted.dailyInterestsUsed;
+        const lastReset = persisted.dailyInterestsResetAt || persisted.updatedAt;
+        const now = new Date();
+        const isNewDay = now.toDateString() !== new Date(lastReset).toDateString();
+
+        if (isNewDay && dailyUsed > 0) {
+          dailyUsed = 0;
+          this.prisma.client.membership.update({
+            where: { userId },
+            data: { dailyInterestsUsed: 0, dailyInterestsResetAt: now },
+          }).catch((e) => this.logger.error("Failed to reset daily interest counter", e));
+        }
+
         return {
           tier: persisted.tier as any,
           planName: persisted.planName,
           expiresAt: persisted.expiresAt ? persisted.expiresAt.toISOString() : null,
           status: persisted.status as any,
           superInterestsRemaining: persisted.superInterestsRemaining,
+          phoneRevealsRemaining: persisted.phoneRevealsRemaining,
+          dailyInterestsLimit: dailyLimit,
+          dailyInterestsUsed: dailyUsed,
           spotlightsRemaining: persisted.spotlightsRemaining,
           hasGoldBadge: persisted.hasGoldBadge,
           canViewPhoneNumbers: persisted.canViewPhoneNumbers,
+          canInitiateDirectChat: persisted.canInitiateDirectChat,
+          canBrowseInGhostMode: persisted.canBrowseInGhostMode,
           lastPaymentAt: persisted.lastPaymentAt ? persisted.lastPaymentAt.toISOString() : undefined,
           lastPaymentAmount: persisted.lastPaymentAmount ?? undefined,
         };
@@ -265,9 +318,14 @@ export class PaymentsService {
       expiresAt: null,
       status: "NONE",
       superInterestsRemaining: 0,
+      phoneRevealsRemaining: 0,
+      dailyInterestsLimit: 5,
+      dailyInterestsUsed: 0,
       spotlightsRemaining: 0,
       hasGoldBadge: false,
       canViewPhoneNumbers: false,
+      canInitiateDirectChat: false,
+      canBrowseInGhostMode: false,
     };
   }
 
@@ -280,9 +338,14 @@ export class PaymentsService {
         expiresAt: p.expiresAt ? p.expiresAt.toISOString() : null,
         status: p.status as any,
         superInterestsRemaining: p.superInterestsRemaining,
+        phoneRevealsRemaining: p.phoneRevealsRemaining,
+        dailyInterestsLimit: p.tier === "FREE" ? 5 : p.tier === "PRO" ? 25 : 9999,
+        dailyInterestsUsed: p.dailyInterestsUsed,
         spotlightsRemaining: p.spotlightsRemaining,
         hasGoldBadge: p.hasGoldBadge,
         canViewPhoneNumbers: p.canViewPhoneNumbers,
+        canInitiateDirectChat: p.canInitiateDirectChat,
+        canBrowseInGhostMode: p.canBrowseInGhostMode,
         lastPaymentAt: p.lastPaymentAt ? p.lastPaymentAt.toISOString() : undefined,
         lastPaymentAmount: p.lastPaymentAmount ?? undefined,
       }));
@@ -303,9 +366,13 @@ export class PaymentsService {
           status: membership.status as any,
           expiresAt: membership.expiresAt ? new Date(membership.expiresAt) : null,
           superInterestsRemaining: membership.superInterestsRemaining,
+          phoneRevealsRemaining: membership.phoneRevealsRemaining ?? 0,
+          dailyInterestsUsed: membership.dailyInterestsUsed ?? 0,
           spotlightsRemaining: membership.spotlightsRemaining,
           hasGoldBadge: membership.hasGoldBadge,
           canViewPhoneNumbers: membership.canViewPhoneNumbers,
+          canInitiateDirectChat: membership.canInitiateDirectChat ?? false,
+          canBrowseInGhostMode: membership.canBrowseInGhostMode ?? false,
           lastPaymentAt: membership.lastPaymentAt ? new Date(membership.lastPaymentAt) : null,
           lastPaymentAmount: membership.lastPaymentAmount,
         },
@@ -315,9 +382,13 @@ export class PaymentsService {
           status: membership.status as any,
           expiresAt: membership.expiresAt ? new Date(membership.expiresAt) : null,
           superInterestsRemaining: membership.superInterestsRemaining,
+          phoneRevealsRemaining: membership.phoneRevealsRemaining ?? 0,
+          dailyInterestsUsed: membership.dailyInterestsUsed ?? 0,
           spotlightsRemaining: membership.spotlightsRemaining,
           hasGoldBadge: membership.hasGoldBadge,
           canViewPhoneNumbers: membership.canViewPhoneNumbers,
+          canInitiateDirectChat: membership.canInitiateDirectChat ?? false,
+          canBrowseInGhostMode: membership.canBrowseInGhostMode ?? false,
           lastPaymentAt: membership.lastPaymentAt ? new Date(membership.lastPaymentAt) : null,
           lastPaymentAmount: membership.lastPaymentAmount,
         },

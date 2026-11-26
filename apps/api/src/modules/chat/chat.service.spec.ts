@@ -38,7 +38,14 @@ describe("ChatService", () => {
       },
     };
 
-    service = new ChatService(mockPrisma);
+    const mockPaymentsService: any = {
+      getMembership: vi.fn().mockResolvedValue({
+        tier: "FREE",
+        canInitiateDirectChat: false,
+      }),
+    };
+
+    service = new ChatService(mockPrisma, mockPaymentsService);
   });
 
   describe("Presence Tracking", () => {
@@ -79,7 +86,7 @@ describe("ChatService", () => {
       mockPrisma.client.matchInterest.findFirst.mockResolvedValueOnce(null);
 
       await expect(service.getOrCreateConversation("user1", "user2")).rejects.toThrow(
-        "Cannot start conversation without mutual accepted match"
+        ForbiddenException
       );
     });
   });

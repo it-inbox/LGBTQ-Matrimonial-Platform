@@ -372,7 +372,7 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
               </View>
 
               {/* Blurred Photo Privacy Shield Overlay */}
-              {isBlurred && (
+              {isBlurred &&
                 <View className="absolute inset-0 items-center justify-center p-6 bg-black/45">
                   <View className="w-12 h-12 rounded-2xl bg-white/20 items-center justify-center mb-2">
                     <Lock size={22} color="#ffffff" />
@@ -381,11 +381,8 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                     {photoAccessStatus || photoAccessIsHidden || photoAccessIsRevoked
                       ? "Unblur Request Sent"
                       : profile.photoVisibility === "MUTUAL_MATCHES_ONLY"
-                      ? "Matches Only"
-                      : "Photo Protected"}
-                  </Text>
-                  <Text className="text-white/80 text-[11px] text-center mt-1 max-w-xs leading-4">
-                    Photos are private. Request access to view.
+                        ? "Matches Only"
+                        : "Photo Protected"}
                   </Text>
 
                   {photoAccessStatus === "PENDING" ? (
@@ -422,7 +419,7 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                     </TouchableOpacity>
                   )}
                 </View>
-              )}
+              }
 
               {/* Carousel Arrows */}
               {photos.length > 1 && (

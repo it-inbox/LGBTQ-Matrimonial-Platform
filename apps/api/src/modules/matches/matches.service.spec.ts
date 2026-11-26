@@ -57,7 +57,17 @@ describe("MatchesService Unit Tests", () => {
       emitToUser: vi.fn(),
     };
 
-    service = new MatchesService(mockPrisma, mockChatGateway);
+    const mockPaymentsService: any = {
+      getMembership: vi.fn().mockResolvedValue({
+        tier: "PRO_MAX",
+        dailyInterestsLimit: 9999,
+        dailyInterestsUsed: 0,
+        canViewPhoneNumbers: true,
+        phoneRevealsRemaining: 35,
+      }),
+    };
+
+    service = new MatchesService(mockPrisma, mockChatGateway, mockPaymentsService);
   });
 
   describe("getFeed", () => {

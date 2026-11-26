@@ -9,6 +9,7 @@ import {
   TextInput,
   RefreshControl,
   ScrollView,
+  Alert,
 } from "react-native";
 import { Image } from "expo-image";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -33,6 +34,7 @@ import { DiscoveryFilterModal, DiscoveryFilters } from "../components/DiscoveryF
 import { formatActivityStatus, formatOutnessStatus } from "@everpride/shared";
 
 import { ProfileDetailScreen } from "./ProfileDetailScreen";
+import { UpgradeMembershipScreen } from "./UpgradeMembershipScreen";
 
 export const DiscoverScreen: React.FC<{
   onOpenOnboarding?: () => void;
@@ -72,6 +74,7 @@ export const DiscoverScreen: React.FC<{
     const [actionNotice, setActionNotice] = useState<string | null>(null);
     const [activeProfile, setActiveProfile] = useState<any | null>(null);
     const [interestModalVisible, setInterestModalVisible] = useState(false);
+    const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
     const [customMessage, setCustomMessage] = useState("");
 
     // Full Profile Detail Modal State
@@ -144,6 +147,15 @@ export const DiscoverScreen: React.FC<{
         setCustomMessage("");
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.matchesFeed() });
         setTimeout(() => setActionNotice(null), 3000);
+      },
+      onError: (err: any) => {
+        const errData = err.response?.data;
+        if (errData?.code === "DAILY_INTEREST_LIMIT_REACHED" || err.response?.status === 403) {
+          setInterestModalVisible(false);
+          setUpgradeModalVisible(true);
+        } else {
+          Alert.alert("Notice", errData?.message || "Failed to send interest request");
+        }
       },
     });
 
@@ -679,6 +691,12 @@ export const DiscoverScreen: React.FC<{
           filters={appliedFilters}
           onApply={(newFilters) => setAppliedFilters(newFilters)}
           totalMatchesCount={feedResult?.pagination?.total || matches.length}
+        />
+
+        {/* Upgrade Membership Modal */}
+        <UpgradeMembershipScreen
+          visible={upgradeModalVisible}
+          onClose={() => setUpgradeModalVisible(false)}
         />
       </View>
     );

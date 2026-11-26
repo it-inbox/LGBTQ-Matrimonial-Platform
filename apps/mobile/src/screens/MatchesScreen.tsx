@@ -12,11 +12,13 @@ import { QUERY_KEYS } from "../lib/queryKeys";
 import { Sparkles } from "lucide-react-native";
 import { MobileProfileCard } from "../components/MobileProfileCard";
 import { ProfileDetailScreen } from "./ProfileDetailScreen";
+import { UpgradeMembershipScreen } from "./UpgradeMembershipScreen";
 
 export const MatchesScreen: React.FC<{ onNavigateToChat?: (partnerId: string) => void }> = ({
   onNavigateToChat,
 }) => {
   const [detailUserId, setDetailUserId] = useState<string | null>(null);
+  const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
 
   // Fetch Accepted Matches (Mutual Matches)
   const {
@@ -61,6 +63,7 @@ export const MatchesScreen: React.FC<{ onNavigateToChat?: (partnerId: string) =>
               item={item}
               isReceived={false}
               onPressProfile={(uid) => setDetailUserId(uid)}
+              onUpgrade={() => setUpgradeModalVisible(true)}
               onChat={
                 onNavigateToChat && (item.user?.id || item.targetUser?.id)
                   ? () => onNavigateToChat(item.user?.id || item.targetUser?.id)
@@ -88,6 +91,12 @@ export const MatchesScreen: React.FC<{ onNavigateToChat?: (partnerId: string) =>
         visible={detailUserId !== null}
         onClose={() => setDetailUserId(null)}
         onNavigateToChat={onNavigateToChat}
+      />
+
+      {/* Upgrade Membership Modal */}
+      <UpgradeMembershipScreen
+        visible={upgradeModalVisible}
+        onClose={() => setUpgradeModalVisible(false)}
       />
     </View>
   );

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { PaymentsService } from "../payments/payments.service.js";
 import { SendMessageInput } from "@everpride/shared";
 
 @Injectable()
@@ -7,7 +8,10 @@ export class ChatService {
   // In-memory live socket presence tracking: userId -> Set of active socketIds
   private onlineUsersMap = new Map<string, Set<string>>();
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly paymentsService: PaymentsService,
+  ) {}
 
   async updateUserActivity(userId: string) {
     await this.prisma.client.user
@@ -188,7 +192,7 @@ export class ChatService {
       throw new BadRequestException("Communication is blocked between these accounts");
     }
 
-    // Verify mutual match exists
+    // Verify mutual match exists, or verify user has direct messaging entitlement (Pro Max or higher)
     const mutualMatch = await this.prisma.client.matchInterest.findFirst({
       where: {
         OR: [
@@ -199,7 +203,13 @@ export class ChatService {
     });
 
     if (!mutualMatch) {
-      throw new ForbiddenException("Cannot start conversation without mutual accepted match");
+      const membership = await this.paymentsService.getMembership(userId);
+      if (!membership.canInitiateDirectChat) {
+        throw new ForbiddenException({
+          code: "DIRECT_CHAT_REQUIRES_PRO_MAX",
+          message: "Starting a conversation without a mutual accepted match requires a Pro Max or Pro Supreme membership.",
+        });
+      }
     }
 
     // Find or create conversation

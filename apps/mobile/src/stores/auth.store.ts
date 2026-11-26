@@ -72,9 +72,14 @@ export interface UserMembership {
   expiresAt: string | null;
   status: "ACTIVE" | "EXPIRED" | "NONE";
   superInterestsRemaining: number;
+  phoneRevealsRemaining: number;
+  dailyInterestsLimit: number;
+  dailyInterestsUsed: number;
   spotlightsRemaining: number;
   hasGoldBadge: boolean;
   canViewPhoneNumbers: boolean;
+  canInitiateDirectChat: boolean;
+  canBrowseInGhostMode: boolean;
   lastPaymentAt?: string;
   lastPaymentAmount?: number;
 }

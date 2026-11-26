@@ -26,6 +26,7 @@ export interface MobileProfileCardProps {
   onDecline?: () => void;
   onUnsend?: () => void;
   onChat?: () => void;
+  onUpgrade?: () => void;
   onPressProfile?: (userId: string) => void;
   isResponding?: boolean;
 }
@@ -37,6 +38,7 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
   onDecline,
   onUnsend,
   onChat,
+  onUpgrade,
   onPressProfile,
   isResponding = false,
 }) => {
@@ -323,16 +325,30 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
                 });
               } else {
                 Alert.alert(
-                  "Call Request",
-                  `Call audio/video invitation sent to ${profile.displayName || "Member"}!`
+                  "Phone Access Locked",
+                  "Direct contact phone reveals require a Pro membership plan or higher.",
+                  [
+                    { text: "Cancel", style: "cancel" },
+                    {
+                      text: "Upgrade",
+                      style: "default",
+                      onPress: () => {
+                        if (onUpgrade) {
+                          onUpgrade();
+                        }
+                      },
+                    },
+                  ]
                 );
               }
             }}
             className="flex-1 py-3 flex-row items-center justify-center gap-1.5 active:bg-emerald-50/60"
             activeOpacity={0.7}
           >
-            <Phone size={15} color="#059669" />
-            <Text className="text-xs font-bold text-emerald-700">Call</Text>
+            <Phone size={15} color={partnerUser?.phoneNumber ? "#059669" : "#64748b"} />
+            <Text className={`text-xs font-bold ${partnerUser?.phoneNumber ? "text-emerald-700" : "text-slate-600"}`}>
+              {partnerUser?.phoneNumber ? "Call" : "Unlock Phone"}
+            </Text>
           </TouchableOpacity>
         </View>
       )}

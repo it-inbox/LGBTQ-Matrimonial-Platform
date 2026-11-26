@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { QUERY_KEYS } from "../../lib/queryKeys";
@@ -54,6 +55,7 @@ const getSavedDiscoveryFilters = (): DiscoverySavedFilters => {
 
 export const DiscoveryFeedPage: React.FC = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const savedFilters = React.useMemo(() => getSavedDiscoveryFilters(), []);
 
   const [interestMessage, setInterestMessage] = useState("");
@@ -194,6 +196,15 @@ export const DiscoveryFeedPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.matchesFeed() });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.sentInterests });
       setTimeout(() => setSuccessToast(null), 4000);
+    },
+    onError: (err: any) => {
+      const errData = err.response?.data;
+      if (errData?.code === "DAILY_INTEREST_LIMIT_REACHED" || err.response?.status === 403) {
+        closeModal();
+        navigate("/membership/upgrade");
+      } else {
+        alert(errData?.message || "Failed to send interest request");
+      }
     },
   });
 

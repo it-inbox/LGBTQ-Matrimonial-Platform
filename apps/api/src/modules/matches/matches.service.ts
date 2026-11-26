@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ForbiddenException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import {
@@ -11,12 +12,14 @@ import {
 } from "@everpride/shared";
 
 import { ChatGateway } from "../chat/chat.gateway.js";
+import { PaymentsService } from "../payments/payments.service.js";
 
 @Injectable()
 export class MatchesService {
   constructor(
     private prisma: PrismaService,
     private chatGateway: ChatGateway,
+    private paymentsService: PaymentsService,
   ) { }
 
   /**
@@ -244,6 +247,17 @@ export class MatchesService {
       throw new BadRequestException("You cannot send interest to yourself");
     }
 
+    // 0. Enforce Daily Interest Quota based on membership tier
+    const membership = await this.paymentsService.getMembership(senderId);
+    if (membership.dailyInterestsUsed >= membership.dailyInterestsLimit) {
+      throw new ForbiddenException({
+        code: "DAILY_INTEREST_LIMIT_REACHED",
+        message: `You have reached your daily limit of ${membership.dailyInterestsLimit} interests. Upgrade to Pro Max for unlimited interests!`,
+        limit: membership.dailyInterestsLimit,
+        used: membership.dailyInterestsUsed,
+      });
+    }
+
     // 1. Check if the target user has ALREADY sent an interest to us
     const reverseInterest = await this.prisma.client.matchInterest.findUnique({
       where: {
@@ -370,6 +384,23 @@ export class MatchesService {
       },
       message: data.message || "Sent you an interest request",
     });
+
+    // Increment daily interest count for sender
+    try {
+      await this.prisma.client.membership.upsert({
+        where: { userId: senderId },
+        create: {
+          userId: senderId,
+          dailyInterestsUsed: 1,
+          dailyInterestsResetAt: new Date(),
+        },
+        update: {
+          dailyInterestsUsed: { increment: 1 },
+        },
+      });
+    } catch (e) {
+      // Non-blocking if membership record missing
+    }
 
     return newInterest;
   }
@@ -928,11 +959,15 @@ export class MatchesService {
     );
 
     // Query photo grants to check if viewer was granted unblur access
-    const photoGrants = await this.prisma.client.photoAccessRequest.findMany({
-      where: { requesterId: userId, status: "ACCEPTED", isHidden: false },
-      select: { targetId: true },
-    });
+    const [photoGrants, viewerMembership] = await Promise.all([
+      this.prisma.client.photoAccessRequest.findMany({
+        where: { requesterId: userId, status: "ACCEPTED", isHidden: false },
+        select: { targetId: true },
+      }),
+      this.paymentsService.getMembership(userId),
+    ]);
     const grantedTargetIds = new Set(photoGrants.map((g) => g.targetId));
+    const canRevealPhones = viewerMembership.canViewPhoneNumbers && (viewerMembership.phoneRevealsRemaining > 0 || viewerMembership.tier === "PRO_SUPREME" || viewerMembership.tier === "PREMIER_LITE");
 
     // 1. Interests sent by me that got ACCEPTED
     const sentAccepted = await this.prisma.client.matchInterest.findMany({
@@ -1050,6 +1085,7 @@ export class MatchesService {
         hasBlockedMe,
         user: {
           ...item.receiver,
+          phoneNumber: canRevealPhones ? item.receiver?.phoneNumber : null,
           profile: profile
             ? {
               ...profile,
@@ -1081,6 +1117,7 @@ export class MatchesService {
         hasBlockedMe,
         user: {
           ...item.sender,
+          phoneNumber: canRevealPhones ? item.sender?.phoneNumber : null,
           profile: profile
             ? {
               ...profile,

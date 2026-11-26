@@ -33,6 +33,8 @@ describe("PaymentsService", () => {
       expect(membership.planName).toBe("Free Member");
       expect(membership.status).toBe("NONE");
       expect(membership.superInterestsRemaining).toBe(0);
+      expect(membership.phoneRevealsRemaining).toBe(0);
+      expect(membership.dailyInterestsLimit).toBe(5);
       expect(membership.canViewPhoneNumbers).toBe(false);
     });
 
@@ -45,9 +47,14 @@ describe("PaymentsService", () => {
         expiresAt: now,
         status: "ACTIVE",
         superInterestsRemaining: 45,
+        phoneRevealsRemaining: 35,
+        dailyInterestsUsed: 2,
+        dailyInterestsResetAt: now,
         spotlightsRemaining: 40,
         hasGoldBadge: true,
         canViewPhoneNumbers: true,
+        canInitiateDirectChat: true,
+        canBrowseInGhostMode: false,
         lastPaymentAt: now,
         lastPaymentAmount: 49.99,
       });

@@ -137,9 +137,6 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
                   ? "Matches Only"
                   : "Photo Protected"}
             </h2>
-            <p className="text-[11px] text-slate-300 mt-1 mb-3">
-              Photos are private. Request access to view.
-            </p>
             {shieldContent ? (
               shieldContent
             ) : photoAccessStatus === "PENDING" || isPendingApproval ? (
