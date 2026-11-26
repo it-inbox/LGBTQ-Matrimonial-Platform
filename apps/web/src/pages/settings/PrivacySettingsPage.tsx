@@ -3,9 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "../../stores/auth.store";
 import { api } from "../../lib/api";
 import { QUERY_KEYS } from "../../lib/queryKeys";
-import { Shield, EyeOff, Check, Lock, AlertCircle, Ban, UserCheck, Loader2, ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
-import { ChoiceCard, AlertBanner, Button } from "../../components/ui";
+import { Shield, EyeOff, Check, Lock, AlertCircle, Ban, UserCheck, Loader2, ArrowLeft, Sparkles, Ghost } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ChoiceCard, AlertBanner, Button, Modal } from "../../components/ui";
 
 interface BlockedItem {
   id: string;
@@ -24,13 +24,15 @@ interface BlockedItem {
 
 export const PrivacySettingsPage: React.FC = () => {
   const queryClient = useQueryClient();
-  const { profile, setProfile } = useAuthStore();
+  const navigate = useNavigate();
+  const { profile, setProfile, membership } = useAuthStore();
   const [photoVisibility, setPhotoVisibility] = useState(
     profile?.photoVisibility || "MUTUAL_MATCHES_ONLY"
   );
   const [ghostModeEnabled, setGhostModeEnabled] = useState(
     profile?.ghostModeEnabled || false
   );
+  const [isGhostPaywallOpen, setIsGhostPaywallOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
@@ -56,6 +58,14 @@ export const PrivacySettingsPage: React.FC = () => {
     } finally {
       setUnblockingId(null);
     }
+  };
+
+  const handleToggleGhostMode = () => {
+    if (!membership?.canBrowseInGhostMode && !ghostModeEnabled) {
+      setIsGhostPaywallOpen(true);
+      return;
+    }
+    setGhostModeEnabled(!ghostModeEnabled);
   };
 
   const handleSave = async () => {
@@ -141,6 +151,42 @@ export const PrivacySettingsPage: React.FC = () => {
                 onClick={() => setPhotoVisibility(tier.id)}
               />
             ))}
+          </div>
+        </div>
+
+        {/* Ghost Mode Stealth Card Section */}
+        <div className="pt-5 border-t border-slate-100">
+          <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 mt-0.5 border border-purple-100">
+                <Ghost className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-slate-900">Ghost Mode (Stealth Browsing)</h3>
+                  <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-extrabold text-[10px] uppercase">
+                    Pro Supreme
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5 max-w-lg">
+                  Browse candidate profiles completely anonymously. Your profile is concealed from public discovery feeds and will only be visible to members you choose to connect with.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleToggleGhostMode}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                ghostModeEnabled ? "bg-rose-600" : "bg-slate-200"
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                  ghostModeEnabled ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </button>
           </div>
         </div>
 
@@ -239,6 +285,37 @@ export const PrivacySettingsPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Modal: Ghost Mode Paywall */}
+      <Modal
+        isOpen={isGhostPaywallOpen}
+        onClose={() => setIsGhostPaywallOpen(false)}
+        icon={<Ghost className="w-6 h-6 text-purple-600" />}
+        iconContainerClassName="bg-purple-50 text-purple-600"
+        title="Upgrade to Pro Supreme for Ghost Mode"
+        description="Ghost Mode allows you to browse members completely privately without appearing in public discovery candidate lists. This VIP feature is exclusively included in Pro Supreme and Premier Lite plans."
+        footer={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsGhostPaywallOpen(false)}
+              className="flex-1"
+            >
+              Maybe Later
+            </Button>
+            <Button
+              variant="gradient"
+              size="sm"
+              onClick={() => navigate("/membership/upgrade")}
+              className="flex-1"
+            >
+              <Sparkles className="w-4 h-4 mr-1.5" />
+              View VIP Plans
+            </Button>
+          </>
+        }
+      />
     </div>
   );
 };

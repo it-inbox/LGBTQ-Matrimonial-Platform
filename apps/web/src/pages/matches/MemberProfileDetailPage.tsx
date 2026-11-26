@@ -42,7 +42,7 @@ export const MemberProfileDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const fromChat = searchParams.get("from") === "chat";
   const queryClient = useQueryClient();
-  const { user: currentUser, profile: myProfile } = useAuthStore();
+  const { user: currentUser, profile: myProfile, membership } = useAuthStore();
 
   const userId = paramUserId || currentUser?.id || myProfile?.userId || "";
 
@@ -51,6 +51,8 @@ export const MemberProfileDetailPage: React.FC = () => {
   const [isInterestModalOpen, setIsInterestModalOpen] = useState(false);
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
   const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
+  const [isDirectChatPaywallOpen, setIsDirectChatPaywallOpen] = useState(false);
+  const [isDirectChatStarting, setIsDirectChatStarting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -194,6 +196,33 @@ export const MemberProfileDetailPage: React.FC = () => {
       showToast(err.response?.data?.message || "Failed to unblock member");
     },
   });
+
+  const handleDirectChat = async () => {
+    // If not mutual match and user is not Pro Max or higher, show paywall
+    const isMutualMatch = profile?.interaction?.isMatch || profile?.interaction?.receivedInterestStatus === "ACCEPTED";
+    if (!isMutualMatch && !membership?.canInitiateDirectChat) {
+      setIsDirectChatPaywallOpen(true);
+      return;
+    }
+
+    try {
+      setIsDirectChatStarting(true);
+      const res = await api.post("/chat/conversations", {
+        partnerUserId: profile.userId,
+      });
+      const conv = res.data;
+      navigate(`/messages?conversationId=${conv.id}`);
+    } catch (err: any) {
+      const msg = err.response?.data?.message || "Failed to start direct conversation";
+      if (err.response?.status === 403) {
+        setIsDirectChatPaywallOpen(true);
+      } else {
+        showToast(msg);
+      }
+    } finally {
+      setIsDirectChatStarting(false);
+    }
+  };
 
   const calculateAge = (dobString?: string | Date | null) => {
     if (!dobString) return null;
@@ -900,14 +929,32 @@ export const MemberProfileDetailPage: React.FC = () => {
                     <span>Accept Received Interest</span>
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setIsInterestModalOpen(true)}
-                    className="flex-1 sm:flex-initial px-7 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-600/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
-                  >
-                    <Heart className="w-4 h-4 fill-current" />
-                    <span>Send Interest</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setIsInterestModalOpen(true)}
+                      className="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-600/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
+                    >
+                      <Heart className="w-4 h-4 fill-current" />
+                      <span>Send Interest</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleDirectChat}
+                      disabled={isDirectChatStarting}
+                      className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                      title={membership?.canInitiateDirectChat ? "Direct Message" : "Direct Message (Pro Max)"}
+                    >
+                      <MessageCircle className="w-4 h-4 text-rose-600" />
+                      <span>Direct Chat</span>
+                      {!membership?.canInitiateDirectChat && (
+                        <span className="px-1.5 py-0.2 rounded bg-rose-200 text-rose-800 text-[9px] font-black uppercase">
+                          VIP
+                        </span>
+                      )}
+                    </button>
+                  </>
                 )}
 
                 {isBlurred && (photoAccessStatus !== "ACCEPTED" || photoAccessIsHidden) && (
@@ -1029,6 +1076,37 @@ export const MemberProfileDetailPage: React.FC = () => {
               className="flex-1"
             >
               Yes, Block Member
+            </Button>
+          </>
+        }
+      />
+
+      {/* Modal: Direct Chat Pro Max Paywall */}
+      <Modal
+        isOpen={isDirectChatPaywallOpen}
+        onClose={() => setIsDirectChatPaywallOpen(false)}
+        icon={<Sparkles className="w-5 h-5 text-rose-600" />}
+        iconContainerClassName="bg-rose-50 text-rose-600"
+        title="Direct Chat Requires Pro Max"
+        description="Skip the wait! Direct messaging members before a mutual match is an exclusive privilege of Pro Max and Pro Supreme plans. Upgrade today to initiate direct real-time conversations instantly."
+        footer={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsDirectChatPaywallOpen(false)}
+              className="flex-1"
+            >
+              Maybe Later
+            </Button>
+            <Button
+              variant="gradient"
+              size="sm"
+              onClick={() => navigate("/membership/upgrade")}
+              className="flex-1"
+            >
+              <Sparkles className="w-4 h-4 mr-1.5" />
+              Upgrade to Pro Max
             </Button>
           </>
         }

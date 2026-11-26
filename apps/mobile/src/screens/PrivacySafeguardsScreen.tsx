@@ -13,10 +13,13 @@ import {
   X,
   Save,
   Check,
+  Ghost,
+  Sparkles,
 } from "lucide-react-native";
 import { PHOTO_VISIBILITY_OPTIONS } from "@everpride/shared";
 import { api } from "../lib/api";
 import { useAuthStore } from "../stores/auth.store";
+import { UpgradeMembershipScreen } from "./UpgradeMembershipScreen";
 
 export interface PrivacySafeguardsScreenProps {
   visible: boolean;
@@ -27,8 +30,9 @@ export const PrivacySafeguardsScreen: React.FC<PrivacySafeguardsScreenProps> = (
   visible,
   onClose,
 }) => {
-  const { profile, fetchProfile } = useAuthStore();
+  const { profile, fetchProfile, membership } = useAuthStore();
   const [saving, setSaving] = useState(false);
+  const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
 
   const [photoVisibility, setPhotoVisibility] = useState<string>(
     profile?.photoVisibility || "MUTUAL_MATCHES_ONLY"
@@ -43,6 +47,24 @@ export const PrivacySafeguardsScreen: React.FC<PrivacySafeguardsScreenProps> = (
       setGhostModeEnabled(Boolean(profile.ghostModeEnabled));
     }
   }, [visible, profile]);
+
+  const handleToggleGhostMode = (val: boolean) => {
+    if (val && !membership?.canBrowseInGhostMode) {
+      Alert.alert(
+        "Ghost Mode (Pro Supreme)",
+        "Ghost Mode lets you browse candidate profiles completely anonymously without appearing in public discovery candidate lists. Upgrade to Pro Supreme or Premier to activate.",
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "View Plans",
+            onPress: () => setUpgradeModalVisible(true),
+          },
+        ]
+      );
+      return;
+    }
+    setGhostModeEnabled(val);
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -160,7 +182,47 @@ export const PrivacySafeguardsScreen: React.FC<PrivacySafeguardsScreenProps> = (
               })}
             </View>
           </View>
+
+          {/* Ghost Mode Stealth Browsing Section */}
+          <View className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs mb-4">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-start gap-3 flex-1 pr-3">
+                <View className="w-8 h-8 rounded-lg bg-purple-50 border border-purple-100 items-center justify-center mt-0.5">
+                  <Ghost size={16} color="#7c3aed" />
+                </View>
+                <View className="flex-1">
+                  <View className="flex-row items-center gap-1.5">
+                    <Text className="text-xs font-bold text-slate-900">
+                      Ghost Mode (Stealth)
+                    </Text>
+                    <View className="px-1.5 py-0.5 rounded bg-purple-100">
+                      <Text className="text-[9px] font-black uppercase text-purple-700">
+                        Pro Supreme
+                      </Text>
+                    </View>
+                  </View>
+                  <Text className="text-[10px] text-slate-500 mt-1 leading-relaxed">
+                    Browse profiles completely anonymously. Your profile is concealed from public discovery candidate feeds and only visible to members you connect with.
+                  </Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                onPress={() => handleToggleGhostMode(!ghostModeEnabled)}
+                className={`w-12 h-7 rounded-full p-1 justify-center ${
+                  ghostModeEnabled ? "bg-rose-600 items-end" : "bg-slate-200 items-start"
+                }`}
+              >
+                <View className="w-5 h-5 rounded-full bg-white shadow-xs" />
+              </TouchableOpacity>
+            </View>
+          </View>
         </ScrollView>
+
+        <UpgradeMembershipScreen
+          visible={upgradeModalVisible}
+          onClose={() => setUpgradeModalVisible(false)}
+        />
       </View>
     </Modal>
   );

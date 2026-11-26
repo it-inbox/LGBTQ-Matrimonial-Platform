@@ -32,6 +32,7 @@ import {
   ImageOff,
 } from "lucide-react-native";
 import { formatActivityStatus } from "@everpride/shared";
+import { UpgradeMembershipScreen } from "./UpgradeMembershipScreen";
 
 interface ProfileDetailScreenProps {
   userId: string | null;
@@ -51,18 +52,44 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
   openedFromChat = false,
 }) => {
   const queryClient = useQueryClient();
-  const { user: currentUser } = useAuthStore();
+  const { user: currentUser, membership } = useAuthStore();
   const isOwn = currentUser?.id === userId;
 
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
   const [photoMessage, setPhotoMessage] = useState("");
   const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
+  const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
+  const [isDirectChatStarting, setIsDirectChatStarting] = useState(false);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
     setActionNotice(msg);
     setTimeout(() => setActionNotice(null), 3000);
+  };
+
+  const handleDirectChat = async () => {
+    if (!membership?.canInitiateDirectChat) {
+      setUpgradeModalVisible(true);
+      return;
+    }
+
+    try {
+      setIsDirectChatStarting(true);
+      const res = await api.post("/chat/conversations", {
+        partnerUserId: profile?.userId || userId,
+      });
+      onClose();
+      onNavigateToChat?.(profile?.userId || userId || "");
+    } catch (err: any) {
+      if (err.response?.status === 403) {
+        setUpgradeModalVisible(true);
+      } else {
+        Alert.alert("Notice", err.response?.data?.message || "Failed to start direct conversation");
+      }
+    } finally {
+      setIsDirectChatStarting(false);
+    }
   };
 
   // 1. Fetch Profile Details (Includes photo permissions and interaction state)
@@ -741,19 +768,40 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                 <Text className="text-amber-800 text-xs font-bold">Interest Sent</Text>
               </View>
             ) : (
-              <TouchableOpacity
-                onPress={() => sendInterestMutation.mutate()}
-                disabled={sendInterestMutation.isPending}
-                className="px-5 py-2.5 rounded-xl bg-rose-600 flex-row items-center gap-1.5 shadow-sm active:bg-rose-700"
-              >
-                <Heart size={16} color="#ffffff" fill="#ffffff" />
-                <Text className="text-white font-bold text-xs">
-                  {sendInterestMutation.isPending ? "Sending..." : "Send Interest"}
-                </Text>
-              </TouchableOpacity>
+              <View className="flex-row items-center gap-2">
+                <TouchableOpacity
+                  onPress={() => sendInterestMutation.mutate()}
+                  disabled={sendInterestMutation.isPending}
+                  className="px-4 py-2.5 rounded-xl bg-rose-600 flex-row items-center gap-1.5 shadow-sm active:bg-rose-700"
+                >
+                  <Heart size={15} color="#ffffff" fill="#ffffff" />
+                  <Text className="text-white font-bold text-xs">
+                    {sendInterestMutation.isPending ? "Sending..." : "Send Interest"}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={handleDirectChat}
+                  disabled={isDirectChatStarting}
+                  className="px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 flex-row items-center gap-1 shadow-xs active:bg-rose-100"
+                >
+                  <MessageCircle size={15} color="#e11d48" />
+                  <Text className="text-rose-600 font-bold text-xs">Direct Chat</Text>
+                  {!membership?.canInitiateDirectChat && (
+                    <View className="px-1 py-0.2 rounded bg-rose-200">
+                      <Text className="text-[9px] font-black uppercase text-rose-800">VIP</Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              </View>
             )}
           </View>
         )}
+
+        <UpgradeMembershipScreen
+          visible={upgradeModalVisible}
+          onClose={() => setUpgradeModalVisible(false)}
+        />
       </View>
     </Modal>
   );

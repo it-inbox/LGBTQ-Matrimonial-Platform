@@ -101,6 +101,7 @@ export class MatchesService {
     const whereClause: any = {
       userId: { notIn: Array.from(excludedUserIds) },
       user: { isActive: true, deletedAt: null },
+      ghostModeEnabled: false,
     };
 
     // Preference filters

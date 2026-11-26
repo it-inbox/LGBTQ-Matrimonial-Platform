@@ -2,8 +2,10 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  ForbiddenException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { PaymentsService } from "../payments/payments.service.js";
 import {
   CreateProfileInput,
   UpdateProfileInput,
@@ -16,7 +18,10 @@ import {
 
 @Injectable()
 export class ProfilesService {
-  constructor(private prisma: PrismaService) { }
+  constructor(
+    private prisma: PrismaService,
+    private paymentsService: PaymentsService
+  ) { }
 
   async getMyProfile(userId: string) {
     const profile = await this.prisma.client.profile.findUnique({
@@ -380,6 +385,16 @@ export class ProfilesService {
   }
 
   async updatePrivacy(userId: string, data: UpdatePrivacySettingsInput) {
+    if (data.ghostModeEnabled === true) {
+      const membership = await this.paymentsService.getMembership(userId);
+      if (!membership.canBrowseInGhostMode) {
+        throw new ForbiddenException({
+          code: "GHOST_MODE_REQUIRES_PRO_SUPREME",
+          message: "Ghost Mode stealth browsing requires a Pro Supreme or Premier membership.",
+        });
+      }
+    }
+
     return this.prisma.client.profile.update({
       where: { userId },
       data: {
