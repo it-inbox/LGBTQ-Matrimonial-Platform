@@ -7,6 +7,11 @@ import {
   User,
   ChevronRight,
   Pencil,
+  Sparkles,
+  Phone,
+  MessageCircle,
+  Shield,
+  Zap,
 } from "lucide-react";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
@@ -180,47 +185,47 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
       {/* Upgrade Banner & Benefits Card (Integrated into Left Sidebar) */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold text-pink-600 uppercase tracking-wider bg-pink-100/60 px-2 py-0.5 rounded-full">
+          <span className="text-[10px] font-extrabold text-rose-600 uppercase tracking-wider bg-rose-50 border border-rose-200/60 px-2.5 py-0.5 rounded-full">
             Special Offer
           </span>
-          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">
-            46% Off
+          <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-md">
+            Flat 65% Off
           </span>
         </div>
         <div>
           <h4 className="text-sm font-extrabold text-slate-900 leading-snug">
-            You are <span className="text-rose-500 font-black">missing out</span> on verified partner benefits!
+            Unlock <span className="text-rose-600 font-black">Unlimited</span> connections & premium perks!
           </h4>
         </div>
 
         <div className="space-y-3 pt-1">
           <div className="flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 mt-0.5">
-              <span className="text-xs">👁️</span>
+            <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5 border border-rose-100">
+              <Zap className="w-3.5 h-3.5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-800">3x more views</p>
-              <p className="text-[11px] text-slate-400">Featured placement on active feeds</p>
+              <p className="text-xs font-bold text-slate-800">Unlimited Interests</p>
+              <p className="text-[11px] text-slate-500">Send unlimited daily match interests</p>
             </div>
           </div>
 
           <div className="flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-              <span className="text-xs">📞</span>
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-100">
+              <Phone className="w-3.5 h-3.5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-800">Direct contact</p>
-              <p className="text-[11px] text-slate-400">Call & message accepted matches</p>
+              <p className="text-xs font-bold text-slate-800">Unlock Phone Numbers</p>
+              <p className="text-[11px] text-slate-500">Direct contact calls & verified details</p>
             </div>
           </div>
 
           <div className="flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
-              <span className="text-xs">🛡️</span>
+            <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5 border border-blue-100">
+              <MessageCircle className="w-3.5 h-3.5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-800">Privacy shields</p>
-              <p className="text-[11px] text-slate-400">Photo privacy & unblur controls</p>
+              <p className="text-xs font-bold text-slate-800">Direct Chat & Ghost Mode</p>
+              <p className="text-[11px] text-slate-500">Message first + browse privately</p>
             </div>
           </div>
         </div>
@@ -228,9 +233,10 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
         <div className="pt-3 border-t border-slate-100">
           <Link
             to="/membership/upgrade"
-            className="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-rose-500 to-brand-600 hover:from-rose-600 hover:to-brand-700 shadow-md shadow-brand-500/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+            className="w-full py-2.5 px-3 rounded-xl text-xs font-black text-white bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 shadow-md shadow-rose-500/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer group"
           >
-            <span>Upgrade to Premium</span>
+            <Sparkles className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" />
+            <span>Upgrade to Pro / Pro Max</span>
           </Link>
         </div>
       </div>
