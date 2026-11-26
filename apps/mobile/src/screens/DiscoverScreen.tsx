@@ -248,7 +248,9 @@ export const DiscoverScreen: React.FC<{
                     <Lock size={14} color="#ffffff" />
                   </View>
                   <Text className="text-white text-[10px] font-bold text-center">
-                    {item.photoVisibility === "REQUEST_REQUIRED"
+                    {item.photoAccessStatus || item.photoAccessIsHidden || item.photoAccessIsRevoked
+                      ? "Unblur Request Sent"
+                      : item.photoVisibility === "REQUEST_REQUIRED"
                       ? "Requires Approval"
                       : item.photoVisibility === "MUTUAL_MATCHES_ONLY"
                       ? "Matches Only"
@@ -257,7 +259,19 @@ export const DiscoverScreen: React.FC<{
                   {item.photoAccessStatus === "PENDING" ? (
                     <View className="mt-2 px-2.5 py-1 rounded-full bg-amber-500/30 border border-amber-400/40">
                       <Text className="text-amber-200 text-[10px] font-bold text-center">
-                        Request sent. Approval pending.
+                        Pending
+                      </Text>
+                    </View>
+                  ) : item.photoAccessStatus === "DECLINED" ? (
+                    <View className="mt-2 px-2.5 py-1 rounded-full bg-rose-500/30 border border-rose-400/40">
+                      <Text className="text-rose-200 text-[10px] font-bold text-center">
+                        Declined
+                      </Text>
+                    </View>
+                  ) : item.photoAccessIsHidden || item.photoAccessIsRevoked ? (
+                    <View className="mt-2 px-2.5 py-1 rounded-full bg-slate-500/30 border border-slate-400/40">
+                      <Text className="text-slate-200 text-[10px] font-bold text-center">
+                        Temporarily Revoked
                       </Text>
                     </View>
                   ) : (

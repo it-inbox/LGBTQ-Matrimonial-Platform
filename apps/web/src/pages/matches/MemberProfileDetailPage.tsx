@@ -404,6 +404,9 @@ export const MemberProfileDetailPage: React.FC = () => {
                 displayName={profile.displayName}
                 isBlurred={isBlurred}
                 photoVisibility={profile.photoVisibility}
+                photoAccessStatus={photoAccessStatus}
+                photoAccessIsHidden={photoAccessIsHidden}
+                photoAccessIsRevoked={photoAccessIsRevoked}
                 photoCount={photos.length}
                 activePhotoIndex={activePhotoIdx + 1}
                 className="w-full aspect-[4/3] sm:aspect-[16/10] max-h-[380px] sm:max-h-[420px]"
@@ -453,12 +456,16 @@ export const MemberProfileDetailPage: React.FC = () => {
                 shieldContent={
                   photoAccessStatus === "PENDING" ? (
                     <span className="inline-block px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 font-semibold text-xs border border-amber-500/30">
-                      Access Request Pending
+                      Pending
+                    </span>
+                  ) : photoAccessStatus === "DECLINED" ? (
+                    <span className="inline-block px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 font-semibold text-xs border border-rose-500/30">
+                      Declined
                     </span>
                   ) : photoAccessStatus === "ACCEPTED" ? (
                     photoAccessIsHidden ? (
                       <span className="inline-block px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 font-semibold text-xs border border-amber-500/30">
-                        Access temporarily revoked
+                        Temporarily Revoked
                       </span>
                     ) : (
                       <span className="inline-block px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-semibold text-xs border border-emerald-500/30">
@@ -468,7 +475,7 @@ export const MemberProfileDetailPage: React.FC = () => {
                   ) : photoAccessIsRevoked ? (
                     <div className="space-y-2">
                       <span className="inline-block px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 font-semibold text-xs border border-rose-500/30">
-                        Access Revoked
+                        Temporarily Revoked
                       </span>
                       <div>
                         <button

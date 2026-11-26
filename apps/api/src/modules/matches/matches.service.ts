@@ -202,12 +202,12 @@ export class MatchesService {
         where: {
           requesterId: userId,
         },
-        select: { targetId: true, status: true, isHidden: true },
+        select: { targetId: true, status: true, isHidden: true, isRevoked: true },
       }),
     ]);
     const grantedTargetIds = new Set(photoGrants.map((g) => g.targetId));
-    const photoRequestStatusByTargetId = new Map(
-      sentPhotoRequests.map((r) => [r.targetId, r.status])
+    const photoRequestByTargetId = new Map(
+      sentPhotoRequests.map((r) => [r.targetId, r])
     );
 
     // 7. Sanitize coordinates and photos
@@ -216,11 +216,14 @@ export class MatchesService {
         p.photoVisibility === "ALL_MEMBERS" || grantedTargetIds.has(p.userId);
 
       const lastActiveAt = (p as any).user?.updatedAt || p.updatedAt;
+      const sentReq = photoRequestByTargetId.get(p.userId);
 
       return {
         ...p,
         lastActiveAt,
-        photoAccessStatus: photoRequestStatusByTargetId.get(p.userId) || null,
+        photoAccessStatus: sentReq?.status || null,
+        photoAccessIsHidden: sentReq?.isHidden || false,
+        photoAccessIsRevoked: sentReq?.isRevoked || false,
         photos: this.sanitizePhotos(p.photos, canViewOriginal),
       };
     });

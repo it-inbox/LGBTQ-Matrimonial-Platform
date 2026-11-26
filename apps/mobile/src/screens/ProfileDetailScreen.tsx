@@ -221,6 +221,8 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
   const sentInterestStatus = interactionStatus?.sentInterestStatus || profile?.interaction?.sentInterestStatus;
   const receivedInterestStatus = interactionStatus?.receivedInterestStatus || profile?.interaction?.receivedInterestStatus;
   const photoAccessStatus = interactionStatus?.photoAccessStatus || profile?.interaction?.photoAccessStatus;
+  const photoAccessIsHidden = interactionStatus?.photoAccessIsHidden || profile?.interaction?.photoAccessIsHidden;
+  const photoAccessIsRevoked = interactionStatus?.photoAccessIsRevoked || profile?.interaction?.photoAccessIsRevoked;
   const isBlockedByMe = interactionStatus?.isBlockedByMe || profile?.interaction?.isBlockedByMe;
   const hasBlockedMe = interactionStatus?.hasBlockedMe || profile?.interaction?.hasBlockedMe;
   const pref = profile?.partnerPreferences || profile?.partnerPreference;
@@ -376,7 +378,9 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                     <Lock size={22} color="#ffffff" />
                   </View>
                   <Text className="text-white font-bold text-sm text-center">
-                    {profile.photoVisibility === "MUTUAL_MATCHES_ONLY"
+                    {photoAccessStatus || photoAccessIsHidden || photoAccessIsRevoked
+                      ? "Unblur Request Sent"
+                      : profile.photoVisibility === "MUTUAL_MATCHES_ONLY"
                       ? "Matches Only"
                       : "Photo Protected"}
                   </Text>
@@ -386,11 +390,25 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
 
                   {photoAccessStatus === "PENDING" ? (
                     <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-amber-500/30 border border-amber-400/40">
-                      <Text className="text-amber-200 text-xs font-bold">Access Request Pending</Text>
+                      <Text className="text-amber-200 text-xs font-bold">Pending</Text>
+                    </View>
+                  ) : photoAccessStatus === "DECLINED" ? (
+                    <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-rose-500/30 border border-rose-400/40">
+                      <Text className="text-rose-200 text-xs font-bold">Declined</Text>
                     </View>
                   ) : photoAccessStatus === "ACCEPTED" ? (
-                    <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-emerald-500/30 border border-emerald-400/40">
-                      <Text className="text-emerald-200 text-xs font-bold">Access Approved</Text>
+                    photoAccessIsHidden ? (
+                      <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-amber-500/30 border border-amber-400/40">
+                        <Text className="text-amber-200 text-xs font-bold">Temporarily Revoked</Text>
+                      </View>
+                    ) : (
+                      <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-emerald-500/30 border border-emerald-400/40">
+                        <Text className="text-emerald-200 text-xs font-bold">Access Approved</Text>
+                      </View>
+                    )
+                  ) : photoAccessIsRevoked ? (
+                    <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-slate-500/30 border border-slate-400/40">
+                      <Text className="text-slate-200 text-xs font-bold">Temporarily Revoked</Text>
                     </View>
                   ) : (
                     <TouchableOpacity

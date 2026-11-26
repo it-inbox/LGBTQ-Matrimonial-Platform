@@ -25,6 +25,12 @@ export interface ProfileAvatarWithShieldProps {
   unblurButtonText?: string;
   /** Whether unblur request was already sent and is pending approval */
   isPendingApproval?: boolean;
+  /** Status of sent photo access request ("PENDING" | "DECLINED" | "ACCEPTED") */
+  photoAccessStatus?: string | null;
+  /** Whether granted access is temporarily hidden by target */
+  photoAccessIsHidden?: boolean;
+  /** Whether access was revoked */
+  photoAccessIsRevoked?: boolean;
   /** Custom shield content or status badges (overrides default unblur button) */
   shieldContent?: React.ReactNode;
   /** Custom top-left/top-right overlay badges */
@@ -50,6 +56,9 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
   onRequestUnblur,
   unblurButtonText = "Request Unblur",
   isPendingApproval = false,
+  photoAccessStatus,
+  photoAccessIsHidden,
+  photoAccessIsRevoked,
   shieldContent,
   topContent,
   bottomContent,
@@ -58,6 +67,17 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
   children,
 }) => {
   const initials = displayName ? displayName.slice(0, 2).toUpperCase() : "?";
+
+  const isRequestSent =
+    Boolean(photoAccessStatus) || isPendingApproval || Boolean(photoAccessIsHidden) || Boolean(photoAccessIsRevoked);
+
+  const privacyBadgeText = isRequestSent
+    ? "Unblur Request Sent"
+    : photoVisibility === "REQUEST_REQUIRED"
+      ? "Requires Approval"
+      : photoVisibility === "MUTUAL_MATCHES_ONLY"
+        ? "Matches Only"
+        : "Photo Protected";
 
   if (variant === "hero") {
     return (
@@ -111,18 +131,28 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
               <Lock className="w-5 h-5" />
             </div>
             <h2 className="text-sm font-bold text-white">
-              {photoVisibility === "MUTUAL_MATCHES_ONLY"
-                ? "Matches Only"
-                : "Photo Protected"}
+              {isRequestSent
+                ? "Unblur Request Sent"
+                : photoVisibility === "MUTUAL_MATCHES_ONLY"
+                  ? "Matches Only"
+                  : "Photo Protected"}
             </h2>
             <p className="text-[11px] text-slate-300 mt-1 mb-3">
               Photos are private. Request access to view.
             </p>
             {shieldContent ? (
               shieldContent
-            ) : isPendingApproval ? (
+            ) : photoAccessStatus === "PENDING" || isPendingApproval ? (
               <div className="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-500/30 text-xs font-semibold">
-                Request sent. Approval pending.
+                Pending
+              </div>
+            ) : photoAccessStatus === "DECLINED" ? (
+              <div className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200 border border-rose-500/30 text-xs font-semibold">
+                Declined
+              </div>
+            ) : photoAccessIsHidden || photoAccessIsRevoked ? (
+              <div className="px-3 py-1.5 rounded-xl bg-slate-500/20 text-slate-200 border border-slate-500/30 text-xs font-semibold">
+                Temporarily Revoked
               </div>
             ) : onRequestUnblur ? (
               <button
@@ -148,13 +178,6 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
   }
 
   // Default "card" variant
-  const privacyBadgeText =
-    photoVisibility === "REQUEST_REQUIRED"
-      ? "Requires Approval"
-      : photoVisibility === "MUTUAL_MATCHES_ONLY"
-        ? "Matches Only"
-        : "Photo Protected";
-
   return (
     <div className={`relative bg-slate-100 overflow-hidden ${className}`}>
       {photoUrl ? (
@@ -192,13 +215,29 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
           </span>
           {shieldContent ? (
             shieldContent
-          ) : isPendingApproval ? (
+          ) : photoAccessStatus === "PENDING" || isPendingApproval ? (
             <button
               type="button"
               disabled
               className="mt-2 sm:mt-2.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-500/30 text-amber-200 border border-amber-400/40 cursor-not-allowed opacity-90 shadow-sm"
             >
-              Request sent. Approval pending.
+              Pending
+            </button>
+          ) : photoAccessStatus === "DECLINED" ? (
+            <button
+              type="button"
+              disabled
+              className="mt-2 sm:mt-2.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-rose-500/30 text-rose-200 border border-rose-400/40 cursor-not-allowed opacity-90 shadow-sm"
+            >
+              Declined
+            </button>
+          ) : photoAccessIsHidden || photoAccessIsRevoked ? (
+            <button
+              type="button"
+              disabled
+              className="mt-2 sm:mt-2.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-500/30 text-slate-200 border border-slate-400/40 cursor-not-allowed opacity-90 shadow-sm"
+            >
+              Temporarily Revoked
             </button>
           ) : onRequestUnblur ? (
             <button
