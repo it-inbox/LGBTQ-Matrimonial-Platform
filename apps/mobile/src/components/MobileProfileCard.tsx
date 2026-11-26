@@ -226,23 +226,32 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
 
             {/* Row 6: Marital Status */}
             {profile.maritalStatus ? (
-              <Text className="text-[11px] text-slate-600 mt-0.5" numberOfLines={1}>
-                {profile.maritalStatus.replace(/_/g, " ")}
-              </Text>
+              <View className="flex-row items-center gap-1.5 mt-0.5">
+                <Heart size={12} color="#94a3b8" />
+                <Text className="text-[11px] text-slate-600 flex-1" numberOfLines={1}>
+                  {profile.maritalStatus.replace(/_/g, " ")}
+                </Text>
+              </View>
             ) : null}
 
             {/* Row 7: Profession */}
             {profile.profession ? (
-              <Text className="text-[11px] text-slate-600 mt-0.5" numberOfLines={1}>
-                {profile.profession}
-              </Text>
+              <View className="flex-row items-center gap-1.5 mt-0.5">
+                <Briefcase size={12} color="#94a3b8" />
+                <Text className="text-[11px] text-slate-600 flex-1" numberOfLines={1}>
+                  {profile.profession}
+                </Text>
+              </View>
             ) : null}
 
             {/* Row 8: Education */}
             {profile.education ? (
-              <Text className="text-[11px] text-slate-600 mt-0.5" numberOfLines={1}>
-                {profile.education}
-              </Text>
+              <View className="flex-row items-center gap-1.5 mt-0.5">
+                <GraduationCap size={12} color="#94a3b8" />
+                <Text className="text-[11px] text-slate-600 flex-1" numberOfLines={1}>
+                  {profile.education}
+                </Text>
+              </View>
             ) : null}
           </View>
         </View>

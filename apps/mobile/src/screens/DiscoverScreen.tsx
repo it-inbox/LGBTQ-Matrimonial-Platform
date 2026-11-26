@@ -322,32 +322,41 @@ export const DiscoverScreen: React.FC<{
 
                 {/* Row 6: Marital Status */}
                 {item.maritalStatus ? (
-                  <Text
-                    numberOfLines={1}
-                    className="text-xs text-slate-600 mt-0.5"
-                  >
-                    {item.maritalStatus.replace(/_/g, " ")}
-                  </Text>
+                  <View className="flex-row items-center mt-0.5">
+                    <Heart size={12} color="#94a3b8" />
+                    <Text
+                      numberOfLines={1}
+                      className="text-xs text-slate-600 ml-1.5 flex-1"
+                    >
+                      {item.maritalStatus.replace(/_/g, " ")}
+                    </Text>
+                  </View>
                 ) : null}
 
                 {/* Row 7: Profession */}
                 {(item.profession || item.occupation) ? (
-                  <Text
-                    numberOfLines={1}
-                    className="text-xs text-slate-600 mt-0.5"
-                  >
-                    {item.profession || item.occupation}
-                  </Text>
+                  <View className="flex-row items-center mt-0.5">
+                    <Briefcase size={12} color="#94a3b8" />
+                    <Text
+                      numberOfLines={1}
+                      className="text-xs text-slate-600 ml-1.5 flex-1"
+                    >
+                      {item.profession || item.occupation}
+                    </Text>
+                  </View>
                 ) : null}
 
                 {/* Row 8: Education */}
                 {item.education ? (
-                  <Text
-                    numberOfLines={1}
-                    className="text-xs text-slate-600 mt-0.5"
-                  >
-                    {item.education}
-                  </Text>
+                  <View className="flex-row items-center mt-0.5">
+                    <GraduationCap size={12} color="#94a3b8" />
+                    <Text
+                      numberOfLines={1}
+                      className="text-xs text-slate-600 ml-1.5 flex-1"
+                    >
+                      {item.education}
+                    </Text>
+                  </View>
                 ) : null}
               </View>
             </View>

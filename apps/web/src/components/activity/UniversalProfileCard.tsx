@@ -2,6 +2,9 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronRight,
+  Heart,
+  Briefcase,
+  GraduationCap,
 } from "lucide-react";
 import { formatOutnessStatus } from "@everpride/shared";
 import { ProfileAvatarWithShield } from "../ui/ProfileAvatarWithShield";
@@ -165,22 +168,25 @@ export const UniversalProfileCard: React.FC<UniversalProfileCardProps> = ({
 
           {/* Row 6: Marital Status */}
           {profile.maritalStatus && (
-            <p className="text-xs text-slate-600 truncate mt-0.5">
-              {profile.maritalStatus.replace(/_/g, " ")}
+            <p className="text-xs text-slate-600 truncate mt-0.5 flex items-center gap-1.5">
+              <Heart className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="truncate">{profile.maritalStatus.replace(/_/g, " ")}</span>
             </p>
           )}
 
           {/* Row 7: Profession */}
           {profile.profession && (
-            <p className="text-xs text-slate-600 truncate mt-0.5">
-              {profile.profession}
+            <p className="text-xs text-slate-600 truncate mt-0.5 flex items-center gap-1.5">
+              <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="truncate">{profile.profession}</span>
             </p>
           )}
 
           {/* Row 8: Education */}
           {profile.education && (
-            <p className="text-xs text-slate-600 truncate mt-0.5">
-              {profile.education}
+            <p className="text-xs text-slate-600 truncate mt-0.5 flex items-center gap-1.5">
+              <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="truncate">{profile.education}</span>
             </p>
           )}
 
