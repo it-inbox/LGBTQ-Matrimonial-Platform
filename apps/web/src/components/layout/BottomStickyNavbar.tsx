@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../stores/auth.store";
 import { useActivityBadges } from "../../hooks/useActivityBadges";
 import { Compass, Sparkles, Send, Eye, MessageSquare } from "lucide-react";
+import { useChatStore } from "../../stores/chat.store";
 
 export const BottomStickyNavbar: React.FC = () => {
   const { isAuthenticated, profile } = useAuthStore();
@@ -69,6 +70,11 @@ export const BottomStickyNavbar: React.FC = () => {
             <Link
               key={item.to}
               to={item.to}
+              onClick={() => {
+                if (item.to === "/messages") {
+                  useChatStore.getState().setActiveConversationId(null);
+                }
+              }}
               className={`flex-1 flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-bold transition-all cursor-pointer relative ${item.isActive
                   ? "text-rose-600 bg-rose-50/80"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"

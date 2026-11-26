@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { MessageSquare, Search, Phone, ArrowRight, Lock, X } from "lucide-react";
 import { ActivitySidebar } from "../../components/layout/ActivitySidebar";
@@ -18,6 +19,14 @@ export const MessengerPage: React.FC = () => {
   const [mainTab, setMainTab] = useState<"messages" | "calls">("messages");
   const [filterPill, setFilterPill] = useState<"all" | "unread" | "online">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const location = useLocation();
+
+  // Reset active conversation on mount unless explicitly requested to keep active (e.g. from Matches "Chat" button)
+  useEffect(() => {
+    if (!location.state?.keepActive) {
+      setActiveConversationId(null);
+    }
+  }, [location.key, location.state, setActiveConversationId]);
 
   // Connect socket on mount
   useEffect(() => {

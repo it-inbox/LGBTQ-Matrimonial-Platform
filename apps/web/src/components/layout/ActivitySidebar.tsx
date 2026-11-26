@@ -2,6 +2,7 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../stores/auth.store";
 import { useActivityBadges } from "../../hooks/useActivityBadges";
+import { useChatStore } from "../../stores/chat.store";
 import {
   User,
   ChevronRight,
@@ -127,6 +128,7 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
 
           <Link
             to="/messages"
+            onClick={() => useChatStore.getState().setActiveConversationId(null)}
             className={`flex items-center justify-between px-4 py-3.5 text-xs font-semibold transition-all ${activeTab === "messenger" || location.pathname.startsWith("/messages")
                 ? "text-brand-600 bg-brand-50/70 font-bold"
                 : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"

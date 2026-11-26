@@ -639,7 +639,7 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                     <View className="h-px bg-slate-100 my-1" />
                     <View>
                       <Text className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2">
-                        Partner Preferences (What They Seek)
+                        Partner Preferences
                       </Text>
 
                       <View className="divide-y divide-slate-100">

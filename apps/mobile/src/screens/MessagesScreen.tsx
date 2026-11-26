@@ -39,8 +39,9 @@ type ChatFilter = "ALL" | "UNREAD" | "ONLINE";
 
 export const MessagesScreen: React.FC<{
   initialPartnerUserId?: string | null;
+  onClearInitialPartner?: () => void;
   onActiveConversationChange?: (isActive: boolean) => void;
-}> = ({ initialPartnerUserId, onActiveConversationChange }) => {
+}> = ({ initialPartnerUserId, onClearInitialPartner, onActiveConversationChange }) => {
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
   const [selectedConversation, setSelectedConversation] = useState<any | null>(null);
@@ -183,9 +184,12 @@ export const MessagesScreen: React.FC<{
           c.user1Id === initialPartnerUserId ||
           c.user2Id === initialPartnerUserId
       );
-      if (match) setSelectedConversation(match);
+      if (match) {
+        setSelectedConversation(match);
+        onClearInitialPartner?.();
+      }
     }
-  }, [initialPartnerUserId, conversations]);
+  }, [initialPartnerUserId, conversations, onClearInitialPartner]);
 
   const handleSendMessage = async () => {
     const trimmed = messageText.trim();

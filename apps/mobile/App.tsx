@@ -111,6 +111,7 @@ function MainContent() {
         {activeTab === "connect" && (
           <MessagesScreen
             initialPartnerUserId={chatPartnerUserId}
+            onClearInitialPartner={() => setChatPartnerUserId(null)}
             onActiveConversationChange={setIsInsideChatThread}
           />
         )}
@@ -173,7 +174,11 @@ function MainContent() {
 
           {/* Connect (Messages) */}
           <TouchableOpacity
-            onPress={() => setActiveTab("connect")}
+            onPress={() => {
+              setChatPartnerUserId(null);
+              setIsInsideChatThread(false);
+              setActiveTab("connect");
+            }}
             className={`flex-1 items-center justify-center py-1.5 rounded-xl ${
               activeTab === "connect" ? "bg-rose-50/80" : ""
             }`}

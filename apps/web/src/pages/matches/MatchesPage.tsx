@@ -53,7 +53,7 @@ export const MatchesPage: React.FC = () => {
     } catch (err) {
       console.warn("Could not start conversation:", err);
     }
-    navigate("/messages");
+    navigate("/messages", { state: { keepActive: true } });
   };
 
   const calculateAge = (dobString?: string) => {

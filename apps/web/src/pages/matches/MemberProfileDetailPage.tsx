@@ -428,13 +428,12 @@ export const MemberProfileDetailPage: React.FC = () => {
                     })()}
                     {profile.outnessStatus && (
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md flex items-center gap-1 shadow-sm ${
-                          profile.outnessStatus === "DISCREET_NOT_OUT"
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md flex items-center gap-1 shadow-sm ${profile.outnessStatus === "DISCREET_NOT_OUT"
                             ? "bg-amber-500/90 text-white"
                             : profile.outnessStatus === "OUT_TO_SELECT_FEW"
                               ? "bg-slate-700/90 text-white"
                               : "bg-teal-500/90 text-white"
-                        }`}
+                          }`}
                       >
                         {profile.outnessStatus === "DISCREET_NOT_OUT"
                           ? "Discreet"
@@ -810,7 +809,7 @@ export const MemberProfileDetailPage: React.FC = () => {
                     <div className="border-t border-slate-100" />
                     <div className="space-y-4">
                       <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                        Partner Preferences (What They Seek)
+                        Partner Preferences
                       </h2>
 
                       <div className="divide-y divide-slate-100 pt-1">
