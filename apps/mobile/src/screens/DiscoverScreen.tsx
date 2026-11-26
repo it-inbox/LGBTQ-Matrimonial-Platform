@@ -153,6 +153,7 @@ export const DiscoverScreen: React.FC<{
       },
       onSuccess: () => {
         setActionNotice("Photo access requested! 📷");
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.matchesFeed() });
         setTimeout(() => setActionNotice(null), 3000);
       },
     });
@@ -253,17 +254,25 @@ export const DiscoverScreen: React.FC<{
                       ? "Matches Only"
                       : "Photo Protected"}
                   </Text>
-                  <TouchableOpacity
-                    onPress={() => {
-                      const targetId = item.userId || item.id;
-                      if (targetId) requestPhotoMutation.mutate(targetId);
-                    }}
-                    className="mt-2 px-2.5 py-1 rounded-full bg-white active:bg-slate-100"
-                  >
-                    <Text className="text-slate-900 text-[10px] font-bold">
-                      Request Unblur
-                    </Text>
-                  </TouchableOpacity>
+                  {item.photoAccessStatus === "PENDING" ? (
+                    <View className="mt-2 px-2.5 py-1 rounded-full bg-amber-500/30 border border-amber-400/40">
+                      <Text className="text-amber-200 text-[10px] font-bold text-center">
+                        Request sent. Approval pending.
+                      </Text>
+                    </View>
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => {
+                        const targetId = item.userId || item.id;
+                        if (targetId) requestPhotoMutation.mutate(targetId);
+                      }}
+                      className="mt-2 px-2.5 py-1 rounded-full bg-white active:bg-slate-100"
+                    >
+                      <Text className="text-slate-900 text-[10px] font-bold">
+                        Request Unblur
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               )}
             </View>

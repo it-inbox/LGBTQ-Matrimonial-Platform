@@ -204,6 +204,8 @@ export const DiscoveryFeedPage: React.FC = () => {
     },
     onSuccess: () => {
       setSuccessToast("Photo access requested. You'll be notified when approved!");
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.matchesFeed() });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.sentUnblur });
       closeModal();
       setTimeout(() => setSuccessToast(null), 4000);
     },

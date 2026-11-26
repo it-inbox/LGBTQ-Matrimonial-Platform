@@ -23,6 +23,8 @@ export interface ProfileAvatarWithShieldProps {
   onRequestUnblur?: () => void;
   /** Label for unblur button (default: "Request Unblur") */
   unblurButtonText?: string;
+  /** Whether unblur request was already sent and is pending approval */
+  isPendingApproval?: boolean;
   /** Custom shield content or status badges (overrides default unblur button) */
   shieldContent?: React.ReactNode;
   /** Custom top-left/top-right overlay badges */
@@ -47,6 +49,7 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
   variant = "card",
   onRequestUnblur,
   unblurButtonText = "Request Unblur",
+  isPendingApproval = false,
   shieldContent,
   topContent,
   bottomContent,
@@ -117,6 +120,10 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
             </p>
             {shieldContent ? (
               shieldContent
+            ) : isPendingApproval ? (
+              <div className="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-500/30 text-xs font-semibold">
+                Request sent. Approval pending.
+              </div>
             ) : onRequestUnblur ? (
               <button
                 type="button"
@@ -185,6 +192,14 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
           </span>
           {shieldContent ? (
             shieldContent
+          ) : isPendingApproval ? (
+            <button
+              type="button"
+              disabled
+              className="mt-2 sm:mt-2.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-500/30 text-amber-200 border border-amber-400/40 cursor-not-allowed opacity-90 shadow-sm"
+            >
+              Request sent. Approval pending.
+            </button>
           ) : onRequestUnblur ? (
             <button
               type="button"

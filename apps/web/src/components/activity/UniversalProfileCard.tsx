@@ -27,6 +27,7 @@ export interface ProfileCardData {
   education?: string | null;
   maritalStatus?: string | null;
   photoVisibility?: string | null;
+  photoAccessStatus?: string | null;
   photos?: Array<{
     id?: string;
     url?: string;
@@ -121,7 +122,8 @@ export const UniversalProfileCard: React.FC<UniversalProfileCardProps> = ({
         isBlurred={isBlurred}
         photoVisibility={profile.photoVisibility}
         photoCount={profile.photos?.length}
-        onRequestUnblur={onRequestUnblur}
+        onRequestUnblur={profile.photoAccessStatus === "PENDING" ? undefined : onRequestUnblur}
+        isPendingApproval={profile.photoAccessStatus === "PENDING"}
         className="w-36 xs:w-44 sm:w-56 md:w-60 h-full shrink-0"
       />
 

@@ -188,16 +188,27 @@ export class MatchesService {
       }),
     ]);
 
-    // 6. Check photo access permissions for masked photos
-    const photoGrants = await this.prisma.client.photoAccessRequest.findMany({
-      where: {
-        requesterId: userId,
-        status: "ACCEPTED",
-        isHidden: false,
-      },
-      select: { targetId: true },
-    });
+    // 6. Check photo access permissions and sent requests for masked photos
+    const [photoGrants, sentPhotoRequests] = await Promise.all([
+      this.prisma.client.photoAccessRequest.findMany({
+        where: {
+          requesterId: userId,
+          status: "ACCEPTED",
+          isHidden: false,
+        },
+        select: { targetId: true },
+      }),
+      this.prisma.client.photoAccessRequest.findMany({
+        where: {
+          requesterId: userId,
+        },
+        select: { targetId: true, status: true, isHidden: true },
+      }),
+    ]);
     const grantedTargetIds = new Set(photoGrants.map((g) => g.targetId));
+    const photoRequestStatusByTargetId = new Map(
+      sentPhotoRequests.map((r) => [r.targetId, r.status])
+    );
 
     // 7. Sanitize coordinates and photos
     const sanitizedProfiles = profiles.map((p) => {
@@ -209,6 +220,7 @@ export class MatchesService {
       return {
         ...p,
         lastActiveAt,
+        photoAccessStatus: photoRequestStatusByTargetId.get(p.userId) || null,
         photos: this.sanitizePhotos(p.photos, canViewOriginal),
       };
     });
