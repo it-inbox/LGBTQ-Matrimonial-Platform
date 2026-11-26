@@ -269,18 +269,18 @@ export const UpgradeMembershipPage: React.FC = () => {
                     <div className="grid grid-cols-12 gap-2 sm:gap-3 text-xs items-stretch">
                       {/* Left Label column */}
                       <div className="col-span-3 sm:col-span-3 flex flex-col justify-between pt-14 pb-2 text-slate-700 font-semibold text-[11px] sm:text-xs">
-                        <div className="h-8 flex items-center truncate">Contact Sharing</div>
+                        <div className="h-8 flex items-center truncate">Daily Interests</div>
                         <div className="h-8 flex items-center gap-1">
-                          Engage+ <Info className="w-3 h-3 text-slate-400 shrink-0" />
+                          Direct Chat <Info className="w-3 h-3 text-slate-400 shrink-0" />
                         </div>
-                        <div className="h-8 flex items-center truncate">Contact Details</div>
+                        <div className="h-8 flex items-center truncate">Phone Reveals</div>
                         <div className="h-8 flex items-center gap-1">
                           Super Interest <Info className="w-3 h-3 text-slate-400 shrink-0" />
                         </div>
                         <div className="h-8 flex items-center gap-1">
                           Spotlights <Info className="w-3 h-3 text-slate-400 shrink-0" />
                         </div>
-                        <div className="h-8 flex items-center truncate">Gold Badge</div>
+                        <div className="h-8 flex items-center truncate">Ghost Mode</div>
                       </div>
 
                       {/* Plan: Pro */}
@@ -307,12 +307,12 @@ export const UpgradeMembershipPage: React.FC = () => {
                           </div>
                         </div>
                         <div className="w-full flex flex-col items-center text-slate-800 font-bold text-xs sm:text-sm pb-2">
-                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-slate-700" /></div>
-                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-slate-700" /></div>
-                          <div className="h-8 flex items-center justify-center">25</div>
+                          <div className="h-8 flex items-center justify-center">25 / day</div>
+                          <div className="h-8 flex items-center justify-center text-slate-400"><X className="w-4 h-4 text-slate-400" /></div>
+                          <div className="h-8 flex items-center justify-center">10</div>
                           <div className="h-8 flex items-center justify-center">0</div>
                           <div className="h-8 flex items-center justify-center">0</div>
-                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-slate-700" /></div>
+                          <div className="h-8 flex items-center justify-center text-slate-400"><X className="w-4 h-4 text-slate-400" /></div>
                         </div>
                       </div>
 
@@ -340,12 +340,12 @@ export const UpgradeMembershipPage: React.FC = () => {
                           </div>
                         </div>
                         <div className="w-full flex flex-col items-center text-slate-800 font-bold text-xs sm:text-sm pb-2">
-                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-slate-700" /></div>
-                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-slate-700" /></div>
-                          <div className="h-8 flex items-center justify-center">50</div>
+                          <div className="h-8 flex items-center justify-center text-rose-600 font-extrabold">Unlimited</div>
+                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-emerald-600" /></div>
+                          <div className="h-8 flex items-center justify-center">35</div>
                           <div className="h-8 flex items-center justify-center">50</div>
                           <div className="h-8 flex items-center justify-center">1</div>
-                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-slate-700" /></div>
+                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-emerald-600" /></div>
                         </div>
                       </div>
 
@@ -379,12 +379,12 @@ export const UpgradeMembershipPage: React.FC = () => {
                           </div>
                         </div>
                         <div className="w-full flex flex-col items-center text-slate-800 font-bold text-xs sm:text-sm pb-2">
-                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-slate-700" /></div>
-                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-slate-700" /></div>
-                          <div className="h-8 flex items-center justify-center">80</div>
+                          <div className="h-8 flex items-center justify-center text-rose-600 font-extrabold">Unlimited</div>
+                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-emerald-600" /></div>
+                          <div className="h-8 flex items-center justify-center text-emerald-600 font-extrabold">Unlimited</div>
                           <div className="h-8 flex items-center justify-center">80</div>
                           <div className="h-8 flex items-center justify-center">3</div>
-                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-slate-700" /></div>
+                          <div className="h-8 flex items-center justify-center"><Check className="w-4 h-4 text-emerald-600" /></div>
                         </div>
                       </div>
                     </div>

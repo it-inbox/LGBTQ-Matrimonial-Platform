@@ -97,6 +97,7 @@ interface AuthState {
   logout: () => Promise<void>;
   fetchProfile: () => Promise<void>;
   setProfile: (profile: Profile | null) => void;
+  setMembership: (membership: UserMembership | null) => void;
   checkAuth: () => Promise<void>;
 }
 
@@ -191,6 +192,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         state.user ||
         (profile?.userId ? { id: profile.userId, role: "USER" } : null),
     }));
+  },
+
+  setMembership: (membership: UserMembership | null) => {
+    set({ membership });
   },
 
   checkAuth: async () => {

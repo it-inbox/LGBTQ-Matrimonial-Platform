@@ -6,6 +6,7 @@ import {
   ScrollView,
   Modal,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import {
   X,
@@ -16,8 +17,10 @@ import {
   Eye,
   Crown,
   Heart,
+  Phone,
 } from "lucide-react-native";
 import { useAuthStore } from "../stores/auth.store";
+import { api } from "../lib/api";
 
 interface UpgradeMembershipScreenProps {
   visible: boolean;
@@ -41,9 +44,10 @@ const PLANS: Record<
     name: "Pro",
     tagline: "Essential tools for connecting with verified matches",
     features: [
-      "Send up to 50 Direct Interests/mo",
-      "Instant Photo Unblur Approvals",
+      "Send up to 25 Direct Interests/day",
       "Unlock 10 Contact Phone Numbers",
+      "Mutual Match Real-Time Messaging",
+      "Full Privacy & Shield Controls",
       "Verified Member Badge",
     ],
     pricing: {
@@ -54,15 +58,15 @@ const PLANS: Record<
   },
   "pro-max": {
     name: "Pro Max",
-    tagline: "Most popular: complete privacy, direct chats & profile spotlight",
+    tagline: "Most popular: unlimited interests, direct chat & spotlight",
     isPopular: true,
     features: [
-      "Unlimited Direct Interests",
-      "Direct Real-Time Messaging & Chat",
+      "Unlimited Daily Interests",
+      "Direct Real-Time Chat (No mutual match needed)",
       "Unlock 35 Contact Phone Numbers",
+      "50 Super Interests & Spotlights",
       "Ghost Mode & Private Album Controls",
       "Priority Profile Spotlight in Discovery",
-      "Dedicated Relationship Advisor Call",
     ],
     pricing: {
       "1-month": { price: "$14.99", orig: "$44.99" },
@@ -76,10 +80,10 @@ const PLANS: Record<
     features: [
       "Everything in Pro Max included",
       "Unlimited Contact Phone Numbers",
-      "Personal Matrimonial Concierge Manager",
-      "Curated Handpicked Matches Every Week",
+      "Unlimited Daily Interests & Direct Chat",
+      "80 Super Interests & Spotlights",
       "Top #1 Search Ranking Spotlight",
-      "Confidential Family Background Check",
+      "Dedicated Relationship Advisor Call",
     ],
     pricing: {
       "1-month": { price: "$21.99", orig: "$59.99" },
@@ -93,24 +97,57 @@ export const UpgradeMembershipScreen: React.FC<UpgradeMembershipScreenProps> = (
   visible,
   onClose,
 }) => {
-  const { membership } = useAuthStore();
+  const { membership, setMembership } = useAuthStore();
   const [selectedPlan, setSelectedPlan] = useState<PlanTier>("pro-max");
   const [duration, setDuration] = useState<Duration>("3-months");
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const currentPlan = PLANS[selectedPlan];
   const currentPricing = currentPlan.pricing[duration];
 
-  const handleCheckout = () => {
-    Alert.alert(
-      "Upgrade Membership",
-      `Simulated checkout for ${currentPlan.name} (${duration}) at ${currentPricing.price}. In production, this launches the Razorpay/Stripe native gateway sheet.`,
-      [
-        {
-          text: "OK",
-          onPress: onClose,
-        },
-      ]
-    );
+  const handleCheckout = async () => {
+    const rawPrice = currentPricing.price;
+    const cleanNum = parseFloat(rawPrice.replace(/[^0-9.]/g, "")) || 14.99;
+
+    setIsProcessing(true);
+    try {
+      // 1. Create simulated checkout session
+      const createRes = await api.post("/payments/create-checkout-session", {
+        planTier: selectedPlan,
+        duration,
+        amount: cleanNum,
+      });
+
+      const { sessionId } = createRes.data;
+
+      // 2. Confirm simulated payment
+      const confirmRes = await api.post("/payments/confirm-simulated-payment", {
+        sessionId,
+        shouldSucceed: true,
+      });
+
+      if (confirmRes.data.membership) {
+        setMembership(confirmRes.data.membership);
+      }
+
+      Alert.alert(
+        "Membership Upgraded!",
+        `Congratulations! Your account has been upgraded to ${currentPlan.name}. All features and quotas have been unlocked.`,
+        [
+          {
+            text: "Great!",
+            onPress: onClose,
+          },
+        ]
+      );
+    } catch (err: any) {
+      Alert.alert(
+        "Checkout Notice",
+        err.response?.data?.message || "Failed to process membership upgrade"
+      );
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   return (
@@ -252,11 +289,18 @@ export const UpgradeMembershipScreen: React.FC<UpgradeMembershipScreenProps> = (
 
           <TouchableOpacity
             onPress={handleCheckout}
-            className="px-6 py-3.5 rounded-xl bg-rose-600 items-center justify-center shadow-xs"
+            disabled={isProcessing}
+            className={`px-6 py-3.5 rounded-xl bg-rose-600 items-center justify-center shadow-xs ${
+              isProcessing ? "opacity-70" : ""
+            }`}
           >
-            <Text className="text-white font-bold text-sm">
-              Upgrade Now
-            </Text>
+            {isProcessing ? (
+              <ActivityIndicator color="#ffffff" size="small" />
+            ) : (
+              <Text className="text-white font-bold text-sm">
+                Upgrade Now
+              </Text>
+            )}
           </TouchableOpacity>
         </View>
       </View>
