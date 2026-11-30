@@ -1205,30 +1205,14 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                     </View>
                   </View>
                 )}
-
-                <View className="absolute top-1.5 left-1.5 z-20 px-1.5 py-0.5 rounded bg-black/70 border border-white/10 flex-row items-center gap-1">
-                  <View className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <Text className="text-white text-[7px] font-black uppercase">Preview</Text>
-                </View>
               </View>
 
-              {/* Summary Description */}
-              <View className="flex-1 space-y-1">
-                <Text className="text-[10px] font-bold tracking-wider uppercase text-rose-400">
-                  Active Protection
-                </Text>
+              {/* Selected Status Title */}
+              <View className="flex-1">
                 <Text className="text-sm font-bold text-white">
                   {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" && "Mutual Matches Only"}
                   {formData.photoVisibility === "REQUEST_REQUIRED" && "Require My Approval"}
                   {formData.photoVisibility === "ALL_MEMBERS" && "Visible to All Members"}
-                </Text>
-                <Text className="text-[11px] text-slate-300 leading-snug">
-                  {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" &&
-                    "Photos stay blurred until you both match. Safe & mutual."}
-                  {formData.photoVisibility === "REQUEST_REQUIRED" &&
-                    "Photos stay blurred until you personally accept their unblur request."}
-                  {formData.photoVisibility === "ALL_MEMBERS" &&
-                    "Photos are visible to all members."}
                 </Text>
               </View>
             </View>

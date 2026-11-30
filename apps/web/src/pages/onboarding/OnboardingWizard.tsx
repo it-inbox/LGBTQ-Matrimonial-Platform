@@ -1176,36 +1176,15 @@ export const OnboardingWizard: React.FC = () => {
                       </div>
                     </div>
                   )}
-
-                  <div className="absolute top-1.5 left-1.5 z-20 px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider bg-black/70 backdrop-blur-md text-white border border-white/10 flex items-center gap-1">
-                    <span className="w-1 h-1 rounded-full bg-emerald-400 animate-ping" />
-                    <span>Live Preview</span>
-                  </div>
                 </div>
 
-                {/* Concise Summary */}
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <span className="text-[10px] font-bold tracking-wider uppercase text-brand-300">
-                    Active Protection
-                  </span>
-
+                {/* Selected Status Title */}
+                <div className="flex-1 min-w-0">
                   <h3 className="text-base sm:text-lg font-bold text-white truncate">
                     {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" && "Mutual Matches Only"}
                     {formData.photoVisibility === "REQUEST_REQUIRED" && "Require My Approval"}
                     {formData.photoVisibility === "ALL_MEMBERS" && "Visible to All Members"}
                   </h3>
-
-                  <p className="text-xs text-slate-300 leading-snug">
-                    {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" && (
-                      <>Photos stay blurred until <strong>both of you like each other</strong>. Safe & mutual.</>
-                    )}
-                    {formData.photoVisibility === "REQUEST_REQUIRED" && (
-                      <>Photos stay blurred until you <strong>personally accept their unblur request</strong>.</>
-                    )}
-                    {formData.photoVisibility === "ALL_MEMBERS" && (
-                      <>Photos are <strong>visible to all members</strong> right away.</>
-                    )}
-                  </p>
                 </div>
               </div>
             </div>
