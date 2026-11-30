@@ -1159,26 +1159,25 @@ export const OnboardingWizard: React.FC = () => {
                     alt="Privacy Demo"
                     className={`w-full h-full object-cover transition-all duration-500 ease-in-out ${formData.photoVisibility === "ALL_MEMBERS"
                       ? "blur-0 scale-100"
-                      : "blur-lg scale-110 brightness-75"
+                      : "filter blur-3xl scale-125"
                       }`}
                   />
 
                   {formData.photoVisibility !== "ALL_MEMBERS" && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center p-2 text-center bg-black/40 backdrop-blur-xs">
-                      <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white mb-1 shadow border border-white/30">
-                        {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" ? (
-                          <Heart className="w-4 h-4 text-pink-400 fill-pink-400" />
-                        ) : (
-                          <Lock className="w-4 h-4 text-amber-300" />
-                        )}
+                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-2 bg-slate-950/45 backdrop-blur-md text-white text-center transition-colors">
+                      <div className="w-8 h-8 rounded-2xl bg-white/20 backdrop-blur-xl border border-white/30 flex items-center justify-center mb-1 shadow-sm">
+                        <Lock className="w-4 h-4 text-white" />
                       </div>
-                      <span className="text-[10px] font-bold text-white">
-                        {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" ? "Shielded" : "Locked"}
+                      <span className="text-[10px] sm:text-[11px] font-bold tracking-wide text-white drop-shadow-xs">
+                        {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" ? "Matches Only" : "Requires Approval"}
                       </span>
+                      <div className="mt-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-white text-slate-900 shadow-md">
+                        Request Unblur
+                      </div>
                     </div>
                   )}
 
-                  <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider bg-black/70 backdrop-blur-md text-white border border-white/10 flex items-center gap-1">
+                  <div className="absolute top-1.5 left-1.5 z-20 px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider bg-black/70 backdrop-blur-md text-white border border-white/10 flex items-center gap-1">
                     <span className="w-1 h-1 rounded-full bg-emerald-400 animate-ping" />
                     <span>Live Preview</span>
                   </div>

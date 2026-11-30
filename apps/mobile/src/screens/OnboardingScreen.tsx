@@ -1172,12 +1172,68 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
 
         {/* ── STEP 7: PICTURE PRIVACY SETTINGS ── */}
         {step === 7 && (
-          <View className="space-y-7">
-            <View className="mb-2">
+          <View className="space-y-4">
+            <View className="mb-1">
               <Text className="text-rose-600 text-xl font-bold">Picture Privacy Settings</Text>
             </View>
 
-            <View className="space-y-2.5 mt-2">
+            {/* Live Privacy Simulation Banner */}
+            <View className="rounded-2xl bg-slate-900 p-4 border border-slate-800 shadow-md flex-row items-center gap-3.5 overflow-hidden">
+              {/* Preview Card */}
+              <View className="w-24 h-32 rounded-xl overflow-hidden border border-white/20 bg-slate-800 relative justify-center items-center">
+                <Image
+                  source={{
+                    uri: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+                  }}
+                  className="w-full h-full"
+                  contentFit="cover"
+                  blurRadius={formData.photoVisibility === "ALL_MEMBERS" ? 0 : 50}
+                />
+
+                {formData.photoVisibility !== "ALL_MEMBERS" && (
+                  <View className="absolute inset-0 bg-slate-950/45 items-center justify-center p-1.5 z-10">
+                    <View className="w-7 h-7 rounded-xl bg-white/20 items-center justify-center mb-1">
+                      <Lock size={13} color="#ffffff" />
+                    </View>
+                    <Text className="text-white text-[9px] font-bold text-center">
+                      {formData.photoVisibility === "MUTUAL_MATCHES_ONLY"
+                        ? "Matches Only"
+                        : "Requires Approval"}
+                    </Text>
+                    <View className="mt-1.5 px-2 py-0.5 rounded-full bg-white">
+                      <Text className="text-slate-900 text-[8px] font-bold">Request Unblur</Text>
+                    </View>
+                  </View>
+                )}
+
+                <View className="absolute top-1.5 left-1.5 z-20 px-1.5 py-0.5 rounded bg-black/70 border border-white/10 flex-row items-center gap-1">
+                  <View className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <Text className="text-white text-[7px] font-black uppercase">Preview</Text>
+                </View>
+              </View>
+
+              {/* Summary Description */}
+              <View className="flex-1 space-y-1">
+                <Text className="text-[10px] font-bold tracking-wider uppercase text-rose-400">
+                  Active Protection
+                </Text>
+                <Text className="text-sm font-bold text-white">
+                  {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" && "Mutual Matches Only"}
+                  {formData.photoVisibility === "REQUEST_REQUIRED" && "Require My Approval"}
+                  {formData.photoVisibility === "ALL_MEMBERS" && "Visible to All Members"}
+                </Text>
+                <Text className="text-[11px] text-slate-300 leading-snug">
+                  {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" &&
+                    "Photos stay blurred until you both match. Safe & mutual."}
+                  {formData.photoVisibility === "REQUEST_REQUIRED" &&
+                    "Photos stay blurred until you personally accept their unblur request."}
+                  {formData.photoVisibility === "ALL_MEMBERS" &&
+                    "Photos are visible to all members."}
+                </Text>
+              </View>
+            </View>
+
+            <View className="space-y-2.5 mt-1">
               {PHOTO_VISIBILITY_OPTIONS.map((opt) => {
                 const sel = formData.photoVisibility === opt.id;
                 return (
