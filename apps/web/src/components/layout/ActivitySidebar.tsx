@@ -68,33 +68,33 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
             <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full z-10" />
           </div>
 
-          <div className="min-w-0 flex-1 flex flex-col justify-center">
-            <div className="flex items-center justify-between gap-1.5">
-              <h3 className="text-sm font-bold text-slate-900 truncate" title={profile?.displayName || "Member"}>
-                {profile?.displayName || "Member"}
-              </h3>
-              <Link
-                to="/profile/edit"
-                title="Edit Profile"
-                className="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors shrink-0"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-            {isPaidMember ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-700 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded-md mt-0.5 self-start">
-                <span>⭐</span>
-                <span>{membership.planName}</span>
-              </span>
-            ) : (
-              <Link
-                to="/profile/me"
-                className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline mt-0.5 inline-block"
-              >
-                View Profile
-              </Link>
-            )}
+          <div className="min-w-0 flex-1 flex items-center justify-between gap-1.5">
+            <h3 className="text-base font-bold text-slate-900 truncate" title={profile?.displayName || "Member"}>
+              {profile?.displayName || "Member"}
+            </h3>
+            <Link
+              to="/profile/edit"
+              title="Edit Profile"
+              className="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors shrink-0"
+            >
+              <Pencil className="w-4 h-4" />
+            </Link>
           </div>
+        </div>
+
+        {/* Plan Row */}
+        <div className="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span className="text-slate-500 font-medium">
+            Plan: <span className="font-bold text-slate-900">{membership?.planName?.replace(" Plan (Admin Override)", "").replace(" (Assisted)", "") || "Free"}</span>
+          </span>
+          {!isPaidMember && (
+            <Link
+              to="/membership/upgrade"
+              className="text-[11px] font-bold text-rose-600 hover:text-rose-700 hover:underline"
+            >
+              Upgrade
+            </Link>
+          )}
         </div>
 
         {/* Divider */}
