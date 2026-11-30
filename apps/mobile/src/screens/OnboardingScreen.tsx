@@ -976,7 +976,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
             {/* Outness Status */}
             <View className="mt-4">
               <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                ARE YOU OUT OF THE CLOSET <Text className="text-rose-500">*</Text>
+                HOW OPEN ARE YOU ABOUT YOUR IDENTITY? <Text className="text-rose-500">*</Text>
               </Text>
               <View className="space-y-2">
                 {OUTNESS_OPTIONS.map((out) => {

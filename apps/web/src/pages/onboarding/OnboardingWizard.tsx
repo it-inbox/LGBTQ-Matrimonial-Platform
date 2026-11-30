@@ -929,7 +929,7 @@ export const OnboardingWizard: React.FC = () => {
             {/* Outness Status */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                ARE YOU OUT OF THE CLOSET <span className="text-rose-500">*</span>
+                HOW OPEN ARE YOU ABOUT YOUR IDENTITY? <span className="text-rose-500">*</span>
               </label>
               <div className="space-y-2">
                 {OUTNESS_OPTIONS.map((out) => {
@@ -1221,7 +1221,6 @@ export const OnboardingWizard: React.FC = () => {
                   badgeColor: "bg-emerald-100 text-emerald-700 border-emerald-200",
                   icon: Users,
                   desc: "Photos unblur automatically only when interest is mutual.",
-                  example: "Stay blurred to strangers; unblurs once you both connect.",
                 },
                 {
                   id: "REQUEST_REQUIRED",
@@ -1230,7 +1229,6 @@ export const OnboardingWizard: React.FC = () => {
                   badgeColor: "bg-indigo-100 text-indigo-700 border-indigo-200",
                   icon: Lock,
                   desc: "Photos remain locked until you accept individual requests.",
-                  example: "You review and grant photo access one member at a time.",
                 },
                 {
                   id: "ALL_MEMBERS",
@@ -1239,7 +1237,6 @@ export const OnboardingWizard: React.FC = () => {
                   badgeColor: "bg-amber-100 text-amber-700 border-amber-200",
                   icon: Eye,
                   desc: "Photos are clear to any verified member right away.",
-                  example: "Best for active discovery and direct matchmaking.",
                 },
               ].map((tier) => {
                 const IconComponent = tier.icon;
@@ -1249,7 +1246,7 @@ export const OnboardingWizard: React.FC = () => {
                     key={tier.id}
                     selected={isSelected}
                     title={tier.title}
-                    description={`${tier.desc} (${tier.example})`}
+                    description={`${tier.desc}`}
                     icon={<IconComponent className="w-4 h-4" />}
                     badge={
                       <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${tier.badgeColor}`}>

@@ -84,7 +84,7 @@ Located at [`EditProfilePage.tsx`](file:///c:/Users/Inboxuser.IBDT01/code/helloq
   - Location: `COUNTRY`, `STATE`, `CITY`.
   - Origin: `NATIONALITY / CITIZENSHIP`, `COUNTRY OF ORIGIN`, `HOMETOWN`.
   - Religion & Languages: `RELIGION`, `LANGUAGES`.
-  - Identity & Outness: `ARE YOU OUT OF THE CLOSET` with options `Yes, openly`, `Only to some`, and `No`.
+  - Identity & Outness: `HOW OPEN ARE YOU ABOUT YOUR IDENTITY?` with options `Open to everyone`, `Open to close friends & family`, and `Not open yet`.
   - Education: Dynamic `SCHOOL`, `INSTITUTION`, or `UNIVERSITY` header based on qualification level, plus dedicated `DEGREE` and `FIELD OF STUDY` inputs.
   - Career: Major header `Career`, field `JOB TITLE`, and `ANNUAL INCOME` options.
   - Lifestyle: `Pet Preferences` (`PET_OPTIONS`: *Have pets*, *Want pets*, *Open to pets*, *Don't want pets*) and `Children Preferences` (`CHILDREN_OPTIONS`: *Want children*, *Don't want children*, *Open to children*, *Have children*, *Not sure yet*).

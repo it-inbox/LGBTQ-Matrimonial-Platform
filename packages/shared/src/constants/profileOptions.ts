@@ -23,9 +23,9 @@ export const ORIENTATION_OPTIONS: { label: string; value: Orientation }[] = [
 ];
 
 export const OUTNESS_OPTIONS: { id: OutnessStatus; label: string }[] = [
-  { id: "OUT_TO_ALL", label: "Yes, openly" },
-  { id: "OUT_TO_SELECT_FEW", label: "Only to some" },
-  { id: "DISCREET_NOT_OUT", label: "No" },
+  { id: "OUT_TO_ALL", label: "Open to everyone" },
+  { id: "OUT_TO_SELECT_FEW", label: "Open to close friends & family" },
+  { id: "DISCREET_NOT_OUT", label: "Not open yet" },
 ];
 
 export const MARITAL_STATUS_OPTIONS: { id: string; desc: string }[] = [

@@ -694,7 +694,7 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
                 {/* Outness Status */}
                 <View>
                   <Text className="text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Are you out of the closet? *
+                    How open are you about your identity? *
                   </Text>
                   <View className="space-y-2">
                     {OUTNESS_OPTIONS.map((st) => {

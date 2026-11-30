@@ -60,11 +60,11 @@ export function formatOutnessStatus(status?: string | null): string {
   if (!status) return "";
   switch (status) {
     case "OUT_TO_ALL":
-      return "Openly Out";
+      return "Open to everyone";
     case "OUT_TO_SELECT_FEW":
-      return "Out to select few";
+      return "Open to select few";
     case "DISCREET_NOT_OUT":
-      return "Not out";
+      return "Not open yet";
     default:
       return status.replace(/_/g, " ");
   }

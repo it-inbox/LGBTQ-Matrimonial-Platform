@@ -1053,7 +1053,7 @@ export const EditProfilePage: React.FC = () => {
                 {/* Outness Status (Styled like Dietary/Drinking/Smoking) */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                    Are you out of the closet? *
+                    How open are you about your identity? *
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {OUTNESS_OPTIONS.map((st) => (
