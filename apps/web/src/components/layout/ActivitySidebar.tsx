@@ -83,14 +83,14 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
         </div>
 
         {/* Plan Row */}
-        <div className="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs">
-          <span className="text-slate-500 font-medium">
-            Plan: <span className="font-bold text-slate-900">{membership?.planName?.replace(" Plan (Admin Override)", "").replace(" (Assisted)", "") || "Free"}</span>
+        <div className="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+          <span>
+            Plan: {membership?.planName?.replace(" Plan (Admin Override)", "").replace(" (Assisted)", "") || "Free"}
           </span>
           {!isPaidMember && (
             <Link
               to="/membership/upgrade"
-              className="text-[11px] font-bold text-rose-600 hover:text-rose-700 hover:underline"
+              className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline"
             >
               Upgrade
             </Link>
