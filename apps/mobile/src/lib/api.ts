@@ -1,20 +1,42 @@
 import axios from "axios";
 import { Platform } from "react-native";
+import Constants from "expo-constants";
 import { authStorage } from "./storage";
 
 // Determine local API vs environment variable
+export const getApiHost = () => {
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL.replace(/\/api\/v1\/?$/, "");
+  }
+
+  // 1. In Expo Go or development builds, dynamically detect host computer IP from debuggerHost / hostUri
+  const debuggerHost = Constants.expoConfig?.hostUri || (Constants as any).manifest?.debuggerHost || (Constants as any).manifest2?.extra?.expoGo?.debuggerHost;
+  if (debuggerHost) {
+    const ip = debuggerHost.split(":")[0];
+    if (ip) {
+      return `http://${ip}:4001`;
+    }
+  }
+
+  // 2. Web browser
+  if (Platform.OS === "web") {
+    return "http://localhost:4001";
+  }
+
+  // 3. Android standalone emulator uses 10.0.2.2 to access host machine loopback
+  if (Platform.OS === "android") {
+    return "http://10.0.2.2:4001";
+  }
+
+  // 4. Default fallback to local machine Wi-Fi IP (for physical devices)
+  return "http://192.168.29.193:4001";
+};
+
 const getBaseUrl = () => {
   if (process.env.EXPO_PUBLIC_API_URL) {
     return process.env.EXPO_PUBLIC_API_URL;
   }
-  if (Platform.OS === "web") {
-    return "http://localhost:4001/api/v1";
-  }
-  // Android emulator uses 10.0.2.2 to access host machine, physical devices use host LAN IP
-  if (Platform.OS === "android") {
-    return "http://10.0.2.2:4001/api/v1";
-  }
-  return "http://localhost:4001/api/v1";
+  return `${getApiHost()}/api/v1`;
 };
 
 const BASE_URL = getBaseUrl();

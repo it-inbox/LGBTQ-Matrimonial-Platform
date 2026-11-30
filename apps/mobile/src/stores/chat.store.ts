@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { io, Socket } from "socket.io-client";
 import { Platform } from "react-native";
-import { api } from "../lib/api";
+import { api, getApiHost } from "../lib/api";
 import { authStorage } from "../lib/storage";
 import { queryClient } from "../lib/queryClient";
 import { QUERY_KEYS } from "../lib/queryKeys";
@@ -87,13 +87,7 @@ interface ChatState {
 }
 
 const getSocketHost = () => {
-  if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL.replace(/\/api\/v1\/?$/, "");
-  }
-  if (Platform.OS === "android") {
-    return "http://10.0.2.2:4001";
-  }
-  return "http://localhost:4001";
+  return getApiHost();
 };
 
 export const useChatStore = create<ChatState>((set, get) => ({
