@@ -128,19 +128,19 @@ export const PrivacySettingsPage: React.FC = () => {
           <div className="space-y-3">
             {[
               {
-                id: "ALL_MEMBERS",
-                title: "Visible to Verified Members",
-                desc: "Any signed-in member can view your photos without requesting permission.",
-              },
-              {
                 id: "MUTUAL_MATCHES_ONLY",
                 title: "Mutual Matches Only (Recommended)",
-                desc: "Photos automatically unblur only after you and another member mutually accept interest.",
+                desc: "Photos stay blurred until you both match.",
               },
               {
                 id: "REQUEST_REQUIRED",
                 title: "Require My Approval",
-                desc: "Photos are blurred for everyone by default. You receive an unblur request when someone wants to see your photos.",
+                desc: "Photos stay blurred until you personally accept their unblur request.",
+              },
+              {
+                id: "ALL_MEMBERS",
+                title: "Visible to All Members",
+                desc: "Photos are visible to all members.",
               },
             ].map((tier) => (
               <ChoiceCard

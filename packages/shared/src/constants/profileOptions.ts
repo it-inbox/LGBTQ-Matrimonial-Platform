@@ -308,22 +308,22 @@ export const PHOTO_VISIBILITY_OPTIONS: {
       id: "MUTUAL_MATCHES_ONLY",
       title: "Mutual Matches Only",
       badge: "Recommended",
-      desc: "Photos unblur automatically only when interest is mutual.",
-      example: "Stay blurred to strangers; unblurs once you both connect.",
+      desc: "Photos stay blurred until you both match.",
+      example: "Only people you connect with can see your pictures.",
     },
     {
       id: "REQUEST_REQUIRED",
       title: "Require My Approval",
       badge: "Maximum Privacy",
-      desc: "Photos remain locked until you accept individual requests.",
-      example: "You review and grant photo access one member at a time.",
+      desc: "Photos stay blurred until you personally accept their unblur request.",
+      example: "Members must ask for access, and you decide who can view.",
     },
     {
       id: "ALL_MEMBERS",
       title: "Visible to All Members",
       badge: "Open",
-      desc: "Photos are clear to any verified member right away.",
-      example: "Best for active discovery and direct matchmaking.",
+      desc: "Photos are visible to all members.",
+      example: "Anyone signed in can see your photos without asking.",
     },
   ];
 

@@ -1201,10 +1201,10 @@ export const OnboardingWizard: React.FC = () => {
                       <>Photos stay blurred until <strong>both of you like each other</strong>. Safe & mutual.</>
                     )}
                     {formData.photoVisibility === "REQUEST_REQUIRED" && (
-                      <>Photos stay locked. Members must <strong>request access</strong> and get your direct approval.</>
+                      <>Photos stay blurred until you <strong>personally accept their unblur request</strong>.</>
                     )}
                     {formData.photoVisibility === "ALL_MEMBERS" && (
-                      <>Photos are <strong>visible immediately</strong> to all verified, logged-in members.</>
+                      <>Photos are <strong>visible to all members</strong> right away.</>
                     )}
                   </p>
                 </div>
@@ -1220,7 +1220,7 @@ export const OnboardingWizard: React.FC = () => {
                   badge: "Recommended",
                   badgeColor: "bg-emerald-100 text-emerald-700 border-emerald-200",
                   icon: Users,
-                  desc: "Photos unblur automatically only when interest is mutual.",
+                  desc: "Photos stay blurred until you both match.",
                 },
                 {
                   id: "REQUEST_REQUIRED",
@@ -1228,7 +1228,7 @@ export const OnboardingWizard: React.FC = () => {
                   badge: "Maximum Privacy",
                   badgeColor: "bg-indigo-100 text-indigo-700 border-indigo-200",
                   icon: Lock,
-                  desc: "Photos remain locked until you accept individual requests.",
+                  desc: "Photos stay blurred until you personally accept their unblur request.",
                 },
                 {
                   id: "ALL_MEMBERS",
@@ -1236,7 +1236,7 @@ export const OnboardingWizard: React.FC = () => {
                   badge: "Open",
                   badgeColor: "bg-amber-100 text-amber-700 border-amber-200",
                   icon: Eye,
-                  desc: "Photos are clear to any verified member right away.",
+                  desc: "Photos are visible to all members.",
                 },
               ].map((tier) => {
                 const IconComponent = tier.icon;
