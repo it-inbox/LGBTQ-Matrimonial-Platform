@@ -1232,31 +1232,6 @@ export const OnboardingWizard: React.FC = () => {
               <h2 className="text-xl sm:text-2xl font-black text-rose-600 tracking-tight">Your Pictures</h2>
             </div>
 
-            {/* Current Privacy Shield Status Indicator */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-brand-50/70 border border-brand-200">
-              <div className="flex items-center gap-2.5">
-                <Shield className="w-5 h-5 text-brand-600 shrink-0" />
-                <div>
-                  <span className="text-xs font-bold text-brand-900 block">
-                    Protected by:{" "}
-                    {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" && "Mutual Matches Only"}
-                    {formData.photoVisibility === "REQUEST_REQUIRED" && "Require My Approval"}
-                    {formData.photoVisibility === "ALL_MEMBERS" && "Visible to All Members"}
-                  </span>
-                  <span className="text-[11px] text-brand-700">
-                    Your photos will be blurred or locked in accordance with this setting.
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setStep(7)}
-                className="text-xs font-bold text-brand-600 hover:text-brand-800 underline underline-offset-2 shrink-0 cursor-pointer"
-              >
-                Change
-              </button>
-            </div>
-
             {/* Photo Preview Grid */}
             <div className="grid grid-cols-3 gap-3">
               {formData.photos.map((url, idx) => (
