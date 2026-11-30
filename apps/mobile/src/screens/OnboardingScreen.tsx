@@ -1293,9 +1293,6 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                 placeholder="Share your values, personality, passions, and what kind of life partner you hope to build a future with..."
                 placeholderTextColor="#94a3b8"
               />
-              <Text className="text-[10px] text-slate-400 mt-1">
-                Tip: Profiles with thoughtful bios receive 3x more meaningful mutual matches.
-              </Text>
             </View>
           </View>
         )}

@@ -1291,9 +1291,6 @@ export const OnboardingWizard: React.FC = () => {
                 placeholder="Share your values, personality, passions, and what kind of life partner you hope to build a future with..."
                 className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-brand-500 leading-relaxed"
               />
-              <p className="text-[11px] text-slate-400 mt-1">
-                Tip: Profiles with thoughtful bios receive 3x more meaningful mutual matches.
-              </p>
             </div>
           </div>
         )}
