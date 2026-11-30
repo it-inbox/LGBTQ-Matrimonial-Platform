@@ -1177,10 +1177,9 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
               <Text className="text-rose-600 text-xl font-bold">Picture Privacy Settings</Text>
             </View>
 
-            {/* Live Privacy Simulation Banner */}
-            <View className="rounded-2xl bg-slate-900 p-4 border border-slate-800 shadow-md flex-row items-center gap-3.5 overflow-hidden">
-              {/* Preview Card */}
-              <View className="w-24 h-32 rounded-xl overflow-hidden border border-white/20 bg-slate-800 relative justify-center items-center">
+            {/* Centered Visual Preview Card */}
+            <View className="items-center justify-center py-2">
+              <View className="w-32 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 relative justify-center items-center shadow-md">
                 <Image
                   source={{
                     uri: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
@@ -1191,29 +1190,20 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                 />
 
                 {formData.photoVisibility !== "ALL_MEMBERS" && (
-                  <View className="absolute inset-0 bg-slate-950/45 items-center justify-center p-1.5 z-10">
-                    <View className="w-7 h-7 rounded-xl bg-white/20 items-center justify-center mb-1">
-                      <Lock size={13} color="#ffffff" />
+                  <View className="absolute inset-0 bg-slate-950/45 items-center justify-center p-2 z-10">
+                    <View className="w-8 h-8 rounded-xl bg-white/20 items-center justify-center mb-1.5">
+                      <Lock size={15} color="#ffffff" />
                     </View>
-                    <Text className="text-white text-[9px] font-bold text-center">
+                    <Text className="text-white text-[11px] font-bold text-center">
                       {formData.photoVisibility === "MUTUAL_MATCHES_ONLY"
                         ? "Matches Only"
                         : "Requires Approval"}
                     </Text>
-                    <View className="mt-1.5 px-2 py-0.5 rounded-full bg-white">
-                      <Text className="text-slate-900 text-[8px] font-bold">Request Unblur</Text>
+                    <View className="mt-2 px-3 py-1 rounded-full bg-white">
+                      <Text className="text-slate-900 text-[10px] font-bold">Request Unblur</Text>
                     </View>
                   </View>
                 )}
-              </View>
-
-              {/* Selected Status Title */}
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-white">
-                  {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" && "Mutual Matches Only"}
-                  {formData.photoVisibility === "REQUEST_REQUIRED" && "Require My Approval"}
-                  {formData.photoVisibility === "ALL_MEMBERS" && "Visible to All Members"}
-                </Text>
               </View>
             </View>
 

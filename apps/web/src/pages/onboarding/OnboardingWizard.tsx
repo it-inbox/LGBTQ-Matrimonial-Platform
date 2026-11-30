@@ -1147,45 +1147,31 @@ export const OnboardingWizard: React.FC = () => {
               <h2 className="text-xl sm:text-2xl font-black text-rose-600 tracking-tight">Picture Privacy Settings</h2>
             </div>
 
-            {/* Interactive Animated Simulation */}
-            <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4 sm:p-5 text-white border border-slate-800 shadow-lg relative overflow-hidden">
-              <div className="absolute -top-10 -right-10 w-40 h-40 bg-brand-500/15 rounded-full blur-2xl pointer-events-none" />
+            {/* Centered Visual Preview Card */}
+            <div className="flex justify-center pb-2">
+              <div className="w-36 sm:w-44 aspect-[3/4] rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 relative shadow-md">
+                <img
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"
+                  alt="Privacy Demo"
+                  className={`w-full h-full object-cover transition-all duration-500 ease-in-out ${formData.photoVisibility === "ALL_MEMBERS"
+                    ? "blur-0 scale-100"
+                    : "filter blur-3xl scale-125"
+                    }`}
+                />
 
-              <div className="relative z-10 flex items-center gap-4 sm:gap-6">
-                {/* Visual Preview Card */}
-                <div className="w-28 sm:w-32 aspect-[3/4] rounded-xl overflow-hidden border border-white/20 bg-slate-800 relative shadow-md shrink-0">
-                  <img
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"
-                    alt="Privacy Demo"
-                    className={`w-full h-full object-cover transition-all duration-500 ease-in-out ${formData.photoVisibility === "ALL_MEMBERS"
-                      ? "blur-0 scale-100"
-                      : "filter blur-3xl scale-125"
-                      }`}
-                  />
-
-                  {formData.photoVisibility !== "ALL_MEMBERS" && (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-2 bg-slate-950/45 backdrop-blur-md text-white text-center transition-colors">
-                      <div className="w-8 h-8 rounded-2xl bg-white/20 backdrop-blur-xl border border-white/30 flex items-center justify-center mb-1 shadow-sm">
-                        <Lock className="w-4 h-4 text-white" />
-                      </div>
-                      <span className="text-[10px] sm:text-[11px] font-bold tracking-wide text-white drop-shadow-xs">
-                        {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" ? "Matches Only" : "Requires Approval"}
-                      </span>
-                      <div className="mt-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-white text-slate-900 shadow-md">
-                        Request Unblur
-                      </div>
+                {formData.photoVisibility !== "ALL_MEMBERS" && (
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-2 bg-slate-950/45 backdrop-blur-md text-white text-center transition-colors">
+                    <div className="w-8 h-8 rounded-2xl bg-white/20 backdrop-blur-xl border border-white/30 flex items-center justify-center mb-1.5 shadow-sm">
+                      <Lock className="w-4 h-4 text-white" />
                     </div>
-                  )}
-                </div>
-
-                {/* Selected Status Title */}
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-base sm:text-lg font-bold text-white truncate">
-                    {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" && "Mutual Matches Only"}
-                    {formData.photoVisibility === "REQUEST_REQUIRED" && "Require My Approval"}
-                    {formData.photoVisibility === "ALL_MEMBERS" && "Visible to All Members"}
-                  </h3>
-                </div>
+                    <span className="text-[11px] font-bold tracking-wide text-white drop-shadow-xs">
+                      {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" ? "Matches Only" : "Requires Approval"}
+                    </span>
+                    <div className="mt-2 px-3 py-1 rounded-full text-[10px] font-bold bg-white text-slate-900 shadow-md">
+                      Request Unblur
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
