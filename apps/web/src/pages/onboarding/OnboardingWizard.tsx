@@ -1271,7 +1271,7 @@ export const OnboardingWizard: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-400">
-              Tip: You can upload up to 6 photos. The first photo will be your primary profile picture.
+              You can upload up to 6 photos. The first photo will be your primary profile picture.
             </p>
           </div>
         )}

@@ -1271,7 +1271,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
               )}
             </View>
             <Text className="text-[11px] text-slate-500 mt-1">
-              Upload up to 6 pictures. Your photos will be protected according to your Privacy Shield.
+              You can upload up to 6 photos. The first photo will be your primary profile picture.
             </Text>
           </View>
         )}
