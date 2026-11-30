@@ -44,7 +44,7 @@ const faqs: FAQItem[] = [
     category: "privacy",
     question: "Who can see my phone number and contact details?",
     answer:
-      "Your phone number is never shown publicly. Only verified members with whom you have mutually accepted an interest and who hold an active Premium membership can view your contact information.",
+      "Your phone number is strictly confidential and is never shared, revealed, or visible to any member on the entire platform. It is used exclusively for secure verification and login protection.",
   },
   {
     id: "faq-3",

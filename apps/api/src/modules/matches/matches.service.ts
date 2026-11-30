@@ -498,7 +498,6 @@ export class MatchesService {
           sender: {
             select: {
               id: true,
-              phoneNumber: true,
               profile: {
                 select: {
                   id: true,
@@ -577,7 +576,6 @@ export class MatchesService {
         requester: {
           select: {
             id: true,
-            phoneNumber: true,
             profile: {
               select: {
                 id: true,
@@ -646,7 +644,6 @@ export class MatchesService {
         target: {
           select: {
             id: true,
-            phoneNumber: true,
             profile: {
               select: {
                 id: true,
@@ -965,10 +962,8 @@ export class MatchesService {
         where: { requesterId: userId, status: "ACCEPTED", isHidden: false },
         select: { targetId: true },
       }),
-      this.paymentsService.getMembership(userId),
     ]);
     const grantedTargetIds = new Set(photoGrants.map((g) => g.targetId));
-    const canRevealPhones = viewerMembership.canViewPhoneNumbers && (viewerMembership.phoneRevealsRemaining > 0 || viewerMembership.tier === "PRO_SUPREME" || viewerMembership.tier === "PREMIER_LITE");
 
     // 1. Interests sent by me that got ACCEPTED
     const sentAccepted = await this.prisma.client.matchInterest.findMany({
@@ -980,7 +975,6 @@ export class MatchesService {
         receiver: {
           select: {
             id: true,
-            phoneNumber: true,
             profile: {
               select: {
                 id: true,
@@ -1027,7 +1021,6 @@ export class MatchesService {
         sender: {
           select: {
             id: true,
-            phoneNumber: true,
             profile: {
               select: {
                 id: true,
@@ -1086,7 +1079,6 @@ export class MatchesService {
         hasBlockedMe,
         user: {
           ...item.receiver,
-          phoneNumber: canRevealPhones ? item.receiver?.phoneNumber : null,
           profile: profile
             ? {
               ...profile,
@@ -1118,7 +1110,6 @@ export class MatchesService {
         hasBlockedMe,
         user: {
           ...item.sender,
-          phoneNumber: canRevealPhones ? item.sender?.phoneNumber : null,
           profile: profile
             ? {
               ...profile,

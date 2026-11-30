@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Alert, Linking } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
 import {
   Briefcase,
@@ -13,7 +13,6 @@ import {
   XCircle,
   RotateCcw,
   MessageCircle,
-  Phone,
   Sparkles,
   ImageOff,
 } from "lucide-react-native";
@@ -305,50 +304,16 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
         </View>
       )}
 
-      {/* Bottom Actions for Mutual Matches (Split in half with Chat and Call buttons like Web) */}
+      {/* Bottom Actions for Mutual Matches (Chat Now) */}
       {onChat && (
-        <View className="border-t border-rose-100 flex-row items-center divide-x divide-rose-100 bg-white">
+        <View className="border-t border-rose-100 bg-white">
           <TouchableOpacity
             onPress={onChat}
-            className="flex-1 py-3 flex-row items-center justify-center gap-1.5 active:bg-rose-50/60"
+            className="w-full py-3 flex-row items-center justify-center gap-1.5 active:bg-rose-50/60"
             activeOpacity={0.7}
           >
             <MessageCircle size={15} color="#e11d48" />
             <Text className="text-xs font-bold text-rose-600">Chat</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => {
-              if (partnerUser?.phoneNumber) {
-                Linking.openURL(`tel:${partnerUser.phoneNumber}`).catch(() => {
-                  Alert.alert("Call", `Unable to place call to ${partnerUser.phoneNumber}`);
-                });
-              } else {
-                Alert.alert(
-                  "Phone Access Locked",
-                  "Direct contact phone reveals require a Pro membership plan or higher.",
-                  [
-                    { text: "Cancel", style: "cancel" },
-                    {
-                      text: "Upgrade",
-                      style: "default",
-                      onPress: () => {
-                        if (onUpgrade) {
-                          onUpgrade();
-                        }
-                      },
-                    },
-                  ]
-                );
-              }
-            }}
-            className="flex-1 py-3 flex-row items-center justify-center gap-1.5 active:bg-emerald-50/60"
-            activeOpacity={0.7}
-          >
-            <Phone size={15} color={partnerUser?.phoneNumber ? "#059669" : "#64748b"} />
-            <Text className={`text-xs font-bold ${partnerUser?.phoneNumber ? "text-emerald-700" : "text-slate-600"}`}>
-              {partnerUser?.phoneNumber ? "Call" : "Unlock Phone"}
-            </Text>
           </TouchableOpacity>
         </View>
       )}
