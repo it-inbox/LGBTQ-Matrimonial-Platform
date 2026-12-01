@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from "react";
 import "./global.css";
+import { Image } from "expo-image";
+import { cssInterop } from "nativewind";
 import { StatusBar } from "expo-status-bar";
+
+cssInterop(Image, { className: "style" });
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./src/lib/queryClient";

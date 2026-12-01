@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 import {
   Briefcase,
@@ -118,7 +118,7 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
           {photoUrl ? (
             <Image
               source={{ uri: photoUrl }}
-              className="w-full h-full"
+              style={StyleSheet.absoluteFill}
               blurRadius={isBlurred ? 50 : 0}
               contentFit="cover"
             />
