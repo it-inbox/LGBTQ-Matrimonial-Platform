@@ -407,10 +407,33 @@ export class AdminService {
       planName: tier === "FREE" ? "Free Member" : `${tier.replace("_", " ")} Plan (Admin Override)`,
       expiresAt,
       status: tier === "FREE" ? "NONE" : "ACTIVE",
-      superInterestsRemaining: tier === "FREE" ? 1 : 25,
-      spotlightsRemaining: tier === "FREE" ? 0 : 5,
+      superInterestsRemaining:
+        tier === "FREE"
+          ? 1
+          : tier === "PRO"
+            ? 25
+            : tier === "PRO_MAX"
+              ? 50
+              : tier === "PRO_SUPREME"
+                ? 80
+                : 150,
+      phoneRevealsRemaining:
+        tier === "FREE" ? 0 : tier === "PRO" ? 10 : tier === "PRO_MAX" ? 35 : 999,
+      dailyInterestsLimit: tier === "FREE" ? 5 : tier === "PRO" ? 25 : 9999,
+      dailyInterestsUsed: previousMembership?.dailyInterestsUsed ?? 0,
+      spotlightsRemaining:
+        tier === "FREE" || tier === "PRO"
+          ? 0
+          : tier === "PRO_MAX"
+            ? 50
+            : tier === "PRO_SUPREME"
+              ? 80
+              : 150,
       hasGoldBadge: tier !== "FREE",
       canViewPhoneNumbers: tier !== "FREE",
+      canInitiateDirectChat:
+        tier === "PRO_MAX" || tier === "PRO_SUPREME" || tier === "PREMIER_LITE",
+      canBrowseInGhostMode: tier === "PRO_SUPREME" || tier === "PREMIER_LITE",
       lastPaymentAt: new Date().toISOString(),
       lastPaymentAmount: 0,
     };

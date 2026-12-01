@@ -210,9 +210,10 @@ export class MatchesService {
       }),
     ]);
     const grantedTargetIds = new Set(photoGrants.map((g) => g.targetId));
-    const photoRequestByTargetId = new Map(
-      sentPhotoRequests.map((r) => [r.targetId, r])
-    );
+    const photoRequestByTargetId = new Map<
+      string,
+      { targetId: string; status: string; isHidden: boolean; isRevoked: boolean }
+    >(sentPhotoRequests.map((r) => [r.targetId, r]));
 
     // 7. Sanitize coordinates and photos
     const sanitizedProfiles = profiles.map((p) => {
@@ -957,12 +958,10 @@ export class MatchesService {
     );
 
     // Query photo grants to check if viewer was granted unblur access
-    const [photoGrants, viewerMembership] = await Promise.all([
-      this.prisma.client.photoAccessRequest.findMany({
-        where: { requesterId: userId, status: "ACCEPTED", isHidden: false },
-        select: { targetId: true },
-      }),
-    ]);
+    const photoGrants = await this.prisma.client.photoAccessRequest.findMany({
+      where: { requesterId: userId, status: "ACCEPTED", isHidden: false },
+      select: { targetId: true },
+    });
     const grantedTargetIds = new Set(photoGrants.map((g) => g.targetId));
 
     // 1. Interests sent by me that got ACCEPTED
