@@ -1161,14 +1161,8 @@ export const OnboardingWizard: React.FC = () => {
 
                 {formData.photoVisibility !== "ALL_MEMBERS" && (
                   <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-2 bg-slate-950/45 backdrop-blur-md text-white text-center transition-colors">
-                    <div className="w-8 h-8 rounded-2xl bg-white/20 backdrop-blur-xl border border-white/30 flex items-center justify-center mb-1.5 shadow-sm">
-                      <Lock className="w-4 h-4 text-white" />
-                    </div>
-                    <span className="text-[11px] font-bold tracking-wide text-white drop-shadow-xs">
-                      {formData.photoVisibility === "MUTUAL_MATCHES_ONLY" ? "Matches Only" : "Requires Approval"}
-                    </span>
-                    <div className="mt-2 px-3 py-1 rounded-full text-[10px] font-bold bg-white text-slate-900 shadow-md">
-                      Request Unblur
+                    <div className="px-3 py-1 rounded-full text-[10px] font-bold bg-white text-slate-900 shadow-md">
+                      Request Photo
                     </div>
                   </div>
                 )}
@@ -1192,7 +1186,7 @@ export const OnboardingWizard: React.FC = () => {
                   badge: "Maximum Privacy",
                   badgeColor: "bg-indigo-100 text-indigo-700 border-indigo-200",
                   icon: Lock,
-                  desc: "Photos stay blurred until you personally accept their unblur request.",
+                  desc: "Photos stay blurred until you personally accept their photo request.",
                 },
                 {
                   id: "ALL_MEMBERS",

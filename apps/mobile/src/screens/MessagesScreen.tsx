@@ -26,7 +26,6 @@ import {
   Pencil,
   Trash2,
   X,
-  Lock,
   ChevronRight,
 } from "lucide-react-native";
 import { ProfileDetailScreen } from "./ProfileDetailScreen";
@@ -377,13 +376,6 @@ export const MessagesScreen: React.FC<{
                 className="bg-slate-100 border border-slate-200"
                 contentFit="cover"
               />
-            ) : isPhotoProtected || (hasUploadedPhotos && photoVisibility === "REQUEST_REQUIRED") ? (
-              <View
-                style={{ width: 44, height: 44, borderRadius: 22 }}
-                className="bg-slate-100 border border-slate-200 items-center justify-center shadow-xs"
-              >
-                <Lock size={18} color="#64748b" />
-              </View>
             ) : hasUploadedPhotos === false ? (
               <View
                 style={{ width: 44, height: 44, borderRadius: 22 }}
@@ -711,13 +703,6 @@ export const MessagesScreen: React.FC<{
                       className="bg-slate-100 border border-slate-200"
                       contentFit="cover"
                     />
-                  ) : isPhotoProtected || (hasUploadedPhotos && photoVisibility === "REQUEST_REQUIRED") ? (
-                    <View
-                      style={{ width: 48, height: 48, borderRadius: 24 }}
-                      className="bg-slate-100 border border-slate-200 items-center justify-center shadow-xs"
-                    >
-                      <Lock size={20} color="#64748b" />
-                    </View>
                   ) : hasUploadedPhotos === false ? (
                     <View
                       style={{ width: 48, height: 48, borderRadius: 24 }}

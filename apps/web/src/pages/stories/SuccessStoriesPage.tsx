@@ -39,7 +39,7 @@ const stories: Story[] = [
     weddingDate: "October 2025",
     matchDuration: "Matched in 4 months",
     photoUrl: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=800&q=80",
-    quote: "EverPride's photo unblur safeguards gave us the discretion we needed before we were ready to take the next step.",
+    quote: "EverPride's photo privacy safeguards gave us the discretion we needed before we were ready to take the next step.",
     fullStory:
       "Aarav was working in tech in Bangalore while Siddharth was based in Pune. Both wanted a serious life partner but were hesitant about public matrimonial sites. With EverPride's mutual interest requirement and private albums, they connected safely, met in Mumbai for their first anniversary dinner, and tied the knot in Goa with the blessing of both families.",
     tag: "Gay",
@@ -174,8 +174,8 @@ export const SuccessStoriesPage: React.FC = () => {
                     type="button"
                     onClick={() => setActiveFilter(tag)}
                     className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${activeFilter === tag
-                        ? "bg-rose-600 text-white shadow-xs"
-                        : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300"
+                      ? "bg-rose-600 text-white shadow-xs"
+                      : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300"
                       }`}
                   >
                     {tag === "All" ? "All Couples" : tag}

@@ -50,8 +50,8 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
         <div className="p-4 flex items-center gap-3.5">
           <div className="relative shrink-0">
             <div className={`w-14 h-14 rounded-full p-0.5 shadow-sm overflow-hidden ${isPaidMember
-                ? "bg-gradient-to-tr from-amber-400 via-rose-500 to-amber-500 ring-2 ring-amber-400/40"
-                : "bg-gradient-to-tr from-brand-600 to-pink-500"
+              ? "bg-gradient-to-tr from-amber-400 via-rose-500 to-amber-500 ring-2 ring-amber-400/40"
+              : "bg-gradient-to-tr from-brand-600 to-pink-500"
               }`}>
               {primaryPhotoUrl ? (
                 <img
@@ -105,8 +105,8 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
           <Link
             to="/discover"
             className={`flex items-center justify-between px-4 py-3.5 text-xs font-semibold transition-all ${location.pathname === "/discover"
-                ? "text-brand-600 bg-brand-50/70 font-bold"
-                : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+              ? "text-brand-600 bg-brand-50/70 font-bold"
+              : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
               }`}
           >
             <span>Discover</span>
@@ -116,8 +116,8 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
           <Link
             to="/matches"
             className={`flex items-center justify-between px-4 py-3.5 text-xs font-semibold transition-all ${activeTab === "matches" || location.pathname === "/matches"
-                ? "text-brand-600 bg-brand-50/70 font-bold"
-                : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+              ? "text-brand-600 bg-brand-50/70 font-bold"
+              : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
               }`}
           >
             <div className="flex items-center gap-2">
@@ -135,8 +135,8 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
             to="/messages"
             onClick={() => useChatStore.getState().setActiveConversationId(null)}
             className={`flex items-center justify-between px-4 py-3.5 text-xs font-semibold transition-all ${activeTab === "messenger" || location.pathname.startsWith("/messages")
-                ? "text-brand-600 bg-brand-50/70 font-bold"
-                : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+              ? "text-brand-600 bg-brand-50/70 font-bold"
+              : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
               }`}
           >
             <div className="flex items-center gap-2">
@@ -153,9 +153,9 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
           <Link
             to="/interests/received"
             className={`flex items-center justify-between px-4 py-3.5 text-xs font-semibold transition-all ${(location.pathname.startsWith("/interests") || location.pathname.startsWith("/interest")) &&
-                !location.pathname.startsWith("/unblur")
-                ? "text-brand-600 bg-brand-50/70 font-bold"
-                : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+              !location.pathname.startsWith("/unblur")
+              ? "text-brand-600 bg-brand-50/70 font-bold"
+              : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
               }`}
           >
             <div className="flex items-center gap-2">
@@ -172,11 +172,11 @@ export const ActivitySidebar: React.FC<ActivitySidebarProps> = ({ activeTab }) =
           <Link
             to="/unblur/received"
             className={`flex items-center justify-between px-4 py-3.5 text-xs font-semibold transition-all ${location.pathname.startsWith("/unblur") || location.pathname.startsWith("/photo-access")
-                ? "text-brand-600 bg-brand-50/70 font-bold"
-                : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+              ? "text-brand-600 bg-brand-50/70 font-bold"
+              : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
               }`}
           >
-            <span>Unblur Requests</span>
+            <span>Photo Requests</span>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
           </Link>
         </nav>

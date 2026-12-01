@@ -19,10 +19,12 @@ export interface ProfileAvatarWithShieldProps {
    * - "hero": full-bleed hero layout with ambient vignette & rich badge (e.g. MemberProfileDetailPage)
    */
   variant?: "card" | "hero";
-  /** Optional callback when user clicks unblur request button */
+  /** Optional callback when user clicks photo request button */
   onRequestUnblur?: () => void;
-  /** Label for unblur button (default: "Request Unblur") */
+  /** Label for photo request button (default: "Request Photo") */
   unblurButtonText?: string;
+  /** Whether to show lock icon when blurred (used on Matches, Interests, and Photo Requests cards) */
+  showLockOnBlur?: boolean;
   /** Whether unblur request was already sent and is pending approval */
   isPendingApproval?: boolean;
   /** Status of sent photo access request ("PENDING" | "DECLINED" | "ACCEPTED") */
@@ -54,7 +56,8 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
   imgClassName = "",
   variant = "card",
   onRequestUnblur,
-  unblurButtonText = "Request Unblur",
+  unblurButtonText = "Request Photo",
+  showLockOnBlur = false,
   isPendingApproval = false,
   photoAccessStatus,
   photoAccessIsHidden,
@@ -71,13 +74,7 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
   const isRequestSent =
     Boolean(photoAccessStatus) || isPendingApproval || Boolean(photoAccessIsHidden) || Boolean(photoAccessIsRevoked);
 
-  const privacyBadgeText = isRequestSent
-    ? "Unblur Request Sent"
-    : photoVisibility === "REQUEST_REQUIRED"
-      ? "Requires Approval"
-      : photoVisibility === "MUTUAL_MATCHES_ONLY"
-        ? "Matches Only"
-        : "Photo Protected";
+  const privacyBadgeText = isRequestSent ? "Photo Request Sent" : null;
 
   if (variant === "hero") {
     return (
@@ -127,16 +124,11 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
         {/* Frosted Privacy Shield Centered Overlay */}
         {isBlurred && (
           <div className="relative z-10 m-auto p-5 text-center max-w-xs bg-slate-950/70 backdrop-blur-md rounded-2xl border border-white/10 shadow-xl">
-            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-2 text-white">
-              <Lock className="w-5 h-5" />
-            </div>
-            <h2 className="text-sm font-bold text-white">
-              {isRequestSent
-                ? "Unblur Request Sent"
-                : photoVisibility === "MUTUAL_MATCHES_ONLY"
-                  ? "Matches Only"
-                  : "Photo Protected"}
-            </h2>
+            {isRequestSent && (
+              <h2 className="text-sm font-bold text-white mb-2">
+                Photo Request Sent
+              </h2>
+            )}
             {shieldContent ? (
               shieldContent
             ) : photoAccessStatus === "PENDING" || isPendingApproval ? (
@@ -204,12 +196,16 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
       {/* Frosted Privacy Shield Vignette */}
       {isBlurred && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-2 sm:p-4 bg-slate-950/45 backdrop-blur-md text-white text-center transition-colors">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-white/20 backdrop-blur-xl border border-white/30 flex items-center justify-center mb-1.5 shadow-sm">
-            <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-          </div>
-          <span className="text-[10px] sm:text-[11px] font-bold tracking-wide text-white drop-shadow-xs">
-            {privacyBadgeText}
-          </span>
+          {showLockOnBlur && (
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-white/20 backdrop-blur-xl border border-white/30 flex items-center justify-center mb-1.5 shadow-sm">
+              <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
+            </div>
+          )}
+          {privacyBadgeText && (
+            <span className="text-[10px] sm:text-[11px] font-bold tracking-wide text-white drop-shadow-xs">
+              {privacyBadgeText}
+            </span>
+          )}
           {shieldContent ? (
             shieldContent
           ) : photoAccessStatus === "PENDING" || isPendingApproval ? (

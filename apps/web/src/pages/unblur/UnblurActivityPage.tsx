@@ -72,8 +72,8 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
     onSuccess: (_, variables) => {
       setSuccessToast(
         variables.status === "ACCEPTED"
-          ? "Unblur permission approved! They can now view your original photos."
-          : "Photo access request declined."
+          ? "Photo request approved! They can now view your original photos."
+          : "Photo request declined."
       );
       queryClient.setQueryData(QUERY_KEYS.receivedUnblur, (old: any[]) => {
         if (!Array.isArray(old)) return old;
@@ -107,7 +107,7 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
       return api.post(`/matches/photo-access/${id}/revoke`);
     },
     onSuccess: (_, variables) => {
-      setSuccessToast("Photo access completely revoked. They must send a new unblur request to view your pictures.");
+      setSuccessToast("Photo access completely revoked. They must send a new photo request to view your pictures.");
       setRevokingRequest(null);
       queryClient.setQueryData(QUERY_KEYS.receivedUnblur, (old: any[]) => {
         if (!Array.isArray(old)) return old;
@@ -122,7 +122,7 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
       return api.post(`/matches/photo-access/${id}/unsend`);
     },
     onSuccess: (_, unsentId) => {
-      setSuccessToast("Unblur photo request has been unsent and cancelled.");
+      setSuccessToast("Photo request has been unsent and cancelled.");
       queryClient.setQueryData(QUERY_KEYS.sentUnblur, (old: any[]) => {
         if (!Array.isArray(old)) return old;
         return old.filter((item) => item.id !== unsentId);
@@ -242,6 +242,7 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
                       key={item.id}
                       profile={targetProfile}
                       userId={currentTab === "received" ? item.requester?.id : item.target?.id}
+                      showPhotoLock
                       headerStatusLeft={
                         <span>
                           {currentTab === "received" ? "Received on " : "Sent on "}
@@ -262,7 +263,7 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
                                 className="flex-1 flex items-center justify-center gap-1.5 py-2 px-1 text-emerald-600 hover:bg-emerald-50 transition-colors font-bold text-xs cursor-pointer disabled:opacity-50 group"
                               >
                                 <Check className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
-                                <span>Allow Unblur</span>
+                                <span>Allow Photo</span>
                               </button>
                               <button
                                 type="button"
@@ -288,16 +289,16 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
                                   ) : (
                                     <span className="text-emerald-700 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
                                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                      <span>Unblur access active</span>
+                                      <span>Photo access active</span>
                                     </span>
                                   )
                                 ) : item.isRevoked ? (
                                   <span className="text-rose-700 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
                                     <ShieldBan className="w-3.5 h-3.5 text-rose-600" />
-                                    <span>You revoked photo unblur access for this member.</span>
+                                    <span>You revoked photo access for this member.</span>
                                   </span>
                                 ) : (
-                                  "You declined this unblur photo request."
+                                  "You declined this photo request."
                                 )}
                               </div>
 
@@ -354,9 +355,9 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
                                   ? "Member has temporarily hidden their photos."
                                   : "Member approved your request! Their original photos are visible."
                                 : item.isRevoked
-                                  ? "Member revoked your unblur request."
+                                  ? "Member revoked your photo request."
                                   : item.status === "DECLINED"
-                                    ? "Member declined your unblur request."
+                                    ? "Member declined your photo request."
                                     : "Waiting for the member to approve photo access."}
                             </span>
                             <div className="flex items-center gap-2 shrink-0">
@@ -367,7 +368,7 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
                                   disabled={unsendPhotoMutation.isPending}
                                   onClick={() => setUnsendPhotoTarget(item)}
                                   className="px-2.5 py-1 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
-                                  title="Unsend unblur request"
+                                  title="Unsend photo request"
                                 >
                                   Unsend
                                 </button>
@@ -398,7 +399,7 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
             <strong className="text-zinc-800">
               {revokingRequest?.requester?.profile?.displayName || "this member"}
             </strong>
-            ? Their access to your pictures will be completely removed and they will have to send another unblur request for you to approve.
+            ? Their access to your pictures will be completely removed and they will have to send another photo request for you to approve.
           </>
         }
         footer={
@@ -434,7 +435,7 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
         title="Unsend Photo Request?"
         description={
           <>
-            Are you sure you want to unsend and cancel your unblur request to{" "}
+            Are you sure you want to unsend and cancel your photo request to{" "}
             <strong className="text-zinc-800">
               {unsendPhotoTarget?.target?.profile?.displayName || "this member"}
             </strong>

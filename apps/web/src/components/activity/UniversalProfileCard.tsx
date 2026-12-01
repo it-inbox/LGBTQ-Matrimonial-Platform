@@ -48,6 +48,7 @@ interface UniversalProfileCardProps {
   messageSnippet?: string | null;
   actionsFooter?: React.ReactNode;
   onRequestUnblur?: () => void;
+  showPhotoLock?: boolean;
   badge?: "matched" | "outness" | null;
 }
 
@@ -59,6 +60,7 @@ export const UniversalProfileCard: React.FC<UniversalProfileCardProps> = ({
   messageSnippet,
   actionsFooter,
   onRequestUnblur,
+  showPhotoLock = false,
 }) => {
   const navigate = useNavigate();
 
@@ -125,6 +127,7 @@ export const UniversalProfileCard: React.FC<UniversalProfileCardProps> = ({
         photoVisibility={profile.photoVisibility}
         photoCount={profile.photos?.length}
         onRequestUnblur={profile.photoAccessStatus ? undefined : onRequestUnblur}
+        showLockOnBlur={showPhotoLock}
         photoAccessStatus={profile.photoAccessStatus}
         photoAccessIsHidden={profile.photoAccessIsHidden}
         photoAccessIsRevoked={profile.photoAccessIsRevoked}

@@ -16,7 +16,6 @@ import {
   MoreVertical,
   Ban,
   UserCheck,
-  Lock,
   ChevronRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -418,10 +417,6 @@ export const ActiveChatView: React.FC<ActiveChatViewProps> = ({
                   alt={conversation.partner?.displayName || "Member"}
                   className="w-full h-full rounded-full object-cover"
                 />
-              ) : conversation.partner?.isPhotoProtected || (conversation.partner?.hasUploadedPhotos && conversation.partner?.photoVisibility === "REQUEST_REQUIRED") ? (
-                <div className="w-full h-full rounded-full bg-slate-100 flex items-center justify-center text-slate-600 shadow-2xs" title="Requires Approval">
-                  <Lock className="w-4 h-4 text-slate-600" />
-                </div>
               ) : conversation.partner?.hasUploadedPhotos === false ? (
                 <div className="w-full h-full rounded-full bg-slate-100 flex items-center justify-center text-slate-400 shadow-2xs" title="No pictures uploaded">
                   <X className="w-4 h-4 text-slate-400" />
@@ -655,10 +650,10 @@ export const ActiveChatView: React.FC<ActiveChatViewProps> = ({
                     {/* Message Bubble with sleek rounded edges and soft shadow */}
                     <div
                       className={`max-w-[78%] sm:max-w-md px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed transition-all ${isDeleted
-                          ? "bg-slate-100 text-slate-400 italic border border-slate-200/60 rounded-2xl"
-                          : isOwn
-                            ? "bg-gradient-to-tr from-brand-600 via-rose-600 to-rose-500 text-white rounded-br-xs shadow-subtle selection:bg-white/20"
-                            : "bg-white text-slate-800 border border-slate-200/90 rounded-bl-xs shadow-subtle"
+                        ? "bg-slate-100 text-slate-400 italic border border-slate-200/60 rounded-2xl"
+                        : isOwn
+                          ? "bg-gradient-to-tr from-brand-600 via-rose-600 to-rose-500 text-white rounded-br-xs shadow-subtle selection:bg-white/20"
+                          : "bg-white text-slate-800 border border-slate-200/90 rounded-bl-xs shadow-subtle"
                         }`}
                     >
                       <p className="break-words whitespace-pre-wrap">{msg.content}</p>
@@ -786,8 +781,8 @@ export const ActiveChatView: React.FC<ActiveChatViewProps> = ({
               type="button"
               onClick={() => setShowEmojiPicker((prev) => !prev)}
               className={`p-2.5 rounded-xl border transition-colors cursor-pointer shrink-0 flex items-center justify-center ${showEmojiPicker
-                  ? "bg-rose-50 border-rose-200 text-rose-600 shadow-2xs"
-                  : "bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100"
+                ? "bg-rose-50 border-rose-200 text-rose-600 shadow-2xs"
+                : "bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100"
                 }`}
               title="Insert emoji"
             >

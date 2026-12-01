@@ -315,7 +315,7 @@ export const PHOTO_VISIBILITY_OPTIONS: {
       id: "REQUEST_REQUIRED",
       title: "Require My Approval",
       badge: "Maximum Privacy",
-      desc: "Photos stay blurred until you personally accept their unblur request.",
+      desc: "Photos stay blurred until you personally accept their photo request.",
       example: "Members must ask for access, and you decide who can view.",
     },
     {

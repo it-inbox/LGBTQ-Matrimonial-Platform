@@ -23,7 +23,6 @@ import {
   Briefcase,
   GraduationCap,
   AlertCircle,
-  Lock,
   Search,
   Send,
   ChevronRight,
@@ -256,18 +255,11 @@ export const DiscoverScreen: React.FC<{
               {/* Photo Protected Vignette */}
               {isBlurred && (
                 <View className="absolute inset-0 bg-slate-950/45 items-center justify-center p-2 z-10">
-                  <View className="w-8 h-8 rounded-xl bg-white/20 items-center justify-center mb-1">
-                    <Lock size={14} color="#ffffff" />
-                  </View>
-                  <Text className="text-white text-[10px] font-bold text-center">
-                    {item.photoAccessStatus || item.photoAccessIsHidden || item.photoAccessIsRevoked
-                      ? "Unblur Request Sent"
-                      : item.photoVisibility === "REQUEST_REQUIRED"
-                      ? "Requires Approval"
-                      : item.photoVisibility === "MUTUAL_MATCHES_ONLY"
-                      ? "Matches Only"
-                      : "Photo Protected"}
-                  </Text>
+                  {(item.photoAccessStatus || item.photoAccessIsHidden || item.photoAccessIsRevoked) && (
+                    <Text className="text-white text-[10px] font-bold text-center">
+                      Photo Request Sent
+                    </Text>
+                  )}
                   {item.photoAccessStatus === "PENDING" ? (
                     <View className="mt-2 px-2.5 py-1 rounded-full bg-amber-500/30 border border-amber-400/40">
                       <Text className="text-amber-200 text-[10px] font-bold text-center">
@@ -292,10 +284,10 @@ export const DiscoverScreen: React.FC<{
                         const targetId = item.userId || item.id;
                         if (targetId) requestPhotoMutation.mutate(targetId);
                       }}
-                      className="mt-2 px-2.5 py-1 rounded-full bg-white active:bg-slate-100"
+                      className="px-2.5 py-1 rounded-full bg-white active:bg-slate-100"
                     >
                       <Text className="text-slate-900 text-[10px] font-bold">
-                        Request Unblur
+                        Request Photo
                       </Text>
                     </TouchableOpacity>
                   )}

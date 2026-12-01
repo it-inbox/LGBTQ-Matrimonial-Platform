@@ -18,7 +18,6 @@ import { useAuthStore } from "../stores/auth.store";
 import {
   ArrowLeft,
   Share2,
-  Lock,
   ChevronLeft,
   ChevronRight,
   Sparkles,
@@ -401,47 +400,42 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
               {/* Blurred Photo Privacy Shield Overlay */}
               {isBlurred &&
                 <View className="absolute inset-0 items-center justify-center p-6 bg-black/45">
-                  <View className="w-12 h-12 rounded-2xl bg-white/20 items-center justify-center mb-2">
-                    <Lock size={22} color="#ffffff" />
-                  </View>
-                  <Text className="text-white font-bold text-sm text-center">
-                    {photoAccessStatus || photoAccessIsHidden || photoAccessIsRevoked
-                      ? "Unblur Request Sent"
-                      : profile.photoVisibility === "MUTUAL_MATCHES_ONLY"
-                        ? "Matches Only"
-                        : "Photo Protected"}
-                  </Text>
+                  {(photoAccessStatus || photoAccessIsHidden || photoAccessIsRevoked) && (
+                    <Text className="text-white font-bold text-sm text-center mb-3">
+                      Photo Request Sent
+                    </Text>
+                  )}
 
                   {photoAccessStatus === "PENDING" ? (
-                    <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-amber-500/30 border border-amber-400/40">
+                    <View className="px-3.5 py-1.5 rounded-xl bg-amber-500/30 border border-amber-400/40">
                       <Text className="text-amber-200 text-xs font-bold">Pending</Text>
                     </View>
                   ) : photoAccessStatus === "DECLINED" ? (
-                    <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-rose-500/30 border border-rose-400/40">
+                    <View className="px-3.5 py-1.5 rounded-xl bg-rose-500/30 border border-rose-400/40">
                       <Text className="text-rose-200 text-xs font-bold">Declined</Text>
                     </View>
                   ) : photoAccessStatus === "ACCEPTED" ? (
                     photoAccessIsHidden ? (
-                      <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-amber-500/30 border border-amber-400/40">
+                      <View className="px-3.5 py-1.5 rounded-xl bg-amber-500/30 border border-amber-400/40">
                         <Text className="text-amber-200 text-xs font-bold">Temporarily Revoked</Text>
                       </View>
                     ) : (
-                      <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-emerald-500/30 border border-emerald-400/40">
+                      <View className="px-3.5 py-1.5 rounded-xl bg-emerald-500/30 border border-emerald-400/40">
                         <Text className="text-emerald-200 text-xs font-bold">Access Approved</Text>
                       </View>
                     )
                   ) : photoAccessIsRevoked ? (
-                    <View className="mt-3 px-3.5 py-1.5 rounded-xl bg-slate-500/30 border border-slate-400/40">
+                    <View className="px-3.5 py-1.5 rounded-xl bg-slate-500/30 border border-slate-400/40">
                       <Text className="text-slate-200 text-xs font-bold">Temporarily Revoked</Text>
                     </View>
                   ) : (
                     <TouchableOpacity
                       onPress={() => requestPhotoMutation.mutate()}
                       disabled={requestPhotoMutation.isPending}
-                      className="mt-3 px-4 py-2 rounded-xl bg-white active:bg-slate-100"
+                      className="px-4 py-2 rounded-xl bg-white active:bg-slate-100"
                     >
                       <Text className="text-slate-900 text-xs font-bold">
-                        {requestPhotoMutation.isPending ? "Requesting..." : "Request Photo Access"}
+                        {requestPhotoMutation.isPending ? "Requesting..." : "Request Photo"}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -506,11 +500,6 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                           contentFit="cover"
                           blurRadius={isBlurred ? 40 : 0}
                         />
-                        {isBlurred && (
-                          <View className="absolute inset-0 bg-black/40 items-center justify-center">
-                            <Lock size={12} color="#ffffff" />
-                          </View>
-                        )}
                       </TouchableOpacity>
                     ))}
                   </ScrollView>

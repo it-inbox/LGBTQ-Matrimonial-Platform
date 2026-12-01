@@ -72,7 +72,7 @@ export const LandingPage: React.FC = () => {
   const faqs = [
     {
       q: "Can anyone on the internet see my profile and photos?",
-      a: "No. EverPride is a closed, member-only platform. You have granular control: choose between 'All Verified Members', 'Only Mutual Matches', or keep your photos blurred until you explicitly approve an unblur request from someone you feel comfortable with.",
+      a: "No. EverPride is a closed, member-only platform. You have granular control: choose between 'All Verified Members', 'Only Mutual Matches', or keep your photos blurred until you explicitly approve a photo request from someone you feel comfortable with.",
     },
     {
       q: "Is my legal name exposed to other members?",
@@ -286,7 +286,7 @@ export const LandingPage: React.FC = () => {
                       Granular Photo Access Controls
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                      Choose to blur your photos by default. Only users whose interest you accept, or who explicitly request and receive your one-on-one permission, can unblur your pictures.
+                      Choose to blur your photos by default. Only users whose interest you accept, or who send a photo request and receive your one-on-one permission, can view your pictures.
                     </p>
                   </div>
                 </div>
@@ -358,13 +358,10 @@ export const LandingPage: React.FC = () => {
                       {simulatorUnblurred ? (
                         <>
                           <Eye className="w-3.5 h-3.5" />
-                          <span>Mutual Match: Photos Unblurred</span>
+                          <span>Mutual Match: Photos Visible</span>
                         </>
                       ) : (
-                        <>
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>Protected: Photo Blurred</span>
-                        </>
+                        <span>Photo Blurred</span>
                       )}
                     </span>
                   </div>
@@ -497,7 +494,7 @@ export const LandingPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="p-8 rounded-3xl bg-slate-800/60 border border-slate-700/70 backdrop-blur-md flex flex-col justify-between hover:border-slate-500 transition-colors">
               <p className="text-sm text-slate-300 leading-relaxed italic">
-                "Finding a serious partner as a gay professional in India was daunting until EverPride. The photo unblur permission gave me the peace of mind I needed to open up on my own terms."
+                "Finding a serious partner as a gay professional in India was daunting until EverPride. The photo request permission gave me the peace of mind I needed to open up on my own terms."
               </p>
               <div className="mt-6 pt-4 border-t border-slate-700/60 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-500 to-rose-400 flex items-center justify-center font-bold text-sm text-white">

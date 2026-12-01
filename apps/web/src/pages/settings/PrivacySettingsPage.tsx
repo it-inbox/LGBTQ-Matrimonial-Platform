@@ -135,7 +135,7 @@ export const PrivacySettingsPage: React.FC = () => {
               {
                 id: "REQUEST_REQUIRED",
                 title: "Require My Approval",
-                desc: "Photos stay blurred until you personally accept their unblur request.",
+                desc: "Photos stay blurred until you personally accept their photo request.",
               },
               {
                 id: "ALL_MEMBERS",

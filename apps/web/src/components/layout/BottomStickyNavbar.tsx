@@ -51,7 +51,7 @@ export const BottomStickyNavbar: React.FC = () => {
     },
     {
       to: "/unblur/received",
-      label: "Unblur",
+      label: "Photos",
       icon: Eye,
       isActive: location.pathname.startsWith("/unblur"),
       badgeCount: 0,

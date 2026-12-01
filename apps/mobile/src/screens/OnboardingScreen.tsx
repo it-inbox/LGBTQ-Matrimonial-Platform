@@ -32,7 +32,6 @@ import {
   UserCheck,
   Plus,
   Trash2,
-  Lock,
   X,
   ChevronDown,
   Search,
@@ -531,945 +530,937 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
     <View className="flex-1 bg-slate-50">
       <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 16, paddingBottom: 100 }}>
         {/* ── HEADER PROGRESS TRACKER ── */}
-      <View className="bg-white border border-slate-200/90 rounded-2xl p-4 mb-4 shadow-sm">
-        <View className="flex-row items-center justify-between mb-2">
-          <View className="flex-row items-center gap-1.5 flex-1 pr-2">
-            <Text className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              STEP {step} OF {totalSteps}
-            </Text>
-            <Text className="text-slate-300">•</Text>
-            <Text className="text-xs font-bold text-rose-600 truncate flex-1">
-              {stepTitles[step - 1]}
-            </Text>
+        <View className="bg-white border border-slate-200/90 rounded-2xl p-4 mb-4 shadow-sm">
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-row items-center gap-1.5 flex-1 pr-2">
+              <Text className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                STEP {step} OF {totalSteps}
+              </Text>
+              <Text className="text-slate-300">•</Text>
+              <Text className="text-xs font-bold text-rose-600 truncate flex-1">
+                {stepTitles[step - 1]}
+              </Text>
+            </View>
+            <View className="flex-row items-center">
+              <Text className="text-xs font-bold text-slate-800 mr-1">{progressPercent}%</Text>
+              <Text className="text-[10px] text-slate-400">Done</Text>
+            </View>
           </View>
-          <View className="flex-row items-center">
-            <Text className="text-xs font-bold text-slate-800 mr-1">{progressPercent}%</Text>
-            <Text className="text-[10px] text-slate-400">Done</Text>
+
+          {/* Progress Bar */}
+          <View className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+            <View
+              style={{ width: `${progressPercent}%` }}
+              className="h-full bg-rose-600 rounded-full"
+            />
           </View>
         </View>
 
-        {/* Progress Bar */}
-        <View className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-          <View
-            style={{ width: `${progressPercent}%` }}
-            className="h-full bg-rose-600 rounded-full"
-          />
-        </View>
-      </View>
-
-      {/* ── ERROR NOTICE ── */}
-      {errorMsg && (
-        <View className="bg-rose-50 border border-rose-200 rounded-xl p-3 mb-4 flex-row items-center">
-          <Text className="text-rose-700 text-xs font-medium flex-1">{errorMsg}</Text>
-        </View>
-      )}
-
-      {/* ── MAIN CARD STEP VIEW ── */}
-      <View className="bg-white border border-slate-200/90 rounded-2xl p-5 mb-4 shadow-sm">
-        {/* ── STEP 1: LOOKING FOR (PARTNER PREFERENCES) ── */}
-        {step === 1 && (
-          <View className="space-y-7">
-            <View className="mb-2">
-              <Text className="text-rose-600 text-xl font-bold">Looking For (Preferences)</Text>
-            </View>
-
-            {/* I'm looking for a (Genders) */}
-            <View className="mt-2">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                I'M LOOKING FOR A <Text className="text-rose-500">*</Text>
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {GENDER_OPTIONS.map((g) => {
-                  const sel = formData.preferredGenders.includes(g.value);
-                  return (
-                    <TouchableOpacity
-                      key={g.value}
-                      onPress={() => togglePreferenceGender(g.value)}
-                      className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text
-                        className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
-                          }`}
-                      >
-                        {g.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Sexual Orientation */}
-            <View className="mt-3">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                SEXUAL ORIENTATION <Text className="text-rose-500">*</Text>
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {ORIENTATION_OPTIONS.map((o) => {
-                  const sel = formData.preferredOrientations.includes(o.value);
-                  return (
-                    <TouchableOpacity
-                      key={o.value}
-                      onPress={() => togglePreferenceOrientation(o.value)}
-                      className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text
-                        className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
-                          }`}
-                      >
-                        {o.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Partner Age Range Slider */}
-            <View className="mt-4 pt-2 border-t border-slate-100">
-              <MobileAgeRangeSlider
-                minAge={formData.minAge}
-                maxAge={formData.maxAge}
-                onChange={(min, max) => {
-                  handleChange("minAge", min);
-                  handleChange("maxAge", max);
-                }}
-              />
-            </View>
+        {/* ── ERROR NOTICE ── */}
+        {errorMsg && (
+          <View className="bg-rose-50 border border-rose-200 rounded-xl p-3 mb-4 flex-row items-center">
+            <Text className="text-rose-700 text-xs font-medium flex-1">{errorMsg}</Text>
           </View>
         )}
 
-        {/* ── STEP 2: ABOUT YOU ── */}
-        {step === 2 && (
-          <View className="space-y-7">
-            <View className="mb-2">
-              <Text className="text-rose-600 text-xl font-bold">About You</Text>
-            </View>
+        {/* ── MAIN CARD STEP VIEW ── */}
+        <View className="bg-white border border-slate-200/90 rounded-2xl p-5 mb-4 shadow-sm">
+          {/* ── STEP 1: LOOKING FOR (PARTNER PREFERENCES) ── */}
+          {step === 1 && (
+            <View className="space-y-7">
+              <View className="mb-2">
+                <Text className="text-rose-600 text-xl font-bold">Looking For (Preferences)</Text>
+              </View>
 
-            <View className="mt-2">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                NAME <Text className="text-rose-500">*</Text>
-              </Text>
-              <TextInput
-                value={formData.displayName}
-                onChangeText={(val) => handleChange("displayName", val)}
-                className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
-                placeholderTextColor="#94a3b8"
-              />
-              <Text className="text-[10px] text-slate-400 mt-1">
-                You can use a chosen name or alias to protect your privacy.
-              </Text>
-            </View>
-
-            {/* Date of Birth */}
-            <View className="mt-4 pt-3 border-t border-slate-100">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                DATE OF BIRTH <Text className="text-rose-500">*</Text>
-              </Text>
-              {Platform.OS === "web" ? (
-                // @ts-ignore
-                <input
-                  type="date"
-                  value={formData.dateOfBirth}
-                  onChange={(e: any) => handleChange("dateOfBirth", e.target.value)}
-                  style={{
-                    backgroundColor: "#f8fafc",
-                    color: "#0f172a",
-                    padding: "12px",
-                    borderRadius: "12px",
-                    border: "1px solid #e2e8f0",
-                    fontSize: "14px",
-                    width: "100%",
-                    outline: "none",
-                  }}
-                />
-              ) : (
-                <TextInput
-                  value={formData.dateOfBirth}
-                  onChangeText={(val) => handleChange("dateOfBirth", val)}
-                  className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#94a3b8"
-                />
-              )}
-            </View>
-
-            {/* Height */}
-            <View className="mt-4 pt-3 border-t border-slate-100">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">HEIGHT (CM)</Text>
-              <TextInput
-                value={String(formData.heightCm || 170)}
-                onChangeText={(val) => handleChange("heightCm", parseInt(val, 10) || 170)}
-                keyboardType="numeric"
-                className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
-                placeholder="170"
-                placeholderTextColor="#94a3b8"
-              />
-            </View>
-
-            {/* Current Residence Section */}
-            <View className="mt-6 pt-5 border-t border-slate-100">
-              <Text className="text-slate-800 text-sm font-extrabold uppercase tracking-wider mb-3">
-                Current Residence
-              </Text>
-
-              <View className="mb-3">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                  COUNTRY <Text className="text-rose-500">*</Text>
+              {/* I'm looking for a (Genders) */}
+              <View className="mt-2">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  I'M LOOKING FOR A <Text className="text-rose-500">*</Text>
                 </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    setSearchFilter("");
-                    setActiveModal("country");
-                  }}
-                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
-                >
-                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                    {formData.country || "Select"}
-                  </Text>
-                  <ChevronDown size={14} color="#64748b" />
-                </TouchableOpacity>
-              </View>
-
-              <View className="mb-3">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                  STATE <Text className="text-rose-500">*</Text>
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    if (!formData.country) {
-                      setErrorMsg("Please select Country first.");
-                      return;
-                    }
-                    setSearchFilter("");
-                    setActiveModal("state");
-                  }}
-                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
-                >
-                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                    {formData.state || "Select"}
-                  </Text>
-                  <ChevronDown size={14} color="#64748b" />
-                </TouchableOpacity>
-              </View>
-
-              <View className="mb-1">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                  CITY <Text className="text-rose-500">*</Text>
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    if (!formData.state) {
-                      setErrorMsg("Please select State first.");
-                      return;
-                    }
-                    setSearchFilter("");
-                    setActiveModal("city");
-                  }}
-                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
-                >
-                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                    {formData.city || "Select"}
-                  </Text>
-                  <ChevronDown size={14} color="#64748b" />
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Origin & Citizenship Section */}
-            <View className="mt-6 pt-5 border-t border-slate-100">
-              <Text className="text-slate-800 text-sm font-extrabold uppercase tracking-wider mb-3">
-                Origin & Citizenship
-              </Text>
-
-              <View className="mb-3">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                  NATIONALITY / CITIZENSHIP <Text className="text-rose-500">*</Text>
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    setSearchFilter("");
-                    setActiveModal("nationality");
-                  }}
-                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
-                >
-                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                    {formData.nationality || "Select"}
-                  </Text>
-                  <ChevronDown size={14} color="#64748b" />
-                </TouchableOpacity>
-              </View>
-
-              <View className="mb-3">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                  COUNTRY OF ORIGIN
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    setSearchFilter("");
-                    setActiveModal("originCountry");
-                  }}
-                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
-                >
-                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                    {formData.originCountry || "Select"}
-                  </Text>
-                  <ChevronDown size={14} color="#64748b" />
-                </TouchableOpacity>
-              </View>
-
-              <View className="mb-3">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                  HOMETOWN
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    if (!formData.originCountry && !formData.nationality) {
-                      setErrorMsg("Please select Nationality or Country of Origin first.");
-                      return;
-                    }
-                    setSearchFilter("");
-                    setActiveModal("originCity");
-                  }}
-                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
-                >
-                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                    {formData.originCity || "Select Hometown"}
-                  </Text>
-                  <ChevronDown size={14} color="#64748b" />
-                </TouchableOpacity>
-              </View>
-
-              <View className="mb-1 mt-4 pt-3 border-t border-slate-100">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                  RELIGION
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    setSearchFilter("");
-                    setActiveModal("religion");
-                  }}
-                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
-                >
-                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                    {formData.religion || "Select"}
-                  </Text>
-                  <ChevronDown size={14} color="#64748b" />
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Languages Spoken Dropdown */}
-            <View className="mt-5 pt-4 border-t border-slate-100">
-              <View className="flex-row items-center justify-between mb-1.5">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider">
-                  LANGUAGES
-                </Text>
-                {formData.languagesSpoken.length > 0 && (
-                  <Text className="text-rose-600 text-[10px] font-bold">
-                    {formData.languagesSpoken.length} selected
-                  </Text>
-                )}
-              </View>
-              <TouchableOpacity
-                onPress={() => {
-                  setSearchFilter("");
-                  setActiveModal("language");
-                }}
-                className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
-              >
-                <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                  {formData.languagesSpoken.length > 0
-                    ? formData.languagesSpoken.join(", ")
-                    : "Select languages"}
-                </Text>
-                <ChevronDown size={14} color="#64748b" />
-              </TouchableOpacity>
-              {/* Selected Pills under the dropdown for quick removal without scrolling */}
-              {formData.languagesSpoken.length > 0 && (
-                <View className="flex-row flex-wrap gap-1.5 mt-2">
-                  {formData.languagesSpoken.map((lang) => (
-                    <TouchableOpacity
-                      key={lang}
-                      onPress={() => toggleArrayItem("languagesSpoken", lang)}
-                      className="bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full flex-row items-center"
-                    >
-                      <Text className="text-rose-700 text-[11px] font-semibold mr-1">{lang}</Text>
-                      <X size={12} color="#e11d48" />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-            </View>
-          </View>
-        )}
-
-        {/* ── STEP 3: IDENTITY ── */}
-        {step === 3 && (
-          <View className="space-y-7">
-            <View className="mb-2">
-              <Text className="text-rose-600 text-xl font-bold">Identity</Text>
-            </View>
-
-            {/* Gender Identity */}
-            <View className="mt-2">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                GENDER IDENTITY <Text className="text-rose-500">*</Text>
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {GENDER_OPTIONS.map((g) => {
-                  const sel = formData.gender === g.value;
-                  return (
-                    <TouchableOpacity
-                      key={g.value}
-                      onPress={() => handleChange("gender", g.value)}
-                      className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
-                        {g.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Sexual Orientation */}
-            <View className="mt-4">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                SEXUAL ORIENTATION <Text className="text-rose-500">*</Text>
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {ORIENTATION_OPTIONS.map((o) => {
-                  const sel = formData.orientation === o.value;
-                  return (
-                    <TouchableOpacity
-                      key={o.value}
-                      onPress={() => handleChange("orientation", o.value)}
-                      className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
-                        {o.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Pronouns */}
-            <View className="mt-4">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">PRONOUNS</Text>
-              <TextInput
-                value={formData.pronouns}
-                onChangeText={(val) => handleChange("pronouns", val)}
-                className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
-                placeholder="e.g. he/him, she/her, they/them"
-                placeholderTextColor="#94a3b8"
-              />
-            </View>
-
-            {/* Outness Status */}
-            <View className="mt-4">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                HOW OPEN ARE YOU ABOUT YOUR IDENTITY? <Text className="text-rose-500">*</Text>
-              </Text>
-              <View className="space-y-2">
-                {OUTNESS_OPTIONS.map((out) => {
-                  const sel = formData.outnessStatus === out.id;
-                  return (
-                    <TouchableOpacity
-                      key={out.id}
-                      onPress={() => handleChange("outnessStatus", out.id)}
-                      className={`p-3 rounded-xl border flex-row items-center justify-between ${sel ? "bg-rose-50 border-rose-500" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text className={`text-xs ${sel ? "text-rose-700 font-bold" : "text-slate-700"}`}>
-                        {out.label}
-                      </Text>
-                      {sel && <Check size={16} color="#e11d48" />}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
-        )}
-
-        {/* ── STEP 4: MARITAL STATUS ── */}
-        {step === 4 && (
-          <View className="space-y-7">
-            <View className="mb-2">
-              <Text className="text-rose-600 text-xl font-bold">Marital Status</Text>
-            </View>
-
-            <View className="space-y-2 mt-2">
-              {MARITAL_STATUS_OPTIONS.map((ms) => {
-                const sel = formData.maritalStatus === ms.id;
-                return (
-                  <TouchableOpacity
-                    key={ms.id}
-                    onPress={() => handleChange("maritalStatus", ms.id)}
-                    className={`p-3.5 rounded-xl border flex-row items-center justify-between ${sel ? "bg-rose-50 border-rose-500" : "bg-slate-50 border-slate-200"
-                      }`}
-                  >
-                    <View className="flex-1 pr-2">
-                      <Text className={`text-sm font-normal ${sel ? "text-rose-700" : "text-slate-900"}`}>
-                        {ms.id}
-                      </Text>
-                    </View>
-                    {sel && <Check size={18} color="#e11d48" />}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-        )}
-
-        {/* ── STEP 5: EDUCATION ── */}
-        {step === 5 && (
-          <View className="space-y-7">
-            <View className="mb-2">
-              <Text className="text-rose-600 text-xl font-bold">Education Details</Text>
-            </View>
-
-            {formData.educations?.map((edu, idx) => (
-              <View key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-3">
-                {formData.educations.length > 1 && (
-                  <View className="flex-row items-center justify-end mb-2">
-                    <TouchableOpacity onPress={() => handleRemoveEducation(idx)}>
-                      <Trash2 size={16} color="#ef4444" />
-                    </TouchableOpacity>
-                  </View>
-                )}
-
-                {/* Qualification Level Chips */}
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                  QUALIFICATION <Text className="text-rose-500">*</Text>
-                </Text>
-                <View className="flex-row flex-wrap gap-1.5 mb-3">
-                  {QUALIFICATION_OPTIONS.map((q) => {
-                    const sel = edu.degree === q;
+                <View className="flex-row flex-wrap gap-2">
+                  {GENDER_OPTIONS.map((g) => {
+                    const sel = formData.preferredGenders.includes(g.value);
                     return (
                       <TouchableOpacity
-                        key={q}
-                        onPress={() => handleUpdateEducation(idx, "degree", q)}
-                        className={`px-2.5 py-1.5 rounded-lg border ${sel ? "bg-rose-600 border-rose-600" : "bg-white border-slate-200"
+                        key={g.value}
+                        onPress={() => togglePreferenceGender(g.value)}
+                        className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
                           }`}
                       >
-                        <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
-                          {q}
+                        <Text
+                          className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
+                            }`}
+                        >
+                          {g.label}
                         </Text>
                       </TouchableOpacity>
                     );
                   })}
                 </View>
+              </View>
 
-                {edu.degree !== "High School" && (
-                  <>
-                    <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                      DEGREE <Text className="text-rose-500">*</Text>
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setSearchFilter("");
-                        setDegreePickerIndex(idx);
-                      }}
-                      className="bg-white p-2.5 rounded-lg border border-slate-200 flex-row items-center justify-between mb-2.5"
-                    >
-                      <Text
-                        className={`text-xs ${edu.degreeName ? "text-slate-900 font-medium" : "text-slate-400"
+              {/* Sexual Orientation */}
+              <View className="mt-3">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  SEXUAL ORIENTATION <Text className="text-rose-500">*</Text>
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {ORIENTATION_OPTIONS.map((o) => {
+                    const sel = formData.preferredOrientations.includes(o.value);
+                    return (
+                      <TouchableOpacity
+                        key={o.value}
+                        onPress={() => togglePreferenceOrientation(o.value)}
+                        className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
                           }`}
                       >
-                        {edu.degreeName || "Select Degree"}
-                      </Text>
-                      <ChevronDown size={16} color="#64748b" />
-                    </TouchableOpacity>
+                        <Text
+                          className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
+                            }`}
+                        >
+                          {o.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
 
-                    <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                      FIELD OF STUDY
-                    </Text>
-                    <TextInput
-                      value={edu.major || ""}
-                      onChangeText={(val) => handleUpdateEducation(idx, "major", val)}
-                      className="bg-white text-slate-900 p-2.5 rounded-lg border border-slate-200 text-xs mb-2.5"
-                    />
-                  </>
-                )}
+              {/* Partner Age Range Slider */}
+              <View className="mt-4 pt-2 border-t border-slate-100">
+                <MobileAgeRangeSlider
+                  minAge={formData.minAge}
+                  maxAge={formData.maxAge}
+                  onChange={(min, max) => {
+                    handleChange("minAge", min);
+                    handleChange("maxAge", max);
+                  }}
+                />
+              </View>
+            </View>
+          )}
 
+          {/* ── STEP 2: ABOUT YOU ── */}
+          {step === 2 && (
+            <View className="space-y-7">
+              <View className="mb-2">
+                <Text className="text-rose-600 text-xl font-bold">About You</Text>
+              </View>
+
+              <View className="mt-2">
                 <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                  {edu.degree === "High School"
-                    ? "SCHOOL"
-                    : edu.degree === "Diploma" || edu.degree === "Other"
-                      ? "INSTITUTION"
-                      : "UNIVERSITY"}{" "}
-                  <Text className="text-rose-500">*</Text>
+                  NAME <Text className="text-rose-500">*</Text>
                 </Text>
                 <TextInput
-                  value={edu.institution}
-                  onChangeText={(val) => handleUpdateEducation(idx, "institution", val)}
-                  className="bg-white text-slate-900 p-2.5 rounded-lg border border-slate-200 text-xs"
+                  value={formData.displayName}
+                  onChangeText={(val) => handleChange("displayName", val)}
+                  className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
+                  placeholderTextColor="#94a3b8"
+                />
+                <Text className="text-[10px] text-slate-400 mt-1">
+                  You can use a chosen name or alias to protect your privacy.
+                </Text>
+              </View>
+
+              {/* Date of Birth */}
+              <View className="mt-4 pt-3 border-t border-slate-100">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                  DATE OF BIRTH <Text className="text-rose-500">*</Text>
+                </Text>
+                {Platform.OS === "web" ? (
+                  // @ts-ignore
+                  <input
+                    type="date"
+                    value={formData.dateOfBirth}
+                    onChange={(e: any) => handleChange("dateOfBirth", e.target.value)}
+                    style={{
+                      backgroundColor: "#f8fafc",
+                      color: "#0f172a",
+                      padding: "12px",
+                      borderRadius: "12px",
+                      border: "1px solid #e2e8f0",
+                      fontSize: "14px",
+                      width: "100%",
+                      outline: "none",
+                    }}
+                  />
+                ) : (
+                  <TextInput
+                    value={formData.dateOfBirth}
+                    onChangeText={(val) => handleChange("dateOfBirth", val)}
+                    className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
+                    placeholder="YYYY-MM-DD"
+                    placeholderTextColor="#94a3b8"
+                  />
+                )}
+              </View>
+
+              {/* Height */}
+              <View className="mt-4 pt-3 border-t border-slate-100">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">HEIGHT (CM)</Text>
+                <TextInput
+                  value={String(formData.heightCm || 170)}
+                  onChangeText={(val) => handleChange("heightCm", parseInt(val, 10) || 170)}
+                  keyboardType="numeric"
+                  className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
+                  placeholder="170"
+                  placeholderTextColor="#94a3b8"
                 />
               </View>
-            ))}
 
-            <TouchableOpacity
-              onPress={handleAddEducation}
-              className="py-2.5 border border-dashed border-rose-300 rounded-xl items-center flex-row justify-center bg-rose-50/50"
-            >
-              <Plus size={16} color="#e11d48" />
-              <Text className="text-rose-600 text-xs font-bold ml-1.5">Add Another Qualification</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+              {/* Current Residence Section */}
+              <View className="mt-6 pt-5 border-t border-slate-100">
+                <Text className="text-slate-800 text-sm font-extrabold uppercase tracking-wider mb-3">
+                  Current Residence
+                </Text>
 
-        {/* ── STEP 6: CAREER ── */}
-        {step === 6 && (
-          <View className="space-y-7">
-            <View className="mb-2">
-              <Text className="text-rose-600 text-xl font-bold">Career</Text>
-            </View>
-
-            <View className="mt-2">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                SECTOR OF WORK
-              </Text>
-              <View className="flex-row flex-wrap gap-1.5">
-                {SECTOR_OPTIONS.map((sec) => {
-                  const sel = formData.sector === sec;
-                  return (
-                    <TouchableOpacity
-                      key={sec}
-                      onPress={() => handleChange("sector", sec)}
-                      className={`px-3 py-1.5 rounded-lg border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
-                        {sec}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            <View className="mt-4">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                JOB TITLE
-              </Text>
-              <TextInput
-                value={formData.profession}
-                onChangeText={(val) => handleChange("profession", val)}
-                className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
-              />
-            </View>
-          </View>
-        )}
-
-        {/* ── STEP 7: PICTURE PRIVACY SETTINGS ── */}
-        {step === 7 && (
-          <View className="space-y-4">
-            <View className="mb-1">
-              <Text className="text-rose-600 text-xl font-bold">Picture Privacy Settings</Text>
-            </View>
-
-            {/* Centered Visual Preview Card */}
-            <View className="items-center justify-center py-2">
-              <View className="w-32 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 relative justify-center items-center shadow-md">
-                <Image
-                  source={{
-                    uri: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
-                  }}
-                  className="w-full h-full"
-                  contentFit="cover"
-                  blurRadius={formData.photoVisibility === "ALL_MEMBERS" ? 0 : 50}
-                />
-
-                {formData.photoVisibility !== "ALL_MEMBERS" && (
-                  <View className="absolute inset-0 bg-slate-950/45 items-center justify-center p-2 z-10">
-                    <View className="w-8 h-8 rounded-xl bg-white/20 items-center justify-center mb-1.5">
-                      <Lock size={15} color="#ffffff" />
-                    </View>
-                    <Text className="text-white text-[11px] font-bold text-center">
-                      {formData.photoVisibility === "MUTUAL_MATCHES_ONLY"
-                        ? "Matches Only"
-                        : "Requires Approval"}
+                <View className="mb-3">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                    COUNTRY <Text className="text-rose-500">*</Text>
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSearchFilter("");
+                      setActiveModal("country");
+                    }}
+                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                  >
+                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                      {formData.country || "Select"}
                     </Text>
-                    <View className="mt-2 px-3 py-1 rounded-full bg-white">
-                      <Text className="text-slate-900 text-[10px] font-bold">Request Unblur</Text>
-                    </View>
+                    <ChevronDown size={14} color="#64748b" />
+                  </TouchableOpacity>
+                </View>
+
+                <View className="mb-3">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                    STATE <Text className="text-rose-500">*</Text>
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (!formData.country) {
+                        setErrorMsg("Please select Country first.");
+                        return;
+                      }
+                      setSearchFilter("");
+                      setActiveModal("state");
+                    }}
+                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                  >
+                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                      {formData.state || "Select"}
+                    </Text>
+                    <ChevronDown size={14} color="#64748b" />
+                  </TouchableOpacity>
+                </View>
+
+                <View className="mb-1">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                    CITY <Text className="text-rose-500">*</Text>
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (!formData.state) {
+                        setErrorMsg("Please select State first.");
+                        return;
+                      }
+                      setSearchFilter("");
+                      setActiveModal("city");
+                    }}
+                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                  >
+                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                      {formData.city || "Select"}
+                    </Text>
+                    <ChevronDown size={14} color="#64748b" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* Origin & Citizenship Section */}
+              <View className="mt-6 pt-5 border-t border-slate-100">
+                <Text className="text-slate-800 text-sm font-extrabold uppercase tracking-wider mb-3">
+                  Origin & Citizenship
+                </Text>
+
+                <View className="mb-3">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                    NATIONALITY / CITIZENSHIP <Text className="text-rose-500">*</Text>
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSearchFilter("");
+                      setActiveModal("nationality");
+                    }}
+                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                  >
+                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                      {formData.nationality || "Select"}
+                    </Text>
+                    <ChevronDown size={14} color="#64748b" />
+                  </TouchableOpacity>
+                </View>
+
+                <View className="mb-3">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                    COUNTRY OF ORIGIN
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSearchFilter("");
+                      setActiveModal("originCountry");
+                    }}
+                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                  >
+                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                      {formData.originCountry || "Select"}
+                    </Text>
+                    <ChevronDown size={14} color="#64748b" />
+                  </TouchableOpacity>
+                </View>
+
+                <View className="mb-3">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                    HOMETOWN
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (!formData.originCountry && !formData.nationality) {
+                        setErrorMsg("Please select Nationality or Country of Origin first.");
+                        return;
+                      }
+                      setSearchFilter("");
+                      setActiveModal("originCity");
+                    }}
+                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                  >
+                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                      {formData.originCity || "Select Hometown"}
+                    </Text>
+                    <ChevronDown size={14} color="#64748b" />
+                  </TouchableOpacity>
+                </View>
+
+                <View className="mb-1 mt-4 pt-3 border-t border-slate-100">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                    RELIGION
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSearchFilter("");
+                      setActiveModal("religion");
+                    }}
+                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                  >
+                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                      {formData.religion || "Select"}
+                    </Text>
+                    <ChevronDown size={14} color="#64748b" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* Languages Spoken Dropdown */}
+              <View className="mt-5 pt-4 border-t border-slate-100">
+                <View className="flex-row items-center justify-between mb-1.5">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider">
+                    LANGUAGES
+                  </Text>
+                  {formData.languagesSpoken.length > 0 && (
+                    <Text className="text-rose-600 text-[10px] font-bold">
+                      {formData.languagesSpoken.length} selected
+                    </Text>
+                  )}
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSearchFilter("");
+                    setActiveModal("language");
+                  }}
+                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                >
+                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                    {formData.languagesSpoken.length > 0
+                      ? formData.languagesSpoken.join(", ")
+                      : "Select languages"}
+                  </Text>
+                  <ChevronDown size={14} color="#64748b" />
+                </TouchableOpacity>
+                {/* Selected Pills under the dropdown for quick removal without scrolling */}
+                {formData.languagesSpoken.length > 0 && (
+                  <View className="flex-row flex-wrap gap-1.5 mt-2">
+                    {formData.languagesSpoken.map((lang) => (
+                      <TouchableOpacity
+                        key={lang}
+                        onPress={() => toggleArrayItem("languagesSpoken", lang)}
+                        className="bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full flex-row items-center"
+                      >
+                        <Text className="text-rose-700 text-[11px] font-semibold mr-1">{lang}</Text>
+                        <X size={12} color="#e11d48" />
+                      </TouchableOpacity>
+                    ))}
                   </View>
                 )}
               </View>
             </View>
+          )}
 
-            <View className="space-y-2.5 mt-1">
-              {PHOTO_VISIBILITY_OPTIONS.map((opt) => {
-                const sel = formData.photoVisibility === opt.id;
-                return (
-                  <TouchableOpacity
-                    key={opt.id}
-                    onPress={() => handleChange("photoVisibility", opt.id)}
-                    className={`p-3.5 rounded-xl border flex-row items-center justify-between ${sel ? "bg-rose-50 border-rose-500" : "bg-slate-50 border-slate-200"
-                      }`}
-                  >
-                    <View className="flex-1 pr-3">
-                      <Text className={`text-sm font-bold ${sel ? "text-rose-700" : "text-slate-900"}`}>
-                        {opt.title}
-                      </Text>
-                      <Text className="text-slate-500 text-xs mt-0.5">{opt.desc}</Text>
-                    </View>
-                    {sel && <Check size={18} color="#e11d48" />}
-                  </TouchableOpacity>
-                );
-              })}
+          {/* ── STEP 3: IDENTITY ── */}
+          {step === 3 && (
+            <View className="space-y-7">
+              <View className="mb-2">
+                <Text className="text-rose-600 text-xl font-bold">Identity</Text>
+              </View>
+
+              {/* Gender Identity */}
+              <View className="mt-2">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  GENDER IDENTITY <Text className="text-rose-500">*</Text>
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {GENDER_OPTIONS.map((g) => {
+                    const sel = formData.gender === g.value;
+                    return (
+                      <TouchableOpacity
+                        key={g.value}
+                        onPress={() => handleChange("gender", g.value)}
+                        className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
+                          }`}
+                      >
+                        <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
+                          {g.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Sexual Orientation */}
+              <View className="mt-4">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  SEXUAL ORIENTATION <Text className="text-rose-500">*</Text>
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {ORIENTATION_OPTIONS.map((o) => {
+                    const sel = formData.orientation === o.value;
+                    return (
+                      <TouchableOpacity
+                        key={o.value}
+                        onPress={() => handleChange("orientation", o.value)}
+                        className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
+                          }`}
+                      >
+                        <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
+                          {o.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Pronouns */}
+              <View className="mt-4">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">PRONOUNS</Text>
+                <TextInput
+                  value={formData.pronouns}
+                  onChangeText={(val) => handleChange("pronouns", val)}
+                  className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
+                  placeholder="e.g. he/him, she/her, they/them"
+                  placeholderTextColor="#94a3b8"
+                />
+              </View>
+
+              {/* Outness Status */}
+              <View className="mt-4">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  HOW OPEN ARE YOU ABOUT YOUR IDENTITY? <Text className="text-rose-500">*</Text>
+                </Text>
+                <View className="space-y-2">
+                  {OUTNESS_OPTIONS.map((out) => {
+                    const sel = formData.outnessStatus === out.id;
+                    return (
+                      <TouchableOpacity
+                        key={out.id}
+                        onPress={() => handleChange("outnessStatus", out.id)}
+                        className={`p-3 rounded-xl border flex-row items-center justify-between ${sel ? "bg-rose-50 border-rose-500" : "bg-slate-50 border-slate-200"
+                          }`}
+                      >
+                        <Text className={`text-xs ${sel ? "text-rose-700 font-bold" : "text-slate-700"}`}>
+                          {out.label}
+                        </Text>
+                        {sel && <Check size={16} color="#e11d48" />}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
             </View>
-          </View>
-        )}
+          )}
 
-        {/* ── STEP 8: YOUR PICTURES ── */}
-        {step === 8 && (
-          <View className="space-y-7">
-            <View className="mb-2">
-              <Text className="text-rose-600 text-xl font-bold">Your Pictures</Text>
+          {/* ── STEP 4: MARITAL STATUS ── */}
+          {step === 4 && (
+            <View className="space-y-7">
+              <View className="mb-2">
+                <Text className="text-rose-600 text-xl font-bold">Marital Status</Text>
+              </View>
+
+              <View className="space-y-2 mt-2">
+                {MARITAL_STATUS_OPTIONS.map((ms) => {
+                  const sel = formData.maritalStatus === ms.id;
+                  return (
+                    <TouchableOpacity
+                      key={ms.id}
+                      onPress={() => handleChange("maritalStatus", ms.id)}
+                      className={`p-3.5 rounded-xl border flex-row items-center justify-between ${sel ? "bg-rose-50 border-rose-500" : "bg-slate-50 border-slate-200"
+                        }`}
+                    >
+                      <View className="flex-1 pr-2">
+                        <Text className={`text-sm font-normal ${sel ? "text-rose-700" : "text-slate-900"}`}>
+                          {ms.id}
+                        </Text>
+                      </View>
+                      {sel && <Check size={18} color="#e11d48" />}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </View>
+          )}
 
-            {/* Photo Grid */}
-            <View className="flex-row flex-wrap gap-2.5 mt-2">
-              {formData.photos.map((p, idx) => (
-                <View key={idx} className="w-24 h-32 rounded-xl overflow-hidden relative border border-slate-200 shadow-xs">
-                  <Image source={{ uri: p }} className="w-full h-full" contentFit="cover" />
-                  <TouchableOpacity
-                    onPress={() => handleRemovePhoto(idx)}
-                    className="absolute top-1.5 right-1.5 bg-black/60 p-1 rounded-full"
-                  >
-                    <X size={12} color="#ffffff" />
-                  </TouchableOpacity>
-                  {idx === 0 && (
-                    <View className="absolute bottom-1 left-1 bg-rose-600 px-1.5 py-0.5 rounded">
-                      <Text className="text-white text-[9px] font-bold">Primary</Text>
+          {/* ── STEP 5: EDUCATION ── */}
+          {step === 5 && (
+            <View className="space-y-7">
+              <View className="mb-2">
+                <Text className="text-rose-600 text-xl font-bold">Education Details</Text>
+              </View>
+
+              {formData.educations?.map((edu, idx) => (
+                <View key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-3">
+                  {formData.educations.length > 1 && (
+                    <View className="flex-row items-center justify-end mb-2">
+                      <TouchableOpacity onPress={() => handleRemoveEducation(idx)}>
+                        <Trash2 size={16} color="#ef4444" />
+                      </TouchableOpacity>
                     </View>
                   )}
+
+                  {/* Qualification Level Chips */}
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                    QUALIFICATION <Text className="text-rose-500">*</Text>
+                  </Text>
+                  <View className="flex-row flex-wrap gap-1.5 mb-3">
+                    {QUALIFICATION_OPTIONS.map((q) => {
+                      const sel = edu.degree === q;
+                      return (
+                        <TouchableOpacity
+                          key={q}
+                          onPress={() => handleUpdateEducation(idx, "degree", q)}
+                          className={`px-2.5 py-1.5 rounded-lg border ${sel ? "bg-rose-600 border-rose-600" : "bg-white border-slate-200"
+                            }`}
+                        >
+                          <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
+                            {q}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  {edu.degree !== "High School" && (
+                    <>
+                      <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                        DEGREE <Text className="text-rose-500">*</Text>
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setSearchFilter("");
+                          setDegreePickerIndex(idx);
+                        }}
+                        className="bg-white p-2.5 rounded-lg border border-slate-200 flex-row items-center justify-between mb-2.5"
+                      >
+                        <Text
+                          className={`text-xs ${edu.degreeName ? "text-slate-900 font-medium" : "text-slate-400"
+                            }`}
+                        >
+                          {edu.degreeName || "Select Degree"}
+                        </Text>
+                        <ChevronDown size={16} color="#64748b" />
+                      </TouchableOpacity>
+
+                      <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                        FIELD OF STUDY
+                      </Text>
+                      <TextInput
+                        value={edu.major || ""}
+                        onChangeText={(val) => handleUpdateEducation(idx, "major", val)}
+                        className="bg-white text-slate-900 p-2.5 rounded-lg border border-slate-200 text-xs mb-2.5"
+                      />
+                    </>
+                  )}
+
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                    {edu.degree === "High School"
+                      ? "SCHOOL"
+                      : edu.degree === "Diploma" || edu.degree === "Other"
+                        ? "INSTITUTION"
+                        : "UNIVERSITY"}{" "}
+                    <Text className="text-rose-500">*</Text>
+                  </Text>
+                  <TextInput
+                    value={edu.institution}
+                    onChangeText={(val) => handleUpdateEducation(idx, "institution", val)}
+                    className="bg-white text-slate-900 p-2.5 rounded-lg border border-slate-200 text-xs"
+                  />
                 </View>
               ))}
 
-              {formData.photos.length < 6 && (
-                <TouchableOpacity
-                  onPress={handlePickImage}
-                  className="w-24 h-32 rounded-xl border-2 border-dashed border-rose-300 bg-rose-50/50 items-center justify-center p-2"
-                >
-                  <UploadCloud size={24} color="#e11d48" />
-                  <Text className="text-rose-700 text-[10px] font-bold mt-1.5 text-center">
-                    + Upload Photo
+              <TouchableOpacity
+                onPress={handleAddEducation}
+                className="py-2.5 border border-dashed border-rose-300 rounded-xl items-center flex-row justify-center bg-rose-50/50"
+              >
+                <Plus size={16} color="#e11d48" />
+                <Text className="text-rose-600 text-xs font-bold ml-1.5">Add Another Qualification</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* ── STEP 6: CAREER ── */}
+          {step === 6 && (
+            <View className="space-y-7">
+              <View className="mb-2">
+                <Text className="text-rose-600 text-xl font-bold">Career</Text>
+              </View>
+
+              <View className="mt-2">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                  SECTOR OF WORK
+                </Text>
+                <View className="flex-row flex-wrap gap-1.5">
+                  {SECTOR_OPTIONS.map((sec) => {
+                    const sel = formData.sector === sec;
+                    return (
+                      <TouchableOpacity
+                        key={sec}
+                        onPress={() => handleChange("sector", sec)}
+                        className={`px-3 py-1.5 rounded-lg border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
+                          }`}
+                      >
+                        <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
+                          {sec}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <View className="mt-4">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                  JOB TITLE
+                </Text>
+                <TextInput
+                  value={formData.profession}
+                  onChangeText={(val) => handleChange("profession", val)}
+                  className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
+                />
+              </View>
+            </View>
+          )}
+
+          {/* ── STEP 7: PICTURE PRIVACY SETTINGS ── */}
+          {step === 7 && (
+            <View className="space-y-4">
+              <View className="mb-1">
+                <Text className="text-rose-600 text-xl font-bold">Picture Privacy Settings</Text>
+              </View>
+
+              {/* Centered Visual Preview Card */}
+              <View className="items-center justify-center py-2">
+                <View className="w-32 h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 relative justify-center items-center shadow-md">
+                  <Image
+                    source={{
+                      uri: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+                    }}
+                    className="w-full h-full"
+                    contentFit="cover"
+                    blurRadius={formData.photoVisibility === "ALL_MEMBERS" ? 0 : 50}
+                  />
+
+                  {formData.photoVisibility !== "ALL_MEMBERS" && (
+                    <View className="absolute inset-0 bg-slate-950/45 items-center justify-center p-2 z-10">
+                      <View className="px-3 py-1 rounded-full bg-white">
+                        <Text className="text-slate-900 text-[10px] font-bold">Request Photo</Text>
+                      </View>
+                    </View>
+                  )}
+                </View>
+              </View>
+
+              <View className="space-y-2.5 mt-1">
+                {PHOTO_VISIBILITY_OPTIONS.map((opt) => {
+                  const sel = formData.photoVisibility === opt.id;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      onPress={() => handleChange("photoVisibility", opt.id)}
+                      className={`p-3.5 rounded-xl border flex-row items-center justify-between ${sel ? "bg-rose-50 border-rose-500" : "bg-slate-50 border-slate-200"
+                        }`}
+                    >
+                      <View className="flex-1 pr-3">
+                        <Text className={`text-sm font-bold ${sel ? "text-rose-700" : "text-slate-900"}`}>
+                          {opt.title}
+                        </Text>
+                        <Text className="text-slate-500 text-xs mt-0.5">{opt.desc}</Text>
+                      </View>
+                      {sel && <Check size={18} color="#e11d48" />}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* ── STEP 8: YOUR PICTURES ── */}
+          {step === 8 && (
+            <View className="space-y-7">
+              <View className="mb-2">
+                <Text className="text-rose-600 text-xl font-bold">Your Pictures</Text>
+              </View>
+
+              {/* Photo Grid */}
+              <View className="flex-row flex-wrap gap-2.5 mt-2">
+                {formData.photos.map((p, idx) => (
+                  <View key={idx} className="w-24 h-32 rounded-xl overflow-hidden relative border border-slate-200 shadow-xs">
+                    <Image source={{ uri: p }} className="w-full h-full" contentFit="cover" />
+                    <TouchableOpacity
+                      onPress={() => handleRemovePhoto(idx)}
+                      className="absolute top-1.5 right-1.5 bg-black/60 p-1 rounded-full"
+                    >
+                      <X size={12} color="#ffffff" />
+                    </TouchableOpacity>
+                    {idx === 0 && (
+                      <View className="absolute bottom-1 left-1 bg-rose-600 px-1.5 py-0.5 rounded">
+                        <Text className="text-white text-[9px] font-bold">Primary</Text>
+                      </View>
+                    )}
+                  </View>
+                ))}
+
+                {formData.photos.length < 6 && (
+                  <TouchableOpacity
+                    onPress={handlePickImage}
+                    className="w-24 h-32 rounded-xl border-2 border-dashed border-rose-300 bg-rose-50/50 items-center justify-center p-2"
+                  >
+                    <UploadCloud size={24} color="#e11d48" />
+                    <Text className="text-rose-700 text-[10px] font-bold mt-1.5 text-center">
+                      + Upload Photo
+                    </Text>
+                    <Text className="text-slate-400 text-[8px] mt-0.5">Device Gallery</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+              <Text className="text-[11px] text-slate-500 mt-1">
+                You can upload up to 6 photos. The first photo will be your primary profile picture.
+              </Text>
+            </View>
+          )}
+
+          {/* ── STEP 9: BIO ── */}
+          {step === 9 && (
+            <View className="space-y-7">
+              <View className="mb-2">
+                <Text className="text-rose-600 text-xl font-bold">Bio</Text>
+              </View>
+
+              <View className="mt-2">
+                <TextInput
+                  value={formData.bio}
+                  onChangeText={(val) => handleChange("bio", val)}
+                  multiline
+                  numberOfLines={5}
+                  className="bg-slate-50 text-slate-900 p-3.5 rounded-xl border border-slate-200 text-sm h-32 leading-5"
+                  placeholder="Share your values, personality, passions, and what kind of life partner you hope to build a future with..."
+                  placeholderTextColor="#94a3b8"
+                />
+              </View>
+            </View>
+          )}
+
+          {/* ── STEP 10: LIFESTYLE & HABITS ── */}
+          {step === 10 && (
+            <View className="space-y-7">
+              <View className="mb-2">
+                <Text className="text-rose-600 text-xl font-bold">Lifestyle</Text>
+              </View>
+
+              {/* Diet */}
+              <View className="mt-2">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  DIETARY PREFERENCE
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {DIET_OPTIONS.map((d) => {
+                    const sel = formData.diet === d;
+                    return (
+                      <TouchableOpacity
+                        key={d}
+                        onPress={() => handleChange("diet", d)}
+                        className={`px-3 py-1.5 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
+                          }`}
+                      >
+                        <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
+                          {d}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Drinking Habits */}
+              <View className="mt-4">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  DRINKING
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {DRINKING_OPTIONS.map((dr) => {
+                    const sel = formData.drinking === dr.id;
+                    return (
+                      <TouchableOpacity
+                        key={dr.id}
+                        onPress={() => handleChange("drinking", dr.id)}
+                        className={`px-3.5 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
+                          }`}
+                      >
+                        <Text
+                          className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
+                            }`}
+                        >
+                          {dr.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Smoking Habits */}
+              <View className="mt-4">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  SMOKING
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {SMOKING_OPTIONS.map((sm) => {
+                    const sel = formData.smoking === sm.id;
+                    return (
+                      <TouchableOpacity
+                        key={sm.id}
+                        onPress={() => handleChange("smoking", sm.id)}
+                        className={`px-3.5 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
+                          }`}
+                      >
+                        <Text
+                          className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
+                            }`}
+                        >
+                          {sm.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Pet Preferences */}
+              <View className="mt-4">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  PETS
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {PET_OPTIONS.map((petOpt) => {
+                    const sel = formData.pets === petOpt;
+                    return (
+                      <TouchableOpacity
+                        key={petOpt}
+                        onPress={() => handleChange("pets", sel ? "" : petOpt)}
+                        className={`px-3.5 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
+                          }`}
+                      >
+                        <Text
+                          className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
+                            }`}
+                        >
+                          {petOpt}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Children */}
+              <View className="mt-4">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  CHILDREN
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {CHILDREN_OPTIONS.map((childOpt) => {
+                    const sel = formData.children === childOpt;
+                    return (
+                      <TouchableOpacity
+                        key={childOpt}
+                        onPress={() => handleChange("children", sel ? "" : childOpt)}
+                        className={`px-3.5 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
+                          }`}
+                      >
+                        <Text
+                          className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
+                            }`}
+                        >
+                          {childOpt}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Hobbies */}
+              <View className="mt-4">
+                <View className="flex-row items-center justify-between mb-3">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider">
+                    HOBBIES
                   </Text>
-                  <Text className="text-slate-400 text-[8px] mt-0.5">Device Gallery</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-            <Text className="text-[11px] text-slate-500 mt-1">
-              You can upload up to 6 photos. The first photo will be your primary profile picture.
-            </Text>
-          </View>
-        )}
-
-        {/* ── STEP 9: BIO ── */}
-        {step === 9 && (
-          <View className="space-y-7">
-            <View className="mb-2">
-              <Text className="text-rose-600 text-xl font-bold">Bio</Text>
-            </View>
-
-            <View className="mt-2">
-              <TextInput
-                value={formData.bio}
-                onChangeText={(val) => handleChange("bio", val)}
-                multiline
-                numberOfLines={5}
-                className="bg-slate-50 text-slate-900 p-3.5 rounded-xl border border-slate-200 text-sm h-32 leading-5"
-                placeholder="Share your values, personality, passions, and what kind of life partner you hope to build a future with..."
-                placeholderTextColor="#94a3b8"
-              />
-            </View>
-          </View>
-        )}
-
-        {/* ── STEP 10: LIFESTYLE & HABITS ── */}
-        {step === 10 && (
-          <View className="space-y-7">
-            <View className="mb-2">
-              <Text className="text-rose-600 text-xl font-bold">Lifestyle</Text>
-            </View>
-
-            {/* Diet */}
-            <View className="mt-2">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                DIETARY PREFERENCE
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {DIET_OPTIONS.map((d) => {
-                  const sel = formData.diet === d;
-                  return (
-                    <TouchableOpacity
-                      key={d}
-                      onPress={() => handleChange("diet", d)}
-                      className={`px-3 py-1.5 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
-                        {d}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Drinking Habits */}
-            <View className="mt-4">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                DRINKING
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {DRINKING_OPTIONS.map((dr) => {
-                  const sel = formData.drinking === dr.id;
-                  return (
-                    <TouchableOpacity
-                      key={dr.id}
-                      onPress={() => handleChange("drinking", dr.id)}
-                      className={`px-3.5 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text
-                        className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
+                  <Text className="text-rose-600 text-[10px] font-bold">
+                    {formData.hobbies.length} selected
+                  </Text>
+                </View>
+                <View className="flex-row flex-wrap gap-2">
+                  {HOBBY_OPTIONS.map((hobby) => {
+                    const sel = formData.hobbies.includes(hobby);
+                    return (
+                      <TouchableOpacity
+                        key={hobby}
+                        onPress={() => toggleArrayItem("hobbies", hobby)}
+                        className={`px-3 py-1.5 rounded-full border ${sel ? "bg-rose-600 border-rose-600 shadow-xs" : "bg-white border-slate-200"
                           }`}
                       >
-                        {dr.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+                        <Text
+                          className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
+                            }`}
+                        >
+                          {hobby}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
               </View>
             </View>
-
-            {/* Smoking Habits */}
-            <View className="mt-4">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                SMOKING
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {SMOKING_OPTIONS.map((sm) => {
-                  const sel = formData.smoking === sm.id;
-                  return (
-                    <TouchableOpacity
-                      key={sm.id}
-                      onPress={() => handleChange("smoking", sm.id)}
-                      className={`px-3.5 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text
-                        className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
-                          }`}
-                      >
-                        {sm.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Pet Preferences */}
-            <View className="mt-4">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                PETS
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {PET_OPTIONS.map((petOpt) => {
-                  const sel = formData.pets === petOpt;
-                  return (
-                    <TouchableOpacity
-                      key={petOpt}
-                      onPress={() => handleChange("pets", sel ? "" : petOpt)}
-                      className={`px-3.5 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text
-                        className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
-                          }`}
-                      >
-                        {petOpt}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Children */}
-            <View className="mt-4">
-              <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                CHILDREN
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {CHILDREN_OPTIONS.map((childOpt) => {
-                  const sel = formData.children === childOpt;
-                  return (
-                    <TouchableOpacity
-                      key={childOpt}
-                      onPress={() => handleChange("children", sel ? "" : childOpt)}
-                      className={`px-3.5 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                        }`}
-                    >
-                      <Text
-                        className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
-                          }`}
-                      >
-                        {childOpt}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Hobbies */}
-            <View className="mt-4">
-              <View className="flex-row items-center justify-between mb-3">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider">
-                  HOBBIES
-                </Text>
-                <Text className="text-rose-600 text-[10px] font-bold">
-                  {formData.hobbies.length} selected
-                </Text>
-              </View>
-              <View className="flex-row flex-wrap gap-2">
-                {HOBBY_OPTIONS.map((hobby) => {
-                  const sel = formData.hobbies.includes(hobby);
-                  return (
-                    <TouchableOpacity
-                      key={hobby}
-                      onPress={() => toggleArrayItem("hobbies", hobby)}
-                      className={`px-3 py-1.5 rounded-full border ${sel ? "bg-rose-600 border-rose-600 shadow-xs" : "bg-white border-slate-200"
-                        }`}
-                    >
-                      <Text
-                        className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
-                          }`}
-                      >
-                        {hobby}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
-        )}
-      </View>
+          )}
+        </View>
       </ScrollView>
 
       {/* ── STICKY BOTTOM NAVIGATION BUTTONS ── */}

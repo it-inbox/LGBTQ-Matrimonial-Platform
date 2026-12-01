@@ -37,7 +37,7 @@ const faqs: FAQItem[] = [
     category: "privacy",
     question: "How does EverPride protect my privacy if I am not out to everyone?",
     answer:
-      "EverPride was built from the ground up for discreet usage. By default, your photos are blurred to all visitors until you explicitly grant unblur access or accept a mutual interest, and you can use a preferred display name / alias instead of your legal identity.",
+      "EverPride was built from the ground up for discreet usage. By default, your photos are blurred to all visitors until you explicitly accept their photo request or accept a mutual interest, and you can use a preferred display name / alias instead of your legal identity.",
   },
   {
     id: "faq-2",
@@ -72,7 +72,7 @@ const faqs: FAQItem[] = [
     category: "safety",
     question: "How do I report or block a suspicious profile?",
     answer:
-      "On any member's profile, click the three-dot action menu and select 'Block & Report'. Once blocked, the user is permanently hidden from your discovery feed and cannot send interests, messages, or unblur requests.",
+      "On any member's profile, click the three-dot action menu and select 'Block & Report'. Once blocked, the user is permanently hidden from your discovery feed and cannot send interests, messages, or photo requests.",
   },
   {
     id: "faq-7",
@@ -333,7 +333,7 @@ export const HelpSupportPage: React.FC = () => {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Question about membership billing, profile unblur, or safety inquiry"
+                      placeholder="e.g. Question about membership billing, photo requests, or safety inquiry"
                       value={contactSubject}
                       onChange={(e) => setContactSubject(e.target.value)}
                       className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-rose-500"

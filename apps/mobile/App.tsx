@@ -248,7 +248,7 @@ function MainContent() {
                   : "text-slate-600 font-medium"
               }`}
             >
-              Unblur
+              Photos
             </Text>
           </TouchableOpacity>
         </View>

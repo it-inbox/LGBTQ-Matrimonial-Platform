@@ -1358,7 +1358,7 @@ export class MatchesService {
 
     return {
       success: true,
-      message: "Unblur photo request has been successfully unsent / cancelled.",
+      message: "Photo request has been successfully unsent / cancelled.",
     };
   }
 }

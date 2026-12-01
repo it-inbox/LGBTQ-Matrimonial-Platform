@@ -43,7 +43,7 @@ const STORIES: Story[] = [
     photoUrl:
       "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=800&q=80",
     quote:
-      "EverPride's photo unblur safeguards gave us the discretion we needed before we were ready to take the next step.",
+      "EverPride's photo privacy safeguards gave us the discretion we needed before we were ready to take the next step.",
     fullStory:
       "Aarav was working in tech in Bangalore while Siddharth was based in Pune. Both wanted a serious life partner but were hesitant about public matrimonial sites. With EverPride's mutual interest requirement and private albums, they connected safely, met in Mumbai for their first anniversary dinner, and tied the knot in Goa with the blessing of both families.",
     tag: "Gay",
@@ -125,16 +125,14 @@ export const SuccessStoriesScreen: React.FC<SuccessStoriesScreenProps> = ({
               <TouchableOpacity
                 key={pill}
                 onPress={() => setActiveFilter(pill)}
-                className={`px-3 py-1.5 rounded-full border ${
-                  isSelected
+                className={`px-3 py-1.5 rounded-full border ${isSelected
                     ? "bg-rose-600 border-rose-600 shadow-xs"
                     : "bg-slate-50 border-slate-200"
-                }`}
+                  }`}
               >
                 <Text
-                  className={`text-xs ${
-                    isSelected ? "text-white font-bold" : "text-slate-600 font-medium"
-                  }`}
+                  className={`text-xs ${isSelected ? "text-white font-bold" : "text-slate-600 font-medium"
+                    }`}
                 >
                   {pill}
                 </Text>

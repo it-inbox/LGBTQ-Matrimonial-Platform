@@ -10,7 +10,6 @@ import {
   Heart,
   Send,
   MessageCircle,
-  Lock,
   Unlock,
   Sparkles,
   MapPin,
@@ -461,10 +460,10 @@ export const MemberProfileDetailPage: React.FC = () => {
                     {profile.outnessStatus && (
                       <span
                         className={`px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md flex items-center gap-1 shadow-sm ${profile.outnessStatus === "DISCREET_NOT_OUT"
-                            ? "bg-amber-500/90 text-white"
-                            : profile.outnessStatus === "OUT_TO_SELECT_FEW"
-                              ? "bg-slate-700/90 text-white"
-                              : "bg-teal-500/90 text-white"
+                          ? "bg-amber-500/90 text-white"
+                          : profile.outnessStatus === "OUT_TO_SELECT_FEW"
+                            ? "bg-slate-700/90 text-white"
+                            : "bg-teal-500/90 text-white"
                           }`}
                       >
                         {profile.outnessStatus === "DISCREET_NOT_OUT"
@@ -600,11 +599,6 @@ export const MemberProfileDetailPage: React.FC = () => {
                               className={`w-full h-full object-cover ${isBlurred || p.isBlurred ? "filter blur-xl scale-125" : ""
                                 }`}
                             />
-                            {(isBlurred || p.isBlurred) && (
-                              <div className="absolute inset-0 bg-slate-950/40 flex items-center justify-center text-white">
-                                <Lock className="w-3.5 h-3.5" />
-                              </div>
-                            )}
                           </button>
                         ))}
                       </div>
@@ -964,7 +958,6 @@ export const MemberProfileDetailPage: React.FC = () => {
                     disabled={photoAccessStatus === "PENDING" || photoAccessIsHidden}
                     className="px-4 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all"
                   >
-                    <Lock className="w-3.5 h-3.5" />
                     <span className="hidden xs:inline">
                       {photoAccessIsHidden
                         ? "Access Hidden"
@@ -1044,7 +1037,7 @@ export const MemberProfileDetailPage: React.FC = () => {
               isLoading={requestPhotoMutation.isPending}
               className="flex-1"
             >
-              Send Unblur Request
+              Send Photo Request
             </Button>
           </>
         }

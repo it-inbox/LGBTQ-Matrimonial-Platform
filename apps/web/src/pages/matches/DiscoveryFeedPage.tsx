@@ -572,7 +572,7 @@ export const DiscoveryFeedPage: React.FC = () => {
               onClick={() => requestPhotoMutation.mutate(activeModalProfile.userId)}
               isLoading={requestPhotoMutation.isPending}
             >
-              Send Unblur Request
+              Send Photo Request
             </Button>
           </>
         }
