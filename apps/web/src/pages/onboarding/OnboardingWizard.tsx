@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ImageCropModal } from "../../components/common/ImageCropModal";
+import { OnboardingLayout } from "../../components/onboarding/OnboardingLayout";
 import { api } from "../../lib/api";
 import { useAuthStore } from "../../stores/auth.store";
 import {
@@ -557,43 +558,15 @@ export const OnboardingWizard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] pt-6 pb-36 px-4 max-w-2xl mx-auto">
-      {/* ONBOARDING COMPLETION PERCENTAGE HEADER */}
-      <div className="mb-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              STEP {effectiveCurrentStep} OF {effectiveTotalSteps}
-            </span>
-            <span className="text-slate-300">•</span>
-            <span className="text-xs font-extrabold text-brand-600 truncate max-w-[220px] sm:max-w-none">
-              {stepTitles[step - 1]}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-sm font-black text-slate-900">{progressPercent}%</span>
-            <span className="text-[11px] text-slate-400 font-semibold">Completed</span>
-          </div>
-        </div>
-
-        {/* Dynamic Rainbow Progress Bar */}
-        <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/60">
-          <div
-            className="h-full bg-gradient-to-r from-brand-600 via-pink-500 to-emerald-500 rounded-full transition-all duration-500 ease-out"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-      </div>
-
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-100/80 p-6 sm:p-8">
-        {error && (
-          <AlertBanner
-            variant="error"
-            message={error}
-            onClose={() => setError(null)}
-            className="mb-6 animate-shake"
-          />
-        )}
+    <>
+      <OnboardingLayout
+        step={effectiveCurrentStep}
+        totalSteps={effectiveTotalSteps}
+        onBack={handleBack}
+        onNext={handleNext}
+        loading={loading}
+        error={error}
+      >
 
         {/* ── STEP 2: LOOKING FOR (PARTNER PREFERENCES) ── */}
         {step === 2 && (
@@ -1627,40 +1600,7 @@ export const OnboardingWizard: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
-
-      {/* NAVIGATION CONTROLS (FIXED / ABSOLUTE AT BOTTOM) */}
-      <div className="fixed bottom-0 left-0 right-0 z-60 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] py-3 px-4">
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
-          {step > minStep ? (
-            <button
-              type="button"
-              onClick={handleBack}
-              className="py-2.5 px-5 rounded-xl font-bold text-xs text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back
-            </button>
-          ) : (
-            <div />
-          )}
-
-          <button
-            type="button"
-            disabled={loading}
-            onClick={handleNext}
-            className="py-2.5 px-6 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-brand-600 to-pink-600 hover:from-brand-700 hover:to-pink-700 shadow-md shadow-brand-500/25 flex items-center gap-2 cursor-pointer transition-all ml-auto"
-          >
-            {step === totalSteps ? (
-              loading ? "Creating Profile..." : "Complete Profile & Discover Matches"
-            ) : (
-              <>
-                Next Step <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-            {step === totalSteps && !loading && <UserCheck className="w-4 h-4" />}
-          </button>
-        </div>
-      </div>
+      </OnboardingLayout>
       {cropQueue.length > 0 && (
         <ImageCropModal
           imageSrc={cropQueue[0]}
@@ -1674,6 +1614,6 @@ export const OnboardingWizard: React.FC = () => {
           }}
         />
       )}
-    </div>
+    </>
   );
 };

@@ -17,6 +17,7 @@ import { api } from "../lib/api";
 import { authStorage, onboardingStorage } from "../lib/storage";
 import { QUERY_KEYS } from "../lib/queryKeys";
 import { useAuthStore } from "../stores/auth.store";
+import { OnboardingShell } from "../components/onboarding/OnboardingShell";
 import {
   Heart,
   Sparkles,
@@ -541,44 +542,15 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
   };
 
   return (
-    <View className="flex-1 bg-slate-50">
-      <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 16, paddingBottom: 100 }}>
-        {/* ── HEADER PROGRESS TRACKER ── */}
-        <View className="bg-white border border-slate-200/90 rounded-2xl p-4 mb-4 shadow-sm">
-          <View className="flex-row items-center justify-between mb-2">
-            <View className="flex-row items-center gap-1.5 flex-1 pr-2">
-              <Text className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                STEP {step} OF {totalSteps}
-              </Text>
-              <Text className="text-slate-300">•</Text>
-              <Text className="text-xs font-bold text-rose-600 truncate flex-1">
-                {stepTitles[step - 1]}
-              </Text>
-            </View>
-            <View className="flex-row items-center">
-              <Text className="text-xs font-bold text-slate-800 mr-1">{progressPercent}%</Text>
-              <Text className="text-[10px] text-slate-400">Done</Text>
-            </View>
-          </View>
-
-          {/* Progress Bar */}
-          <View className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-            <View
-              style={{ width: `${progressPercent}%` }}
-              className="h-full bg-rose-600 rounded-full"
-            />
-          </View>
-        </View>
-
-        {/* ── ERROR NOTICE ── */}
-        {errorMsg && (
-          <View className="bg-rose-50 border border-rose-200 rounded-xl p-3 mb-4 flex-row items-center">
-            <Text className="text-rose-700 text-xs font-medium flex-1">{errorMsg}</Text>
-          </View>
-        )}
-
-        {/* ── MAIN CARD STEP VIEW ── */}
-        <View className="bg-white border border-slate-200/90 rounded-2xl p-5 mb-4 shadow-sm">
+    <View className="flex-1 bg-[#FAF6F2]">
+      <OnboardingShell
+        step={step}
+        totalSteps={totalSteps}
+        onBack={handleBack}
+        onNext={handleNext}
+        loading={createProfileMutation.isPending}
+        error={errorMsg}
+      >
           {/* ── STEP 2: LOOKING FOR (PARTNER PREFERENCES) ── */}
           {step === 2 && (
             <View className="space-y-7">
@@ -1643,44 +1615,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
               </View>
             </View>
           )}
-        </View>
-      </ScrollView>
-
-      {/* ── STICKY BOTTOM NAVIGATION BUTTONS ── */}
-      <View className="absolute bottom-0 left-0 right-0 bg-white/95 border-t border-slate-200 px-4 py-3 flex-row items-center justify-between gap-3 shadow-lg">
-        {step > 1 ? (
-          <TouchableOpacity
-            onPress={handleBack}
-            className="bg-white border border-slate-200 px-5 py-3.5 rounded-xl flex-row items-center shadow-xs"
-          >
-            <ArrowLeft size={16} color="#475569" />
-            <Text className="text-slate-700 text-xs font-bold ml-2">Back</Text>
-          </TouchableOpacity>
-        ) : (
-          <View />
-        )}
-
-        <TouchableOpacity
-          onPress={handleNext}
-          disabled={createProfileMutation.isPending}
-          className="bg-rose-600 px-6 py-3.5 rounded-xl flex-row items-center justify-center flex-1 ml-auto max-w-[240px] shadow-xs active:bg-rose-700"
-        >
-          {createProfileMutation.isPending ? (
-            <ActivityIndicator size="small" color="#ffffff" />
-          ) : (
-            <>
-              <Text className="text-white text-xs font-bold mr-2">
-                {step === totalSteps ? "Complete Profile" : "Next Step"}
-              </Text>
-              {step === totalSteps ? (
-                <UserCheck size={16} color="#ffffff" />
-              ) : (
-                <ArrowRight size={16} color="#ffffff" />
-              )}
-            </>
-          )}
-        </TouchableOpacity>
-      </View>
+      </OnboardingShell>
 
       {/* Cascading Location Picker Modal (Nationality, State, City) */}
       <Modal visible={activeModal !== null} transparent animationType="slide">
