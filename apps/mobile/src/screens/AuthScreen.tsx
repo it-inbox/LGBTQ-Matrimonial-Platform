@@ -165,85 +165,75 @@ export const AuthScreen: React.FC = () => {
   };
 
   return (
-    <View className="flex-1 bg-[#FAF6F2]">
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Top Bar */}
-        <View className="px-5 pt-12 pb-4 flex-row items-center justify-between border-b border-[#E9DFD7]">
-          <View className="flex-row items-center gap-2">
-            <View className="w-8 h-8 rounded-full bg-[#6B1248] items-center justify-center">
-              <Heart size={15} color="#ffffff" fill="#ffffff" />
+    <View className="flex-1 bg-slate-900">
+      {/* Background Hero Image matching Web */}
+      <Image
+        source={heroCoupleImg}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        transition={300}
+      />
+
+      {/* Subtle overlay for contrast */}
+      <View
+        style={StyleSheet.absoluteFill}
+        className="bg-black/40"
+      />
+
+      {/* Main Content Area */}
+      <View className="flex-1 justify-between px-6 pt-12 pb-10">
+        {/* Top spacer to balance the bottom button */}
+        <View className="h-10" />
+
+        {/* Center Group: Logo & Name in absolute center, followed by taglines */}
+        <View className="items-center justify-center">
+          {/* Logo & Name side by side */}
+          <View className="flex-row items-center justify-center gap-3 mb-5">
+            <View className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-600 via-pink-500 to-amber-400 p-0.5 shadow-xl shadow-rose-950/50">
+              <View className="w-full h-full bg-white rounded-[14px] items-center justify-center">
+                <Heart size={24} color="#e11d48" fill="#e11d48" />
+              </View>
             </View>
-            <Text className="text-xl font-bold text-[#22151C]">Ever Pride</Text>
-          </View>
-
-          <View className="flex-row items-center gap-3">
-            <TouchableOpacity onPress={() => openAuthModal("signin")}>
-              <Text className="text-sm font-semibold text-[#6B1248]">Log in</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => openAuthModal("register")}
-              className="px-3.5 py-2 rounded-full bg-[#6B1248] flex-row items-center gap-1"
-            >
-              <Text className="text-xs font-semibold text-white">Join Ever Pride</Text>
-              <ArrowRight size={13} color="#ffffff" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Hero Content */}
-        <View className="px-5 pt-6">
-          <View className="self-start px-3.5 py-1.5 rounded-full bg-[#F4E8EE] mb-5">
-            <Text className="text-[10px] font-bold tracking-widest uppercase text-[#6B1248]">
-              LGBTQ+ CENTERED / ALL ORIENTATIONS WELCOME
+            <Text className="text-4xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+              Ever<Text className="text-rose-500">Pride</Text>
             </Text>
           </View>
 
-          <Text className="text-[40px] leading-[44px] font-bold text-[#22151C] tracking-tight">
-            Find someone
-          </Text>
-          <Text className="text-[40px] leading-[46px] font-bold italic text-[#6B1248] tracking-tight mb-4">
-            to build a life with.
-          </Text>
-
-          <Text className="text-base text-[#5A4952] leading-6 mb-6">
-            Ever Pride is a U.S. matchmaking community for LGBTQ+ adults and anyone looking for marriage.
+          {/* Headline: "Find the one for you" */}
+          <Text className="text-3xl font-black text-white text-center tracking-tight leading-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
+            Find{" "}
+            <Text className="text-pink-300">
+              the one
+            </Text>{" "}
+            for you
           </Text>
 
-          <View className="gap-3 mb-5">
-            <TouchableOpacity
-              onPress={() => openAuthModal("register")}
-              className="self-start px-6 py-3.5 rounded-full bg-[#6B1248] flex-row items-center gap-2"
-            >
-              <Text className="text-white font-semibold text-sm">Find my match</Text>
-              <ArrowRight size={16} color="#ffffff" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => openAuthModal("signin")}
-              className="self-start px-6 py-3 rounded-full border border-[#D8C9D1] bg-white"
-            >
-              <Text className="text-[#22151C] font-semibold text-sm">See how it works</Text>
-            </TouchableOpacity>
-          </View>
-
-          <Text className="text-xs text-[#7B6973] mb-6">
-            18+ · For marriage-minded adults across the United States
+          {/* Subtitle taglines */}
+          <Text className="mt-3 text-sm text-white/95 text-center leading-relaxed font-semibold drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] max-w-sm">
+            Find your life partner with genuine respect, zero judgment, and the strongest privacy safeguards built into every interaction.
           </Text>
-
-          {/* Arch-top Hero Image */}
-          <View className="w-full aspect-[4/3.6] rounded-t-full rounded-b-3xl overflow-hidden border border-[#E6DAD1] bg-[#EFE7DF]">
-            <Image
-              source={heroCoupleImg}
-              style={{ width: "100%", height: "100%" }}
-              contentFit="cover"
-              transition={300}
-            />
-          </View>
         </View>
-      </ScrollView>
+
+        {/* Bottom Area: Separate "Register" and "Sign In" Action Buttons */}
+        <View className="w-full space-y-3">
+          <TouchableOpacity
+            onPress={() => openAuthModal("register")}
+            className="w-full py-4 rounded-2xl bg-rose-600 active:bg-rose-700 shadow-xl shadow-rose-950/50 flex-row items-center justify-center gap-2"
+          >
+            <Text className="text-white font-bold text-base">Register</Text>
+            <ArrowRight size={18} color="#ffffff" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => openAuthModal("signin")}
+            className="w-full py-3.5 rounded-2xl bg-white/20 active:bg-white/30 border border-white/30 backdrop-blur-md items-center justify-center"
+          >
+            <Text className="text-white font-bold text-sm">
+              Sign In
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
 
       {/* ─────────────────────────────────────────────────────────────
           AUTH / LOGIN MODAL SHEET
