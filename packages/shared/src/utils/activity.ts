@@ -4,12 +4,26 @@ export interface ActivityStatus {
 }
 
 /**
+ * Formats a date into `MMM DD, YYYY` (e.g. `Dec 04, 2026`).
+ */
+export function formatDisplayDate(date?: string | Date | null): string {
+  if (!date) return "";
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
+}
+
+/**
  * Formats a user/profile's last active timestamp into user-friendly text:
  * - < 15 mins: "Active Now" (green pulse)
  * - < 24 hours: "Active Today" (green pulse)
  * - < 48 hours: "Active Yesterday"
  * - <= 7 days: "Active Xd ago"
- * - > 7 days: "Last active on DD/MM/YYYY"
+ * - > 7 days: "Last active on MMM DD, YYYY"
  */
 export function formatActivityStatus(date?: string | Date | null): ActivityStatus | null {
   if (!date) return null;
@@ -46,7 +60,7 @@ export function formatActivityStatus(date?: string | Date | null): ActivityStatu
   }
 
   // Fallback for > 7 days
-  const formattedDate = d.toLocaleDateString("en-GB"); // DD/MM/YYYY
+  const formattedDate = formatDisplayDate(d);
   return { label: `Last active on ${formattedDate}`, isActiveRecently: false };
 }
 
@@ -56,15 +70,43 @@ export function formatActivityStatus(date?: string | Date | null): ActivityStatu
  * - "OUT_TO_SELECT_FEW" -> "Out to select few"
  * - "DISCREET_NOT_OUT" -> "Not out"
  */
+export function formatGenderDisplay(gender?: string | null, transgenderIdentity?: string | null): string {
+  if (!gender) return "";
+  if (transgenderIdentity === "Yes") {
+    if (gender === "MAN") return "Trans Man";
+    if (gender === "WOMAN") return "Trans Woman";
+  }
+  switch (gender) {
+    case "MAN":
+      return "Man";
+    case "WOMAN":
+      return "Woman";
+    case "NON_BINARY":
+      return "Non-Binary";
+    case "TRANS_MAN":
+      return "Trans Man";
+    case "TRANS_WOMAN":
+      return "Trans Woman";
+    case "GENDERQUEER":
+      return "Genderqueer";
+    case "AGENDER":
+      return "Agender";
+    case "OTHER":
+      return "Other";
+    default:
+      return gender.replace(/_/g, " ");
+  }
+}
+
 export function formatOutnessStatus(status?: string | null): string {
   if (!status) return "";
   switch (status) {
     case "OUT_TO_ALL":
-      return "Open to everyone";
+      return "Out to everyone";
     case "OUT_TO_SELECT_FEW":
-      return "Open to select few";
+      return "Out to some";
     case "DISCREET_NOT_OUT":
-      return "Not open yet";
+      return "Discreet";
     default:
       return status.replace(/_/g, " ");
   }

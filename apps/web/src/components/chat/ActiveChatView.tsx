@@ -649,7 +649,7 @@ export const ActiveChatView: React.FC<ActiveChatViewProps> = ({
 
                     {/* Message Bubble with sleek rounded edges and soft shadow */}
                     <div
-                      className={`max-w-[78%] sm:max-w-md px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed transition-all ${isDeleted
+                      className={`max-w-[78%] sm:max-w-md px-4 pt-2.5 pb-1.5 rounded-2xl text-xs sm:text-sm leading-relaxed transition-all ${isDeleted
                         ? "bg-slate-100 text-slate-400 italic border border-slate-200/60 rounded-2xl"
                         : isOwn
                           ? "bg-gradient-to-tr from-brand-600 via-rose-600 to-rose-500 text-white rounded-br-xs shadow-subtle selection:bg-white/20"
@@ -657,28 +657,39 @@ export const ActiveChatView: React.FC<ActiveChatViewProps> = ({
                         }`}
                     >
                       <p className="break-words whitespace-pre-wrap">{msg.content}</p>
+                      <div className="flex items-center justify-end gap-1.5 mt-1">
+                        {isEdited && (
+                          <span className={`text-[10px] font-medium italic ${isOwn && !isDeleted ? "text-white/75" : "text-slate-400"}`}>
+                            (edited)
+                          </span>
+                        )}
+                        <span className={`text-[10px] ${isOwn && !isDeleted ? "text-white/80" : "text-slate-400"}`}>
+                          {timeStr}
+                        </span>
+                        {isOwn && !isDeleted && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-medium">
+                            {msg.isRead ? (
+                              <>
+                                <CheckCheck className="w-3.5 h-3.5 text-white" />
+                                <span className="text-white">Seen</span>
+                              </>
+                            ) : (msg as any).isDelivered ? (
+                              <>
+                                <CheckCheck className="w-3.5 h-3.5 text-white/80" />
+                                <span className="text-white/80">Delivered</span>
+                              </>
+                            ) : (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-white/75" />
+                                <span className="text-white/75">Sent</span>
+                              </>
+                            )}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}
-
-                {/* Timestamp and Edited/Read Badges */}
-                <div className={`flex items-center gap-1.5 mt-1 px-1 ${isOwn ? "justify-end" : "justify-start"}`}>
-                  {isEdited && (
-                    <span className="text-[10px] text-slate-400 font-medium italic">
-                      (edited)
-                    </span>
-                  )}
-                  <span className="text-[10px] text-slate-400">{timeStr}</span>
-                  {isOwn && !isDeleted && (
-                    <span>
-                      {msg.isRead ? (
-                        <CheckCheck className="w-3.5 h-3.5 text-brand-600" />
-                      ) : (
-                        <Check className="w-3.5 h-3.5 text-slate-400" />
-                      )}
-                    </span>
-                  )}
-                </div>
               </div>
             );
           })
@@ -792,7 +803,7 @@ export const ActiveChatView: React.FC<ActiveChatViewProps> = ({
             <textarea
               ref={inputRef}
               rows={1}
-              placeholder={`Message ${conversation.partner?.displayName || "Member"}... (Shift+Enter for newline)`}
+              placeholder="Write message..."
               value={inputText}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}

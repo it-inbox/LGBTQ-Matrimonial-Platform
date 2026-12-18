@@ -13,6 +13,7 @@ import {
 import { Image } from "expo-image";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
+import { sortEducationsByQualification } from "@everpride/shared";
 import { QUERY_KEYS } from "../lib/queryKeys";
 import { useAuthStore } from "../stores/auth.store";
 import {
@@ -30,7 +31,7 @@ import {
   Check,
   ImageOff,
 } from "lucide-react-native";
-import { formatActivityStatus } from "@everpride/shared";
+import { formatActivityStatus, formatOutnessStatus } from "@everpride/shared";
 import { UpgradeMembershipScreen } from "./UpgradeMembershipScreen";
 
 interface ProfileDetailScreenProps {
@@ -370,24 +371,6 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                       </View>
                     );
                   })()}
-                  {profile.outnessStatus && (
-                    <View
-                      className={`px-2.5 py-1 rounded-full shadow-xs ${profile.outnessStatus === "DISCREET_NOT_OUT"
-                        ? "bg-amber-500/90"
-                        : profile.outnessStatus === "OUT_TO_SELECT_FEW"
-                          ? "bg-slate-700/90"
-                          : "bg-teal-500/90"
-                        }`}
-                    >
-                      <Text className="text-white text-[10px] font-bold">
-                        {profile.outnessStatus === "DISCREET_NOT_OUT"
-                          ? "Discreet"
-                          : profile.outnessStatus === "OUT_TO_SELECT_FEW"
-                            ? "Out to friends"
-                            : "Openly Out"}
-                      </Text>
-                    </View>
-                  )}
                   {isMutualMatch && (
                     <View className="px-2.5 py-1 rounded-full bg-pink-500/90 flex-row items-center gap-1 shadow-xs">
                       <Sparkles size={11} color="#ffffff" />
@@ -412,7 +395,9 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                     </View>
                   ) : photoAccessStatus === "DECLINED" ? (
                     <View className="px-3.5 py-1.5 rounded-xl bg-rose-500/30 border border-rose-400/40">
-                      <Text className="text-rose-200 text-xs font-bold">Declined</Text>
+                      <Text className="text-rose-200 text-xs font-bold text-center">
+                        Photo request is declined. Maybe try again in 24 hours.
+                      </Text>
                     </View>
                   ) : photoAccessStatus === "ACCEPTED" ? (
                     photoAccessIsHidden ? (
@@ -531,6 +516,9 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                   {/* Basic Details Vertical List (Two left-aligned columns) */}
                   <View className="divide-y divide-slate-100">
                     {[
+                      ...(profile.outnessStatus
+                        ? [{ label: "Outness Status", val: formatOutnessStatus(profile.outnessStatus) }]
+                        : []),
                       {
                         label: "Height",
                         val: profile.heightCm
@@ -583,7 +571,7 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                       <Text className="w-36 text-xs text-slate-500 font-medium">Education</Text>
                       <View className="flex-1">
                         {profile.educations && profile.educations.length > 0 ? (
-                          profile.educations.map((edu: any, i: number) => (
+                          sortEducationsByQualification(profile.educations).map((edu: any, i: number) => (
                             <View key={i} className="mb-1 last:mb-0">
                               <Text className="text-xs font-semibold text-slate-800 text-left">
                                 {edu.degreeName || edu.degree}
@@ -615,6 +603,15 @@ export const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({
                         <Text className="w-36 text-xs text-slate-500 font-medium">Company</Text>
                         <Text className="flex-1 text-xs font-semibold text-slate-800 text-left">
                           {profile.company}
+                        </Text>
+                      </View>
+                    )}
+
+                    {profile.salaryRange && (
+                      <View className="py-2.5 flex-row items-baseline">
+                        <Text className="w-36 text-xs text-slate-500 font-medium">Salary Range</Text>
+                        <Text className="flex-1 text-xs font-semibold text-slate-800 text-left">
+                          {profile.salaryRange}
                         </Text>
                       </View>
                     )}

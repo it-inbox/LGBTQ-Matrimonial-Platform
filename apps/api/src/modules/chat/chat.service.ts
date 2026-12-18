@@ -11,7 +11,7 @@ export class ChatService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly paymentsService: PaymentsService,
-  ) {}
+  ) { }
 
   async updateUserActivity(userId: string) {
     await this.prisma.client.user
@@ -19,7 +19,7 @@ export class ChatService {
         where: { id: userId },
         data: { updatedAt: new Date() },
       })
-      .catch(() => {});
+      .catch(() => { });
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -147,13 +147,13 @@ export class ChatService {
           },
           lastMessage: lastMessage
             ? {
-                id: lastMessage.id,
-                content: lastMessage.content,
-                createdAt: lastMessage.createdAt,
-                senderId: lastMessage.senderId,
-                isRead: lastMessage.isRead,
-                isOwn: lastMessage.senderId === userId,
-              }
+              id: lastMessage.id,
+              content: lastMessage.content,
+              createdAt: lastMessage.createdAt,
+              senderId: lastMessage.senderId,
+              isRead: lastMessage.isRead,
+              isOwn: lastMessage.senderId === userId,
+            }
             : null,
           unreadCount,
         };
@@ -312,6 +312,8 @@ export class ChatService {
       throw new BadRequestException("Cannot send message. Communication is blocked between these accounts.");
     }
 
+    const isRecipientOnline = this.isUserOnline(recipientId);
+
     const [message] = await this.prisma.client.$transaction([
       this.prisma.client.message.create({
         data: {
@@ -319,6 +321,7 @@ export class ChatService {
           senderId,
           recipientId,
           content: dto.content,
+          isDelivered: isRecipientOnline,
         },
       }),
       this.prisma.client.conversation.update({
@@ -352,6 +355,19 @@ export class ChatService {
     };
   }
 
+  async markUndeliveredForUser(userId: string): Promise<string[]> {
+    const undelivered = await this.prisma.client.message.findMany({
+      where: { recipientId: userId, isDelivered: false },
+      select: { senderId: true },
+    });
+    if (undelivered.length === 0) return [];
+    await this.prisma.client.message.updateMany({
+      where: { recipientId: userId, isDelivered: false },
+      data: { isDelivered: true },
+    });
+    return Array.from(new Set(undelivered.map((m) => m.senderId)));
+  }
+
   /**
    * Mark all unread messages in a conversation as read by the user
    */
@@ -376,7 +392,7 @@ export class ChatService {
         recipientId: userId,
         isRead: false,
       },
-      data: { isRead: true },
+      data: { isDelivered: true, isRead: true },
     });
 
     return { conversationId, readerId: userId };

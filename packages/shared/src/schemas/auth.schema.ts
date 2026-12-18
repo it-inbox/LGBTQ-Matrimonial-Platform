@@ -8,25 +8,30 @@ export const passwordSchema = z
   .regex(/[0-9]/, "Password must contain at least one number")
   .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character");
 
+export const phoneNumberSchema = z
+  .string()
+  .trim()
+  .regex(/^\+[1-9]\d{6,14}$/, "Please enter a valid mobile number (digits only, 7–15 digits with country code)");
+
 export const sendOtpSchema = z.object({
-  phoneNumber: z.string().min(8, "Phone number must be at least 8 digits").trim(),
+  phoneNumber: phoneNumberSchema,
 });
 export type SendOtpInput = z.infer<typeof sendOtpSchema>;
 
 export const verifyOtpSchema = z.object({
-  phoneNumber: z.string().min(8, "Phone number must be at least 8 digits").trim(),
+  phoneNumber: phoneNumberSchema,
   otp: z.string().min(4, "OTP must be at least 4 digits").trim(),
 });
 export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
 
 export const registerSchema = z.object({
-  phoneNumber: z.string().min(8, "Phone number must be at least 8 digits").trim(),
+  phoneNumber: phoneNumberSchema,
   otp: z.string().min(4, "OTP must be at least 4 digits").trim(),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const loginSchema = z.object({
-  phoneNumber: z.string().min(8, "Phone number must be at least 8 digits").trim(),
+  phoneNumber: phoneNumberSchema,
   otp: z.string().min(4, "OTP must be at least 4 digits").trim(),
 });
 export type LoginInput = z.infer<typeof loginSchema>;

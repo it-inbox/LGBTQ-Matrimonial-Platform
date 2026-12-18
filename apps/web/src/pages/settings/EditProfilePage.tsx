@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAuthStore } from "../../stores/auth.store";
+import { ImageCropModal } from "../../components/common/ImageCropModal";
 import { api } from "../../lib/api";
 import {
   User,
@@ -34,10 +35,16 @@ import { AgeRangeSlider } from "../../components/common/AgeRangeSlider";
 import {
   DEGREE_OPTIONS,
   getDegreesForQualification,
+  sortEducationsByQualification,
   PET_OPTIONS,
   CHILDREN_OPTIONS,
   OUTNESS_OPTIONS,
   MARITAL_STATUS_OPTIONS,
+  ETHNICITY_OPTIONS,
+  SALARY_RANGE_OPTIONS,
+  DIET_OPTIONS,
+  TRANSGENDER_IDENTITY_OPTIONS,
+  isOrientationAllowedForGender,
 } from "@everpride/shared";
 
 const TOP_LANGUAGES = [
@@ -213,6 +220,7 @@ export const EditProfilePage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [customHobbyInput, setCustomHobbyInput] = useState("");
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const showToast = (type: "success" | "error", message: string) => {
@@ -227,6 +235,8 @@ export const EditProfilePage: React.FC = () => {
   });
 
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const [editingEduIndex, setEditingEduIndex] = useState<number | null>(null);
+  const [cropQueue, setCropQueue] = useState<string[]>([]);
   const [langSearch, setLangSearch] = useState("");
   const langDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -259,6 +269,8 @@ export const EditProfilePage: React.FC = () => {
     orientation: "GAY",
     pronouns: "",
     outnessStatus: "DISCREET_NOT_OUT",
+    transgenderIdentity: "",
+    ethnicity: "",
 
     // Step 3: Marital Status
     maritalStatus: "Never Married",
@@ -276,6 +288,7 @@ export const EditProfilePage: React.FC = () => {
     }>,
     sector: "Private / IT",
     profession: "",
+    salaryRange: "",
 
     // Photos
     photos: [] as string[],
@@ -355,6 +368,9 @@ export const EditProfilePage: React.FC = () => {
           ],
         sector: (profile as any).sector || "Private / IT",
         profession: (profile as any).profession || "",
+        salaryRange: (profile as any).salaryRange || "",
+        ethnicity: (profile as any).ethnicity || "",
+        transgenderIdentity: (profile as any).transgenderIdentity || "",
 
         photos: photoUrls,
 
@@ -452,6 +468,7 @@ export const EditProfilePage: React.FC = () => {
   };
 
   const handleAddEducation = () => {
+    const nextIdx = (formData.educations || []).length;
     setFormData((prev) => ({
       ...prev,
       educations: [
@@ -459,6 +476,7 @@ export const EditProfilePage: React.FC = () => {
         { degree: "Bachelor's Degree", major: "", institution: "" },
       ],
     }));
+    setEditingEduIndex(nextIdx);
   };
 
   const handleUpdateEducation = (index: number, field: string, value: any) => {
@@ -498,46 +516,24 @@ export const EditProfilePage: React.FC = () => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
+    const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+    const MAX_BYTES = 10 * 1024 * 1024;
     Array.from(files).forEach((file) => {
       if (formData.photos.length >= 6) return;
-      if (!file.type.startsWith("image/")) return;
+      if (!ALLOWED_TYPES.has(file.type)) {
+        setError("Unsupported file format. Please upload JPG, PNG, or WebP images only.");
+        return;
+      }
+      if (file.size > MAX_BYTES) {
+        setError(`"${file.name}" exceeds the 10 MB maximum file size limit.`);
+        return;
+      }
 
       const reader = new FileReader();
       reader.onload = (event) => {
         const rawDataUrl = event.target?.result as string;
         if (!rawDataUrl) return;
-
-        // Compress and optimize image to ensure fast network payload & reliable DB storage
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxDim = 1200;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > maxDim || height > maxDim) {
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
-            }
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          if (ctx) {
-            ctx.drawImage(img, 0, 0, width, height);
-            const optimizedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-            setFormData((prev) => {
-              if (prev.photos.length >= 6) return prev;
-              return { ...prev, photos: [...prev.photos, optimizedDataUrl] };
-            });
-          }
-        };
-        img.src = rawDataUrl;
+        setCropQueue((prev) => [...prev, rawDataUrl]);
       };
       reader.readAsDataURL(file);
     });
@@ -583,6 +579,8 @@ export const EditProfilePage: React.FC = () => {
       const payload = {
         displayName: formData.displayName.trim(),
         gender: formData.gender,
+        transgenderIdentity: formData.transgenderIdentity || undefined,
+        ethnicity: formData.ethnicity || undefined,
         orientation: formData.orientation,
         pronouns: formData.pronouns.trim() || undefined,
         outnessStatus: formData.outnessStatus,
@@ -610,6 +608,7 @@ export const EditProfilePage: React.FC = () => {
           })),
         sector: formData.sector.trim() || undefined,
         profession: formData.profession.trim() || undefined,
+        salaryRange: formData.salaryRange || undefined,
         bio: formData.bio.trim() || undefined,
         diet: formData.diet.trim() || undefined,
         drinking: formData.drinking || undefined,
@@ -780,6 +779,20 @@ export const EditProfilePage: React.FC = () => {
                       {formData.religion || "Not specified"}
                     </p>
                   </div>
+                </div>
+
+                {/* Ethnicity */}
+                <div className="max-w-md">
+                  <Select
+                    label="ETHNICITY"
+                    value={formData.ethnicity}
+                    onChange={(e) => handleChange("ethnicity", e.target.value)}
+                  >
+                    <option value="">Select</option>
+                    {ETHNICITY_OPTIONS.map((eth) => (
+                      <option key={eth} value={eth}>{eth}</option>
+                    ))}
+                  </Select>
                 </div>
 
                 {/* Current Residence: Country | State / Province | City */}
@@ -994,8 +1007,6 @@ export const EditProfilePage: React.FC = () => {
                       { id: "MAN", label: "Man" },
                       { id: "WOMAN", label: "Woman" },
                       { id: "NON_BINARY", label: "Non-Binary" },
-                      { id: "TRANS_MAN", label: "Trans Man" },
-                      { id: "TRANS_WOMAN", label: "Trans Woman" },
                       { id: "GENDERQUEER", label: "Genderqueer" },
                       { id: "AGENDER", label: "Agender" },
                       { id: "OTHER", label: "Other" },
@@ -1004,9 +1015,38 @@ export const EditProfilePage: React.FC = () => {
                         key={g.id}
                         selected={formData.gender === g.id}
                         shape="rect"
-                        onClick={() => handleChange("gender", g.id)}
+                        onClick={() => {
+                          handleChange("gender", g.id);
+                          if (!isOrientationAllowedForGender(g.id, formData.orientation)) {
+                            handleChange("orientation", "");
+                          }
+                        }}
                       >
                         {g.label}
+                      </SelectableChip>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Do you identify as Transgender? */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+                    Do you identify as Transgender?
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {TRANSGENDER_IDENTITY_OPTIONS.map((opt) => (
+                      <SelectableChip
+                        key={opt}
+                        selected={formData.transgenderIdentity === opt}
+                        shape="rect"
+                        onClick={() =>
+                          handleChange(
+                            "transgenderIdentity",
+                            formData.transgenderIdentity === opt ? "" : opt
+                          )
+                        }
+                      >
+                        {opt}
                       </SelectableChip>
                     ))}
                   </div>
@@ -1015,7 +1055,7 @@ export const EditProfilePage: React.FC = () => {
                 {/* Orientation (Inline Pill Chips) */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                    Orientation *
+                    I am... *
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {[
@@ -1027,7 +1067,7 @@ export const EditProfilePage: React.FC = () => {
                       { id: "ASEXUAL", label: "Asexual" },
                       { id: "DEMISEXUAL", label: "Demisexual" },
                       { id: "OTHER", label: "Other" },
-                    ].map((o) => (
+                    ].filter((o) => isOrientationAllowedForGender(formData.gender, o.id)).map((o) => (
                       <SelectableChip
                         key={o.id}
                         selected={formData.orientation === o.id}
@@ -1102,8 +1142,61 @@ export const EditProfilePage: React.FC = () => {
               </h2>
               {/* Qualifications & Degrees (Multiple) */}
               <div className="space-y-6">
+                {/* + Add Qualification Button (Above qualification cards) */}
+                <div>
+                  <button
+                    type="button"
+                    onClick={handleAddEducation}
+                    className="px-4 py-2 text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-xl border border-brand-200 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Qualification</span>
+                  </button>
+                </div>
+
                 <div className="space-y-5">
-                  {(formData.educations || []).map((edu, idx) => (
+                  {(formData.educations || []).map((edu, idx) => {
+                    const isEditing = editingEduIndex === idx;
+                    if (!isEditing) {
+                      return (
+                        <div
+                          key={idx}
+                          className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-4"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-slate-700">
+                              {edu.degree || "Qualification"}
+                              {edu.degreeName ? ` • ${edu.degreeName}` : ""}
+                            </div>
+                            <div className="text-xs text-slate-500 truncate mt-0.5">
+                              {edu.institution || "Institution not specified"}
+                              {edu.major ? ` — ${edu.major}` : ""}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setEditingEduIndex(idx)}
+                              className="px-3 py-1.5 text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg border border-brand-200 transition-colors cursor-pointer"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                handleRemoveEducation(idx);
+                                if (editingEduIndex === idx) setEditingEduIndex(null);
+                              }}
+                              className="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-lg border border-slate-200 transition-colors cursor-pointer"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
                     <div
                       key={idx}
                       className="p-5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-5 relative group"
@@ -1199,20 +1292,33 @@ export const EditProfilePage: React.FC = () => {
                           />
                         </div>
                       </div>
+                      {/* Save Qualification Button */}
+                      <div className="flex justify-end pt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!edu.institution?.trim()) {
+                              showToast("error", "Please enter your School / College / University.");
+                              return;
+                            }
+                            if (edu.degree !== "High School" && !edu.degreeName) {
+                              showToast("error", "Please select a Degree / Program.");
+                              return;
+                            }
+                            setFormData((prev) => ({
+                              ...prev,
+                              educations: sortEducationsByQualification(prev.educations || []),
+                            }));
+                            setEditingEduIndex(null);
+                          }}
+                          className="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition-colors cursor-pointer shadow-xs"
+                        >
+                          Save
+                        </button>
+                      </div>
                     </div>
-                  ))}
-                </div>
-
-                {/* + Add Qualification Button (Below qualification cards) */}
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={handleAddEducation}
-                    className="px-4 py-2 text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-xl border border-brand-200 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add Qualification</span>
-                  </button>
+                    );
+                  })}
                 </div>
               </div>
             </section>
@@ -1262,6 +1368,20 @@ export const EditProfilePage: React.FC = () => {
                     onChange={(e) => handleChange("profession", e.target.value)}
                   />
                 </div>
+
+                {/* Salary Range */}
+                <div>
+                  <Select
+                    label="SALARY RANGE"
+                    value={formData.salaryRange}
+                    onChange={(e) => handleChange("salaryRange", e.target.value)}
+                  >
+                    <option value="">Select</option>
+                    {SALARY_RANGE_OPTIONS.map((sal) => (
+                      <option key={sal} value={sal}>{sal}</option>
+                    ))}
+                  </Select>
+                </div>
               </div>
             </section>
 
@@ -1295,7 +1415,7 @@ export const EditProfilePage: React.FC = () => {
                     Dietary Preference
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {["Vegetarian", "Vegan", "Eggetarian", "Non-Vegetarian"].map((dietOption) => (
+                    {DIET_OPTIONS.map((dietOption) => (
                       <button
                         type="button"
                         key={dietOption}
@@ -1413,7 +1533,7 @@ export const EditProfilePage: React.FC = () => {
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {HOBBIES_LIST.map((hobby) => (
+                    {Array.from(new Set([...HOBBIES_LIST, ...formData.hobbies])).map((hobby) => (
                       <SelectableChip
                         key={hobby}
                         selected={formData.hobbies.includes(hobby)}
@@ -1423,6 +1543,39 @@ export const EditProfilePage: React.FC = () => {
                         {hobby}
                       </SelectableChip>
                     ))}
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <input
+                      type="text"
+                      value={customHobbyInput}
+                      maxLength={30}
+                      onChange={(e) => setCustomHobbyInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          const trimmed = customHobbyInput.trim();
+                          if (trimmed.length >= 2 && !formData.hobbies.some((h) => h.toLowerCase() === trimmed.toLowerCase())) {
+                            handleChange("hobbies", [...formData.hobbies, trimmed]);
+                            setCustomHobbyInput("");
+                          }
+                        }
+                      }}
+                      placeholder="Add a custom hobby..."
+                      className="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const trimmed = customHobbyInput.trim();
+                        if (trimmed.length >= 2 && !formData.hobbies.some((h) => h.toLowerCase() === trimmed.toLowerCase())) {
+                          handleChange("hobbies", [...formData.hobbies, trimmed]);
+                          setCustomHobbyInput("");
+                        }
+                      }}
+                      className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors cursor-pointer"
+                    >
+                      + Add
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1572,6 +1725,19 @@ export const EditProfilePage: React.FC = () => {
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
+      )}
+      {cropQueue.length > 0 && (
+        <ImageCropModal
+          imageSrc={cropQueue[0]}
+          onCancel={() => setCropQueue((prev) => prev.slice(1))}
+          onCropComplete={(croppedDataUrl) => {
+            setFormData((prev) => {
+              if (prev.photos.length >= 6) return prev;
+              return { ...prev, photos: [...prev.photos, croppedDataUrl] };
+            });
+            setCropQueue((prev) => prev.slice(1));
+          }}
+        />
       )}
     </div>
   );

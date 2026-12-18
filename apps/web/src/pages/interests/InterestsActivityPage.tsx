@@ -182,7 +182,7 @@ export const InterestsActivityPage: React.FC<InterestsActivityPageProps> = ({
                       headerStatusLeft={
                         <span>
                           {currentTab === "received" ? "Received on " : "Sent on "}
-                          {new Date(item.createdAt).toLocaleDateString()}
+                          {new Date(item.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                         </span>
                       }
                       headerStatusRight={renderStatusBadge(item.status)}

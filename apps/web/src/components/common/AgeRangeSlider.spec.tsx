@@ -16,9 +16,8 @@ describe("AgeRangeSlider Component", () => {
       />
     );
 
-    expect(screen.getByText("24 yrs")).toBeDefined();
-    expect(screen.getByText("32 yrs")).toBeDefined();
-    expect(screen.getByText("Partner Age Range")).toBeDefined();
+    expect(screen.getByText("24 - 32 yrs")).toBeDefined();
+    expect(screen.getByText("Age Range")).toBeDefined();
   });
 
   it("hides header label when hideLabel is true", () => {
@@ -32,6 +31,6 @@ describe("AgeRangeSlider Component", () => {
       />
     );
 
-    expect(screen.queryByText("Partner Age Range")).toBeNull();
+    expect(screen.queryByText("Age Range")).toBeNull();
   });
 });

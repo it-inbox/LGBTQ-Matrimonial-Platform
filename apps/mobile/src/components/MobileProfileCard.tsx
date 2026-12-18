@@ -74,7 +74,7 @@ export const MobileProfileCard: React.FC<MobileProfileCardProps> = ({
 
   const rawDate = item.matchedAt || item.createdAt || item.updatedAt;
   const formattedDate = rawDate
-    ? new Date(rawDate).toLocaleDateString("en-GB")
+    ? new Date(rawDate).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })
     : null;
 
   // Format height into ft in

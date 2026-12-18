@@ -168,7 +168,7 @@ export const MessagesScreen: React.FC<{
   // Mark conversation as read on opening
   useEffect(() => {
     if (selectedConversation?.id) {
-      api.post(`/chat/conversations/${selectedConversation.id}/read`).catch(() => {});
+      api.post(`/chat/conversations/${selectedConversation.id}/read`).catch(() => { });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.conversations });
     }
   }, [selectedConversation?.id, queryClient]);
@@ -444,50 +444,54 @@ export const MessagesScreen: React.FC<{
                   activeOpacity={isMine ? 0.8 : 1}
                   onLongPress={() => handleMessageLongPress(item)}
                   delayLongPress={250}
-                  className={`mb-3 max-w-[80%] ${
-                    isMine ? "self-end items-end" : "self-start items-start"
-                  }`}
+                  className={`mb-3 max-w-[80%] ${isMine ? "self-end items-end" : "self-start items-start"
+                    }`}
                 >
                   <View
-                    className={`px-4 py-2.5 rounded-2xl ${
-                      isMine
+                    className={`px-4 pt-2.5 pb-1.5 rounded-2xl ${isMine
                         ? "bg-rose-600 rounded-br-xs"
                         : "bg-white border border-slate-200/90 rounded-bl-xs"
-                    }`}
+                      }`}
                   >
                     <Text
-                      className={`text-sm ${
-                        isMine ? "text-white font-medium" : "text-slate-800"
-                      }`}
+                      className={`text-sm ${isMine ? "text-white font-medium" : "text-slate-800"
+                        }`}
                     >
                       {item.content}
                     </Text>
-                  </View>
-                  <View
-                    className={`flex-row items-center gap-1 mt-1 px-1 ${
-                      isMine ? "justify-end" : "justify-start"
-                    }`}
-                  >
-                    {item.isEdited && (
-                      <Text className="text-[10px] text-slate-400 italic">
-                        (edited)
+                    <View className="flex-row items-center justify-end gap-1 mt-1">
+                      {item.isEdited && (
+                        <Text className={`text-[10px] italic ${isMine ? "text-white/75" : "text-slate-400"}`}>
+                          (edited)
+                        </Text>
+                      )}
+                      <Text className={`text-[10px] ${isMine ? "text-white/80" : "text-slate-400"}`}>
+                        {new Date(item.createdAt).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </Text>
-                    )}
-                    <Text className="text-[10px] text-slate-400">
-                      {new Date(item.createdAt).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </Text>
-                    {isMine && !item.isDeleted && (
-                      <View className="ml-0.5">
-                        {item.isRead ? (
-                          <CheckCheck size={14} color="#e11d48" />
-                        ) : (
-                          <Check size={14} color="#94a3b8" />
-                        )}
-                      </View>
-                    )}
+                      {isMine && !item.isDeleted && (
+                        <View className="ml-0.5 flex-row items-center gap-1">
+                          {item.isRead ? (
+                            <>
+                              <CheckCheck size={14} color="#ffffff" />
+                              <Text className="text-[10px] text-white font-medium">Seen</Text>
+                            </>
+                          ) : item.isDelivered ? (
+                            <>
+                              <CheckCheck size={14} color="rgba(255,255,255,0.8)" />
+                              <Text className="text-[10px] text-white/80 font-medium">Delivered</Text>
+                            </>
+                          ) : (
+                            <>
+                              <Check size={14} color="rgba(255,255,255,0.75)" />
+                              <Text className="text-[10px] text-white/75 font-medium">Sent</Text>
+                            </>
+                          )}
+                        </View>
+                      )}
+                    </View>
                   </View>
                 </TouchableOpacity>
               );
@@ -538,7 +542,7 @@ export const MessagesScreen: React.FC<{
           </TouchableOpacity>
 
           <TextInput
-            placeholder={editingMessage ? "Edit message..." : `Message ${displayName}...`}
+            placeholder={editingMessage ? "Edit message..." : "Write message..."}
             placeholderTextColor="#94a3b8"
             value={messageText}
             onChangeText={(text) => {
@@ -553,9 +557,8 @@ export const MessagesScreen: React.FC<{
           <TouchableOpacity
             onPress={handleSendMessage}
             disabled={!messageText.trim()}
-            className={`w-10 h-10 rounded-full items-center justify-center ${
-              messageText.trim() ? "bg-rose-600 active:bg-rose-700" : "bg-slate-200"
-            }`}
+            className={`w-10 h-10 rounded-full items-center justify-center ${messageText.trim() ? "bg-rose-600 active:bg-rose-700" : "bg-slate-200"
+              }`}
           >
             {editingMessage ? (
               <Check size={18} color="#ffffff" />
@@ -589,30 +592,26 @@ export const MessagesScreen: React.FC<{
         <View className="flex-row bg-slate-100 rounded-xl p-1">
           <TouchableOpacity
             onPress={() => setActiveTab("messages")}
-            className={`flex-1 py-1.5 rounded-lg items-center ${
-              activeTab === "messages" ? "bg-white shadow-xs" : ""
-            }`}
+            className={`flex-1 py-1.5 rounded-lg items-center ${activeTab === "messages" ? "bg-white shadow-xs" : ""
+              }`}
             activeOpacity={0.7}
           >
             <Text
-              className={`text-xs font-bold ${
-                activeTab === "messages" ? "text-rose-600" : "text-slate-600"
-              }`}
+              className={`text-xs font-bold ${activeTab === "messages" ? "text-rose-600" : "text-slate-600"
+                }`}
             >
               Messages
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setActiveTab("calls")}
-            className={`flex-1 py-1.5 rounded-lg items-center ${
-              activeTab === "calls" ? "bg-white shadow-xs" : ""
-            }`}
+            className={`flex-1 py-1.5 rounded-lg items-center ${activeTab === "calls" ? "bg-white shadow-xs" : ""
+              }`}
             activeOpacity={0.7}
           >
             <Text
-              className={`text-xs font-bold ${
-                activeTab === "calls" ? "text-rose-600" : "text-slate-600"
-              }`}
+              className={`text-xs font-bold ${activeTab === "calls" ? "text-rose-600" : "text-slate-600"
+                }`}
             >
               Calls
             </Text>
@@ -632,15 +631,13 @@ export const MessagesScreen: React.FC<{
                 <TouchableOpacity
                   key={chip.id}
                   onPress={() => setChatFilter(chip.id as ChatFilter)}
-                  className={`px-3 py-1.5 rounded-full ${
-                    isSelected ? "bg-slate-900" : "bg-slate-100"
-                  }`}
+                  className={`px-3 py-1.5 rounded-full ${isSelected ? "bg-slate-900" : "bg-slate-100"
+                    }`}
                   activeOpacity={0.7}
                 >
                   <Text
-                    className={`text-xs font-semibold ${
-                      isSelected ? "text-white" : "text-slate-700"
-                    }`}
+                    className={`text-xs font-semibold ${isSelected ? "text-white" : "text-slate-700"
+                      }`}
                   >
                     {chip.label}
                   </Text>
@@ -729,18 +726,16 @@ export const MessagesScreen: React.FC<{
                 <View className="ml-3.5 flex-1">
                   <View className="flex-row items-center justify-between">
                     <Text
-                      className={`text-base ${
-                        hasUnread ? "font-extrabold text-slate-900" : "font-bold text-slate-800"
-                      }`}
+                      className={`text-base ${hasUnread ? "font-extrabold text-slate-900" : "font-bold text-slate-800"
+                        }`}
                       numberOfLines={1}
                     >
                       {displayName}
                     </Text>
                     {item.updatedAt || lastMsg?.createdAt ? (
                       <Text
-                        className={`text-[11px] ${
-                          hasUnread ? "text-rose-600 font-bold" : "text-slate-400"
-                        }`}
+                        className={`text-[11px] ${hasUnread ? "text-rose-600 font-bold" : "text-slate-400"
+                          }`}
                       >
                         {new Date(lastMsg?.createdAt || item.updatedAt).toLocaleDateString([], {
                           month: "short",
@@ -752,9 +747,8 @@ export const MessagesScreen: React.FC<{
                   <View className="flex-row items-center justify-between mt-1">
                     <Text
                       numberOfLines={1}
-                      className={`text-xs flex-1 mr-2 ${
-                        hasUnread ? "text-slate-900 font-semibold" : "text-slate-500"
-                      }`}
+                      className={`text-xs flex-1 mr-2 ${hasUnread ? "text-slate-900 font-semibold" : "text-slate-500"
+                        }`}
                     >
                       {lastMsg?.content || item.lastMessageContent || "Say hello..."}
                     </Text>

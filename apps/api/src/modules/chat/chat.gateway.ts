@@ -83,6 +83,13 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
           isOnline: true,
         });
 
+        // Mark pending messages for this user as delivered and notify senders
+        this.chatService.markUndeliveredForUser?.(payload.userId).then((senderIds: string[]) => {
+          senderIds.forEach((sid) => {
+            this.server.to(`user:${sid}`).emit("messages_delivered", { recipientId: payload.userId });
+          });
+        }).catch(() => {});
+
         // Touch user.updatedAt to record presence activity
         this.chatService.updateUserActivity(payload.userId).catch(() => {});
       }
@@ -156,6 +163,13 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         message,
         sender,
       });
+
+      if (message.isDelivered) {
+        this.server.to(`user:${client.userId}`).emit("messages_delivered", {
+          conversationId: data.conversationId,
+          recipientId,
+        });
+      }
 
       return { status: "sent", message };
     } catch (error: any) {

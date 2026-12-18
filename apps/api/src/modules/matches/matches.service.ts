@@ -108,8 +108,42 @@ export class MatchesService {
     if (userProfile.partnerPreference?.preferredGenders?.length) {
       whereClause.gender = { in: userProfile.partnerPreference.preferredGenders };
     }
+    // Reciprocal gender matching: candidate must also be open to viewer's gender
+    if (userProfile.gender) {
+      whereClause.partnerPreference = {
+        OR: [
+          { preferredGenders: { isEmpty: true } },
+          { preferredGenders: { has: userProfile.gender } },
+        ],
+      };
+    }
+
     if (userProfile.partnerPreference?.preferredOrientations?.length) {
       whereClause.orientation = { in: userProfile.partnerPreference.preferredOrientations };
+    } else {
+      const excludedOrientations: string[] = [];
+      if (userProfile.gender === "WOMAN" || userProfile.gender === "TRANS_WOMAN") {
+        excludedOrientations.push("GAY");
+      }
+      if (userProfile.gender === "MAN" || userProfile.gender === "TRANS_MAN") {
+        excludedOrientations.push("LESBIAN");
+      }
+
+      if (userProfile.orientation === "GAY") {
+        whereClause.orientation = {
+          in: ["GAY", "BISEXUAL", "PANSEXUAL", "QUEER", "ASEXUAL"].filter(
+            (o) => !excludedOrientations.includes(o)
+          ),
+        };
+      } else if (userProfile.orientation === "LESBIAN") {
+        whereClause.orientation = {
+          in: ["LESBIAN", "BISEXUAL", "PANSEXUAL", "QUEER", "ASEXUAL"].filter(
+            (o) => !excludedOrientations.includes(o)
+          ),
+        };
+      } else if (excludedOrientations.length > 0) {
+        whereClause.orientation = { notIn: excludedOrientations };
+      }
     }
 
     // Server-side Multi-Select Filters
@@ -215,23 +249,55 @@ export class MatchesService {
       { targetId: string; status: string; isHidden: boolean; isRevoked: boolean }
     >(sentPhotoRequests.map((r) => [r.targetId, r]));
 
-    // 7. Sanitize coordinates and photos
-    const sanitizedProfiles = profiles.map((p) => {
-      const canViewOriginal =
-        p.photoVisibility === "ALL_MEMBERS" || grantedTargetIds.has(p.userId);
+    // 7. Sanitize coordinates and photos, then rank by LGBTQ+ compatibility
+    const viewerLangs = new Set((userProfile.languagesSpoken || []).map((l) => l.toLowerCase()));
+    const viewerHobbies = new Set((userProfile.hobbies || []).map((h) => h.toLowerCase()));
 
-      const lastActiveAt = (p as any).user?.updatedAt || p.updatedAt;
-      const sentReq = photoRequestByTargetId.get(p.userId);
+    const scoreCandidate = (p: any): number => {
+      let score = 0;
+      if (userProfile.country && p.country?.toLowerCase() === userProfile.country.toLowerCase()) {
+        score += 10;
+        if (userProfile.state && p.state?.toLowerCase() === userProfile.state.toLowerCase()) {
+          score += 10;
+          if (userProfile.city && p.city?.toLowerCase() === userProfile.city.toLowerCase()) {
+            score += 20;
+          }
+        }
+      }
+      if (userProfile.outnessStatus && p.outnessStatus === userProfile.outnessStatus) {
+        score += 25;
+      }
+      const sharedLangs = (p.languagesSpoken || []).filter((l: string) =>
+        viewerLangs.has(l.toLowerCase())
+      ).length;
+      score += Math.min(sharedLangs * 5, 15);
+      const sharedHobbies = (p.hobbies || []).filter((h: string) =>
+        viewerHobbies.has(h.toLowerCase())
+      ).length;
+      score += Math.min(sharedHobbies * 4, 16);
+      return score;
+    };
 
-      return {
-        ...p,
-        lastActiveAt,
-        photoAccessStatus: sentReq?.status || null,
-        photoAccessIsHidden: sentReq?.isHidden || false,
-        photoAccessIsRevoked: sentReq?.isRevoked || false,
-        photos: this.sanitizePhotos(p.photos, canViewOriginal),
-      };
-    });
+    const sanitizedProfiles = profiles
+      .map((p) => {
+        const canViewOriginal =
+          p.photoVisibility === "ALL_MEMBERS" || grantedTargetIds.has(p.userId);
+
+        const lastActiveAt = (p as any).user?.updatedAt || p.updatedAt;
+        const sentReq = photoRequestByTargetId.get(p.userId);
+
+        return {
+          ...p,
+          lastActiveAt,
+          photoAccessStatus: sentReq?.status || null,
+          photoAccessIsHidden: sentReq?.isHidden || false,
+          photoAccessIsRevoked: sentReq?.isRevoked || false,
+          photos: this.sanitizePhotos(p.photos, canViewOriginal),
+          _compatibilityScore: scoreCandidate(p),
+        };
+      })
+      .sort((a, b) => b._compatibilityScore - a._compatibilityScore)
+      .map(({ _compatibilityScore, ...rest }) => rest);
 
     return {
       data: sanitizedProfiles,
@@ -470,6 +536,25 @@ export class MatchesService {
   }
 
   async requestPhotoAccess(requesterId: string, data: RequestPhotoAccessInput) {
+    const existing = await this.prisma.client.photoAccessRequest.findUnique({
+      where: {
+        requesterId_targetId: {
+          requesterId,
+          targetId: data.targetUserId,
+        },
+      },
+    });
+
+    if (existing && existing.status === "DECLINED") {
+      if ((existing.declineCount ?? 0) >= 2) {
+        throw new BadRequestException("Photo request declined twice.");
+      }
+      const hoursSinceDecline = (Date.now() - existing.updatedAt.getTime()) / (1000 * 60 * 60);
+      if (hoursSinceDecline < 24) {
+        throw new BadRequestException("Photo request is declined. Maybe try again in 24 hours.");
+      }
+    }
+
     return this.prisma.client.photoAccessRequest.upsert({
       where: {
         requesterId_targetId: {
@@ -734,6 +819,7 @@ export class MatchesService {
       data: {
         status: data.status,
         isRevoked: false,
+        ...(data.status === "DECLINED" ? { declineCount: { increment: 1 } } : {}),
       },
     });
   }
@@ -770,6 +856,7 @@ export class MatchesService {
         status: "DECLINED",
         isHidden: false,
         isRevoked: true,
+        declineCount: { increment: 1 },
       },
     });
   }

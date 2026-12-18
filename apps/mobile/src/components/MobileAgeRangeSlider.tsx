@@ -100,11 +100,11 @@ export const MobileAgeRangeSlider: React.FC<MobileAgeRangeSliderProps> = ({
 
   return (
     <View className="space-y-2 select-none">
-      <View className="flex-row items-center justify-between mb-1">
+      <View className="flex-row items-center gap-2 mb-1">
         <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider">
-          Partner Age Range
+          Age Range
         </Text>
-        <Text className="text-rose-600 text-xs font-bold font-mono">
+        <Text className="text-rose-600 text-xs font-bold">
           {minAge} - {maxAge} yrs
         </Text>
       </View>
@@ -147,51 +147,6 @@ export const MobileAgeRangeSlider: React.FC<MobileAgeRangeSliderProps> = ({
           className="absolute w-6 h-6 rounded-full bg-white border-2 border-rose-600 shadow-md items-center justify-center"
         >
           <View className="w-2 h-2 rounded-full bg-rose-600" />
-        </View>
-      </View>
-
-      {/* Footer Stepper Adjustments */}
-      <View className="flex-row items-center justify-between mt-1">
-        <View className="flex-row items-center gap-1.5">
-          <Text className="text-[11px] text-slate-400 font-medium">Min:</Text>
-          <TouchableOpacity
-            onPress={() => onChange(Math.max(minLimit, minAge - 1), maxAge)}
-            className="w-6 h-6 rounded-md bg-slate-100 items-center justify-center border border-slate-200"
-            activeOpacity={0.7}
-          >
-            <Text className="text-slate-700 text-xs font-bold">-</Text>
-          </TouchableOpacity>
-          <Text className="text-xs font-bold text-slate-800 font-mono px-1">
-            {minAge}
-          </Text>
-          <TouchableOpacity
-            onPress={() => onChange(Math.min(maxAge - 1, minAge + 1), maxAge)}
-            className="w-6 h-6 rounded-md bg-slate-100 items-center justify-center border border-slate-200"
-            activeOpacity={0.7}
-          >
-            <Text className="text-slate-700 text-xs font-bold">+</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View className="flex-row items-center gap-1.5">
-          <Text className="text-[11px] text-slate-400 font-medium">Max:</Text>
-          <TouchableOpacity
-            onPress={() => onChange(minAge, Math.max(minAge + 1, maxAge - 1))}
-            className="w-6 h-6 rounded-md bg-slate-100 items-center justify-center border border-slate-200"
-            activeOpacity={0.7}
-          >
-            <Text className="text-slate-700 text-xs font-bold">-</Text>
-          </TouchableOpacity>
-          <Text className="text-xs font-bold text-slate-800 font-mono px-1">
-            {maxAge}
-          </Text>
-          <TouchableOpacity
-            onPress={() => onChange(minAge, Math.min(maxLimit, maxAge + 1))}
-            className="w-6 h-6 rounded-md bg-slate-100 items-center justify-center border border-slate-200"
-            activeOpacity={0.7}
-          >
-            <Text className="text-slate-700 text-xs font-bold">+</Text>
-          </TouchableOpacity>
         </View>
       </View>
     </View>

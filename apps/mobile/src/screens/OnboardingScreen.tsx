@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Platform,
   Modal,
+  Alert,
 } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
@@ -42,12 +43,18 @@ import {
   ALL_COUNTRIES,
   CountryData,
   GENDER_OPTIONS,
+  TRANSGENDER_IDENTITY_OPTIONS,
   ORIENTATION_OPTIONS,
   OUTNESS_OPTIONS,
   MARITAL_STATUS_OPTIONS,
   QUALIFICATION_OPTIONS,
+  sortEducationsByQualification,
   SECTOR_OPTIONS,
   RELIGION_OPTIONS,
+  ETHNICITY_OPTIONS,
+  SALARY_RANGE_OPTIONS,
+  isOrientationAllowedForGender,
+  isPreferredGenderAllowed,
   LANGUAGE_OPTIONS,
   HOBBY_OPTIONS,
   DIET_OPTIONS,
@@ -79,10 +86,12 @@ export interface OnboardingFormData {
   city: string;
   nationality: string;
   originCountry?: string;
+  ethnicity?: string;
   originCity?: string;
   religion: string;
   languagesSpoken: string[];
   gender: string;
+  transgenderIdentity?: string;
   orientation: string;
   pronouns: string;
   outnessStatus: string;
@@ -92,6 +101,7 @@ export interface OnboardingFormData {
   educations: EducationEntry[];
   sector: string;
   profession: string;
+  salaryRange?: string;
   photos: string[];
   photoVisibility: "MUTUAL_MATCHES_ONLY" | "REQUEST_REQUIRED" | "ALL_MEMBERS";
   bio: string;
@@ -124,52 +134,51 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
     displayName: "",
     dateOfBirth: "2000-01-01",
     heightCm: 170,
-    nationality: "",
-    originCountry: "",
+    nationality: "United States",
+    ethnicity: "",
+    originCountry: "United States",
     originCity: "",
-    country: "",
+    country: "United States",
     state: "",
     city: "",
     religion: "",
     languagesSpoken: ["English"],
-    gender: "MAN",
-    orientation: "GAY",
+    gender: "",
+    transgenderIdentity: "",
+    orientation: "",
     pronouns: "",
-    outnessStatus: "OUT_TO_ALL",
+    outnessStatus: "",
     maritalStatus: "Never Married",
     education: "Bachelor's Degree",
     degree: "",
-    educations: [
-      {
-        degree: "Bachelor's Degree",
-        degreeName: "",
-        major: "",
-        institution: "",
-      },
-    ],
+    educations: [],
     sector: "Private / IT",
     profession: "",
+    salaryRange: "",
     photos: [],
     photoVisibility: "MUTUAL_MATCHES_ONLY",
     bio: "",
-    diet: "Vegetarian",
+    diet: "",
     drinking: "Non-drinker",
     smoking: "Non-smoker",
     pets: "",
     children: "",
     hobbies: [],
     ghostModeEnabled: false,
-    preferredGenders: ["MAN"],
-    preferredOrientations: ["GAY"],
+    preferredGenders: [],
+    preferredOrientations: [],
     minAge: 22,
     maxAge: 32,
   });
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [sameAsResidenceCountry, setSameAsResidenceCountry] = useState(true);
+  const [customHobbyInput, setCustomHobbyInput] = useState("");
 
   // Searchable modal pickers
-  const [activeModal, setActiveModal] = useState<"country" | "nationality" | "originCountry" | "originCity" | "state" | "city" | "religion" | "language" | null>(null);
+  const [activeModal, setActiveModal] = useState<"country" | "nationality" | "originCountry" | "originCity" | "state" | "city" | "ethnicity" | "religion" | "language" | "salaryRange" | "sector" | "diet" | null>(null);
   const [degreePickerIndex, setDegreePickerIndex] = useState<number | null>(null);
+  const [editingEduIndex, setEditingEduIndex] = useState<number | null>(null);
   const [searchFilter, setSearchFilter] = useState("");
   const isInitialMount = useRef(true);
 
@@ -200,9 +209,9 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
   }, [formData, step]);
 
   const stepTitles = [
-    "Looking For (Preferences)",
-    "About You",
-    "Identity",
+    "I am...",
+    "I'm looking for...",
+    "About Me",
     "Marital Status",
     "Education Details",
     "Work & Career",
@@ -273,6 +282,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
   };
 
   const handleAddEducation = () => {
+    const nextIdx = (formData.educations || []).length;
     setFormData((prev) => ({
       ...prev,
       educations: [
@@ -280,6 +290,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
         { degree: "Bachelor's Degree", degreeName: "", major: "", institution: "" },
       ],
     }));
+    setEditingEduIndex(nextIdx);
   };
 
   const handleUpdateEducation = (index: number, field: keyof EducationEntry, value: any) => {
@@ -357,14 +368,10 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
   const validateStep = (): boolean => {
     setErrorMsg(null);
 
-    // Step 1: Looking For (Partner Preferences)
-    if (step === 1) {
+    // Step 2: Looking For (Partner Preferences)
+    if (step === 2) {
       if (!formData.preferredGenders || formData.preferredGenders.length === 0) {
         setErrorMsg("Please select at least one gender preference.");
-        return false;
-      }
-      if (!formData.preferredOrientations || formData.preferredOrientations.length === 0) {
-        setErrorMsg("Please select at least one orientation preference.");
         return false;
       }
       if (formData.minAge > formData.maxAge) {
@@ -373,12 +380,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
       }
     }
 
-    // Step 2: About You
-    if (step === 2) {
-      if (!formData.displayName.trim() || formData.displayName.trim().length < 2) {
-        setErrorMsg("Display Name must be at least 2 characters.");
-        return false;
-      }
+    // Step 3: About Me
+    if (step === 3) {
       if (!formData.dateOfBirth) {
         setErrorMsg("Date of birth is required.");
         return false;
@@ -408,10 +411,18 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
       }
     }
 
-    // Step 3: Identity
-    if (step === 3) {
+    // Step 1: I am...
+    if (step === 1) {
+      if (!formData.displayName.trim() || formData.displayName.trim().length < 2) {
+        setErrorMsg("Display Name must be at least 2 characters.");
+        return false;
+      }
       if (!formData.gender) {
-        setErrorMsg("Please select your Gender Identity.");
+        setErrorMsg("Please select your Gender.");
+        return false;
+      }
+      if (!formData.transgenderIdentity) {
+        setErrorMsg("Please indicate whether you identify as Transgender.");
         return false;
       }
       if (!formData.orientation) {
@@ -443,6 +454,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
       const payload = {
         displayName: formData.displayName.trim(),
         gender: formData.gender,
+        transgenderIdentity: formData.transgenderIdentity || undefined,
+        ethnicity: formData.ethnicity?.trim() || undefined,
         orientation: formData.orientation,
         pronouns: formData.pronouns.trim() || undefined,
         outnessStatus: formData.outnessStatus,
@@ -473,6 +486,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
           })),
         sector: formData.sector.trim() || undefined,
         profession: formData.profession.trim() || undefined,
+        salaryRange: formData.salaryRange?.trim() || undefined,
         photos: formData.photos,
         bio: formData.bio.trim() || undefined,
         diet: formData.diet.trim() || undefined,
@@ -565,60 +579,58 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
 
         {/* ── MAIN CARD STEP VIEW ── */}
         <View className="bg-white border border-slate-200/90 rounded-2xl p-5 mb-4 shadow-sm">
-          {/* ── STEP 1: LOOKING FOR (PARTNER PREFERENCES) ── */}
-          {step === 1 && (
+          {/* ── STEP 2: LOOKING FOR (PARTNER PREFERENCES) ── */}
+          {step === 2 && (
             <View className="space-y-7">
               <View className="mb-2">
-                <Text className="text-rose-600 text-xl font-bold">Looking For (Preferences)</Text>
+                <Text className="text-rose-600 text-xl font-bold">I'm looking for...</Text>
               </View>
 
               {/* I'm looking for a (Genders) */}
               <View className="mt-2">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                  I'M LOOKING FOR A <Text className="text-rose-500">*</Text>
-                </Text>
+                <View className="flex-row items-center justify-between mb-2">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider">
+                    PREFERRED GENDER(S) <Text className="text-rose-500">*</Text>
+                  </Text>
+                  {(() => {
+                    const allowedGenders = GENDER_OPTIONS.filter((g) =>
+                      isPreferredGenderAllowed(formData.gender, formData.orientation, g.value)
+                    ).map((g) => g.value);
+                    const allSelected =
+                      allowedGenders.length > 0 &&
+                      allowedGenders.every((g) => formData.preferredGenders.includes(g));
+                    return (
+                      <TouchableOpacity
+                        onPress={() =>
+                          handleChange("preferredGenders", allSelected ? [] : allowedGenders)
+                        }
+                        className="flex-row items-center gap-1.5"
+                      >
+                        <View className={`w-4 h-4 rounded border items-center justify-center ${allSelected ? "bg-rose-600 border-rose-600" : "bg-white border-slate-300"}`}>
+                          {allSelected && <Text className="text-white text-[10px] font-bold">✓</Text>}
+                        </View>
+                        <Text className="text-slate-600 text-[11px] font-semibold">Select All</Text>
+                      </TouchableOpacity>
+                    );
+                  })()}
+                </View>
                 <View className="flex-row flex-wrap gap-2">
                   {GENDER_OPTIONS.map((g) => {
+                    const allowed = isPreferredGenderAllowed(formData.gender, formData.orientation, g.value);
                     const sel = formData.preferredGenders.includes(g.value);
                     return (
                       <TouchableOpacity
                         key={g.value}
-                        onPress={() => togglePreferenceGender(g.value)}
-                        className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
+                        disabled={!allowed}
+                        onPress={() => allowed && togglePreferenceGender(g.value)}
+                        className={`px-3 py-2 rounded-xl border ${!allowed ? "bg-slate-100 border-slate-200 opacity-40" : sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
                           }`}
                       >
                         <Text
-                          className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
+                          className={`text-xs ${!allowed ? "text-slate-400 font-medium" : sel ? "text-white font-bold" : "text-slate-700 font-medium"
                             }`}
                         >
                           {g.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-
-              {/* Sexual Orientation */}
-              <View className="mt-3">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                  SEXUAL ORIENTATION <Text className="text-rose-500">*</Text>
-                </Text>
-                <View className="flex-row flex-wrap gap-2">
-                  {ORIENTATION_OPTIONS.map((o) => {
-                    const sel = formData.preferredOrientations.includes(o.value);
-                    return (
-                      <TouchableOpacity
-                        key={o.value}
-                        onPress={() => togglePreferenceOrientation(o.value)}
-                        className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                          }`}
-                      >
-                        <Text
-                          className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"
-                            }`}
-                        >
-                          {o.label}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -640,26 +652,11 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
             </View>
           )}
 
-          {/* ── STEP 2: ABOUT YOU ── */}
-          {step === 2 && (
+          {/* ── STEP 3: ABOUT ME ── */}
+          {step === 3 && (
             <View className="space-y-7">
               <View className="mb-2">
-                <Text className="text-rose-600 text-xl font-bold">About You</Text>
-              </View>
-
-              <View className="mt-2">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-                  NAME <Text className="text-rose-500">*</Text>
-                </Text>
-                <TextInput
-                  value={formData.displayName}
-                  onChangeText={(val) => handleChange("displayName", val)}
-                  className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
-                  placeholderTextColor="#94a3b8"
-                />
-                <Text className="text-[10px] text-slate-400 mt-1">
-                  You can use a chosen name or alias to protect your privacy.
-                </Text>
+                <Text className="text-rose-600 text-xl font-bold">About Me</Text>
               </View>
 
               {/* Date of Birth */}
@@ -737,20 +734,17 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                     STATE <Text className="text-rose-500">*</Text>
                   </Text>
                   <TouchableOpacity
+                    disabled={!formData.country}
                     onPress={() => {
-                      if (!formData.country) {
-                        setErrorMsg("Please select Country first.");
-                        return;
-                      }
                       setSearchFilter("");
                       setActiveModal("state");
                     }}
-                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                    className={`p-3 rounded-xl border flex-row items-center justify-between ${!formData.country ? "bg-slate-100 border-slate-200 opacity-50" : "bg-slate-50 border-slate-200"}`}
                   >
-                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                      {formData.state || "Select"}
+                    <Text className={`text-xs font-medium truncate flex-1 pr-1 ${!formData.country ? "text-slate-400" : "text-slate-900"}`}>
+                      {!formData.country ? "Select Country First" : (formData.state || "Select")}
                     </Text>
-                    <ChevronDown size={14} color="#64748b" />
+                    <ChevronDown size={14} color={!formData.country ? "#94a3b8" : "#64748b"} />
                   </TouchableOpacity>
                 </View>
 
@@ -759,45 +753,65 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                     CITY <Text className="text-rose-500">*</Text>
                   </Text>
                   <TouchableOpacity
+                    disabled={!formData.country || !formData.state}
                     onPress={() => {
-                      if (!formData.state) {
-                        setErrorMsg("Please select State first.");
-                        return;
-                      }
                       setSearchFilter("");
                       setActiveModal("city");
                     }}
-                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                    className={`p-3 rounded-xl border flex-row items-center justify-between ${(!formData.country || !formData.state) ? "bg-slate-100 border-slate-200 opacity-50" : "bg-slate-50 border-slate-200"}`}
                   >
-                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                      {formData.city || "Select"}
+                    <Text className={`text-xs font-medium truncate flex-1 pr-1 ${(!formData.country || !formData.state) ? "text-slate-400" : "text-slate-900"}`}>
+                      {!formData.country ? "Select Country First" : !formData.state ? "Select State First" : (formData.city || "Select")}
                     </Text>
-                    <ChevronDown size={14} color="#64748b" />
+                    <ChevronDown size={14} color={(!formData.country || !formData.state) ? "#94a3b8" : "#64748b"} />
                   </TouchableOpacity>
                 </View>
               </View>
 
               {/* Origin & Citizenship Section */}
               <View className="mt-6 pt-5 border-t border-slate-100">
-                <Text className="text-slate-800 text-sm font-extrabold uppercase tracking-wider mb-3">
-                  Origin & Citizenship
-                </Text>
+                <View className="flex-row items-center justify-between mb-3">
+                  <Text className="text-slate-800 text-sm font-extrabold uppercase tracking-wider">
+                    Origin & Citizenship
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      const next = !sameAsResidenceCountry;
+                      setSameAsResidenceCountry(next);
+                      if (next && formData.country) {
+                        handleChange("nationality", formData.country);
+                        handleChange("originCountry", formData.country);
+                      } else if (!next) {
+                        handleChange("nationality", "");
+                        handleChange("originCountry", "");
+                        handleChange("originCity", "");
+                      }
+                    }}
+                    className="flex-row items-center gap-1.5"
+                  >
+                    <View className={`w-4 h-4 rounded border items-center justify-center ${sameAsResidenceCountry ? "bg-rose-600 border-rose-600" : "bg-white border-slate-300"}`}>
+                      {sameAsResidenceCountry && <Text className="text-white text-[10px] font-bold">✓</Text>}
+                    </View>
+                    <Text className="text-slate-600 text-[11px] font-semibold">Same as Country of Residence</Text>
+                  </TouchableOpacity>
+                </View>
 
                 <View className="mb-3">
                   <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
                     NATIONALITY / CITIZENSHIP <Text className="text-rose-500">*</Text>
                   </Text>
                   <TouchableOpacity
+                    disabled={sameAsResidenceCountry}
                     onPress={() => {
                       setSearchFilter("");
                       setActiveModal("nationality");
                     }}
-                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                    className={`p-3 rounded-xl border flex-row items-center justify-between ${sameAsResidenceCountry ? "bg-slate-100 border-slate-200 opacity-50" : "bg-slate-50 border-slate-200"}`}
                   >
-                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                      {formData.nationality || "Select"}
+                    <Text className={`text-xs font-medium truncate flex-1 pr-1 ${sameAsResidenceCountry ? "text-slate-400" : "text-slate-900"}`}>
+                      {sameAsResidenceCountry ? (formData.country || "Select Country of Residence first") : (formData.nationality || "Select")}
                     </Text>
-                    <ChevronDown size={14} color="#64748b" />
+                    <ChevronDown size={14} color={sameAsResidenceCountry ? "#94a3b8" : "#64748b"} />
                   </TouchableOpacity>
                 </View>
 
@@ -806,16 +820,17 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                     COUNTRY OF ORIGIN
                   </Text>
                   <TouchableOpacity
+                    disabled={sameAsResidenceCountry}
                     onPress={() => {
                       setSearchFilter("");
                       setActiveModal("originCountry");
                     }}
-                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                    className={`p-3 rounded-xl border flex-row items-center justify-between ${sameAsResidenceCountry ? "bg-slate-100 border-slate-200 opacity-50" : "bg-slate-50 border-slate-200"}`}
                   >
-                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
-                      {formData.originCountry || "Select"}
+                    <Text className={`text-xs font-medium truncate flex-1 pr-1 ${sameAsResidenceCountry ? "text-slate-400" : "text-slate-900"}`}>
+                      {sameAsResidenceCountry ? (formData.country || "Select Country of Residence first") : (formData.originCountry || "Select")}
                     </Text>
-                    <ChevronDown size={14} color="#64748b" />
+                    <ChevronDown size={14} color={sameAsResidenceCountry ? "#94a3b8" : "#64748b"} />
                   </TouchableOpacity>
                 </View>
 
@@ -836,6 +851,24 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                   >
                     <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
                       {formData.originCity || "Select Hometown"}
+                    </Text>
+                    <ChevronDown size={14} color="#64748b" />
+                  </TouchableOpacity>
+                </View>
+
+                <View className="mb-1 mt-4 pt-3 border-t border-slate-100">
+                  <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                    ETHNICITY
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSearchFilter("");
+                      setActiveModal("ethnicity");
+                    }}
+                    className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                  >
+                    <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                      {formData.ethnicity || "Select"}
                     </Text>
                     <ChevronDown size={14} color="#64748b" />
                   </TouchableOpacity>
@@ -905,17 +938,32 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
             </View>
           )}
 
-          {/* ── STEP 3: IDENTITY ── */}
-          {step === 3 && (
+          {/* ── STEP 1: I AM... ── */}
+          {step === 1 && (
             <View className="space-y-7">
               <View className="mb-2">
-                <Text className="text-rose-600 text-xl font-bold">Identity</Text>
+                <Text className="text-rose-600 text-xl font-bold">I am...</Text>
               </View>
 
-              {/* Gender Identity */}
+              <View className="mt-2">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                  NAME <Text className="text-rose-500">*</Text>
+                </Text>
+                <TextInput
+                  value={formData.displayName}
+                  onChangeText={(val) => handleChange("displayName", val)}
+                  className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
+                  placeholderTextColor="#94a3b8"
+                />
+                <Text className="text-[10px] text-slate-400 mt-1">
+                  You can use a chosen name or alias to protect your privacy.
+                </Text>
+              </View>
+
+              {/* Gender */}
               <View className="mt-2">
                 <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
-                  GENDER IDENTITY <Text className="text-rose-500">*</Text>
+                  GENDER <Text className="text-rose-500">*</Text>
                 </Text>
                 <View className="flex-row flex-wrap gap-2">
                   {GENDER_OPTIONS.map((g) => {
@@ -923,12 +971,40 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                     return (
                       <TouchableOpacity
                         key={g.value}
-                        onPress={() => handleChange("gender", g.value)}
+                        onPress={() => {
+                          handleChange("gender", g.value);
+                          if (!isOrientationAllowedForGender(g.value, formData.orientation)) {
+                            handleChange("orientation", "");
+                          }
+                        }}
                         className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
                           }`}
                       >
                         <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
                           {g.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Do you identify as Transgender? */}
+              <View className="mt-4">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                  DO YOU IDENTIFY AS TRANSGENDER? <Text className="text-rose-500">*</Text>
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {TRANSGENDER_IDENTITY_OPTIONS.map((opt) => {
+                    const sel = formData.transgenderIdentity === opt;
+                    return (
+                      <TouchableOpacity
+                        key={opt}
+                        onPress={() => handleChange("transgenderIdentity", sel ? "" : opt)}
+                        className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"}`}
+                      >
+                        <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
+                          {opt}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -943,15 +1019,23 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                 </Text>
                 <View className="flex-row flex-wrap gap-2">
                   {ORIENTATION_OPTIONS.map((o) => {
+                    const allowed = isOrientationAllowedForGender(formData.gender, o.value);
                     const sel = formData.orientation === o.value;
                     return (
                       <TouchableOpacity
                         key={o.value}
-                        onPress={() => handleChange("orientation", o.value)}
-                        className={`px-3 py-2 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                          }`}
+                        disabled={!allowed}
+                        onPress={() => {
+                          if (!allowed) return;
+                          handleChange("orientation", o.value);
+                          const allowedGenders = GENDER_OPTIONS.filter((g) =>
+                            isPreferredGenderAllowed(formData.gender, o.value, g.value)
+                          ).map((g) => g.value);
+                          handleChange("preferredGenders", allowedGenders);
+                        }}
+                        className={`px-3 py-2 rounded-xl border ${!allowed ? "bg-slate-100 border-slate-200 opacity-40" : sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"}`}
                       >
-                        <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
+                        <Text className={`text-xs ${!allowed ? "text-slate-400 font-medium" : sel ? "text-white font-bold" : "text-slate-700"}`}>
                           {o.label}
                         </Text>
                       </TouchableOpacity>
@@ -1036,15 +1120,65 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                 <Text className="text-rose-600 text-xl font-bold">Education Details</Text>
               </View>
 
-              {formData.educations?.map((edu, idx) => (
-                <View key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-3">
-                  {formData.educations.length > 1 && (
-                    <View className="flex-row items-center justify-end mb-2">
-                      <TouchableOpacity onPress={() => handleRemoveEducation(idx)}>
-                        <Trash2 size={16} color="#ef4444" />
-                      </TouchableOpacity>
+              <TouchableOpacity
+                onPress={handleAddEducation}
+                className="py-2.5 border border-dashed border-rose-300 rounded-xl items-center flex-row justify-center bg-rose-50/50 mb-3"
+              >
+                <Plus size={16} color="#e11d48" />
+                <Text className="text-rose-600 text-xs font-bold ml-1.5">Add Qualification</Text>
+              </TouchableOpacity>
+
+              {formData.educations?.map((edu, idx) => {
+                const isEditing = editingEduIndex === idx;
+                if (!isEditing) {
+                  return (
+                    <View
+                      key={idx}
+                      className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-3 flex-row items-center justify-between gap-3"
+                    >
+                      <View className="flex-1">
+                        <Text className="text-slate-800 text-xs font-bold" numberOfLines={1}>
+                          {edu.degree || "Qualification"}
+                          {edu.degreeName ? ` • ${edu.degreeName}` : ""}
+                        </Text>
+                        <Text className="text-slate-500 text-xs mt-0.5" numberOfLines={1}>
+                          {edu.institution || "Institution not specified"}
+                          {edu.major ? ` — ${edu.major}` : ""}
+                        </Text>
+                      </View>
+                      <View className="flex-row items-center gap-2">
+                        <TouchableOpacity
+                          onPress={() => setEditingEduIndex(idx)}
+                          className="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200"
+                        >
+                          <Text className="text-rose-600 text-xs font-semibold">Edit</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => {
+                            handleRemoveEducation(idx);
+                            if (editingEduIndex === idx) setEditingEduIndex(null);
+                          }}
+                          className="p-1.5"
+                        >
+                          <Trash2 size={16} color="#ef4444" />
+                        </TouchableOpacity>
+                      </View>
                     </View>
-                  )}
+                  );
+                }
+
+                return (
+                <View key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-3">
+                  <View className="flex-row items-center justify-end mb-2">
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleRemoveEducation(idx);
+                        if (editingEduIndex === idx) setEditingEduIndex(null);
+                      }}
+                    >
+                      <Trash2 size={16} color="#ef4444" />
+                    </TouchableOpacity>
+                  </View>
 
                   {/* Qualification Level Chips */}
                   <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
@@ -1113,16 +1247,32 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                     onChangeText={(val) => handleUpdateEducation(idx, "institution", val)}
                     className="bg-white text-slate-900 p-2.5 rounded-lg border border-slate-200 text-xs"
                   />
-                </View>
-              ))}
 
-              <TouchableOpacity
-                onPress={handleAddEducation}
-                className="py-2.5 border border-dashed border-rose-300 rounded-xl items-center flex-row justify-center bg-rose-50/50"
-              >
-                <Plus size={16} color="#e11d48" />
-                <Text className="text-rose-600 text-xs font-bold ml-1.5">Add Another Qualification</Text>
-              </TouchableOpacity>
+                  <View className="flex-row justify-end mt-3">
+                    <TouchableOpacity
+                      onPress={() => {
+                        if (!edu.institution?.trim()) {
+                          Alert.alert("Required", "Please enter your School / College / University.");
+                          return;
+                        }
+                        if (edu.degree !== "High School" && !edu.degreeName) {
+                          Alert.alert("Required", "Please select a Degree / Program.");
+                          return;
+                        }
+                        setFormData((prev) => ({
+                          ...prev,
+                          educations: sortEducationsByQualification(prev.educations || []),
+                        }));
+                        setEditingEduIndex(null);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-rose-600"
+                    >
+                      <Text className="text-white text-xs font-bold">Save</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+                );
+              })}
             </View>
           )}
 
@@ -1137,23 +1287,18 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                 <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
                   SECTOR OF WORK
                 </Text>
-                <View className="flex-row flex-wrap gap-1.5">
-                  {SECTOR_OPTIONS.map((sec) => {
-                    const sel = formData.sector === sec;
-                    return (
-                      <TouchableOpacity
-                        key={sec}
-                        onPress={() => handleChange("sector", sec)}
-                        className={`px-3 py-1.5 rounded-lg border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                          }`}
-                      >
-                        <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
-                          {sec}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSearchFilter("");
+                    setActiveModal("sector");
+                  }}
+                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                >
+                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                    {formData.sector || "Select"}
+                  </Text>
+                  <ChevronDown size={14} color="#64748b" />
+                </TouchableOpacity>
               </View>
 
               <View className="mt-4">
@@ -1165,6 +1310,24 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                   onChangeText={(val) => handleChange("profession", val)}
                   className="bg-slate-50 text-slate-900 p-3 rounded-xl border border-slate-200 text-sm"
                 />
+              </View>
+
+              <View className="mt-4">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
+                  SALARY RANGE
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSearchFilter("");
+                    setActiveModal("salaryRange");
+                  }}
+                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                >
+                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                    {formData.salaryRange || "Select"}
+                  </Text>
+                  <ChevronDown size={14} color="#64748b" />
+                </TouchableOpacity>
               </View>
             </View>
           )}
@@ -1261,9 +1424,13 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                   </TouchableOpacity>
                 )}
               </View>
-              <Text className="text-[11px] text-slate-500 mt-1">
-                You can upload up to 6 photos. The first photo will be your primary profile picture.
-              </Text>
+              <View className="mt-1 space-y-0.5">
+                <Text className="text-[11px] font-semibold text-slate-500">Note:</Text>
+                <Text className="text-[11px] text-slate-400">• You can upload up to 6 photos.</Text>
+                <Text className="text-[11px] text-slate-400">• Supported formats: JPG, PNG, WebP.</Text>
+                <Text className="text-[11px] text-slate-400">• Max size per photo: 10 MB</Text>
+                <Text className="text-[11px] text-slate-400">• The first photo will be your primary profile picture.</Text>
+              </View>
             </View>
           )}
 
@@ -1297,26 +1464,21 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
 
               {/* Diet */}
               <View className="mt-2">
-                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+                <Text className="text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">
                   DIETARY PREFERENCE
                 </Text>
-                <View className="flex-row flex-wrap gap-2">
-                  {DIET_OPTIONS.map((d) => {
-                    const sel = formData.diet === d;
-                    return (
-                      <TouchableOpacity
-                        key={d}
-                        onPress={() => handleChange("diet", d)}
-                        className={`px-3 py-1.5 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"
-                          }`}
-                      >
-                        <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700"}`}>
-                          {d}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSearchFilter("");
+                    setActiveModal("diet");
+                  }}
+                  className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex-row items-center justify-between"
+                >
+                  <Text className="text-slate-900 text-xs font-medium truncate flex-1 pr-1">
+                    {formData.diet || "Select"}
+                  </Text>
+                  <ChevronDown size={14} color="#64748b" />
+                </TouchableOpacity>
               </View>
 
               {/* Drinking Habits */}
@@ -1438,7 +1600,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                   </Text>
                 </View>
                 <View className="flex-row flex-wrap gap-2">
-                  {HOBBY_OPTIONS.map((hobby) => {
+                  {Array.from(new Set([...HOBBY_OPTIONS, ...formData.hobbies])).map((hobby) => {
                     const sel = formData.hobbies.includes(hobby);
                     return (
                       <TouchableOpacity
@@ -1456,6 +1618,27 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                       </TouchableOpacity>
                     );
                   })}
+                </View>
+                <View className="mt-3 flex-row items-center gap-2">
+                  <TextInput
+                    value={customHobbyInput}
+                    maxLength={30}
+                    onChangeText={setCustomHobbyInput}
+                    placeholder="Add a custom hobby..."
+                    className="flex-1 bg-slate-50 text-slate-900 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                  />
+                  <TouchableOpacity
+                    onPress={() => {
+                      const trimmed = customHobbyInput.trim();
+                      if (trimmed.length >= 2 && !formData.hobbies.some((h) => h.toLowerCase() === trimmed.toLowerCase())) {
+                        handleChange("hobbies", [...formData.hobbies, trimmed]);
+                        setCustomHobbyInput("");
+                      }
+                    }}
+                    className="px-4 py-2 rounded-xl bg-slate-900"
+                  >
+                    <Text className="text-white text-xs font-bold">+ Add</Text>
+                  </TouchableOpacity>
                 </View>
               </View>
             </View>
@@ -1538,6 +1721,10 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                           handleChange("country", c.name);
                           handleChange("state", "");
                           handleChange("city", "");
+                          if (sameAsResidenceCountry) {
+                            handleChange("nationality", c.name);
+                            handleChange("originCountry", c.name);
+                          }
                         } else if (activeModal === "nationality") {
                           handleChange("nationality", c.name);
                         } else if (activeModal === "originCountry") {
@@ -1619,6 +1806,82 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onSuccess })
                     >
                       <Text className="text-slate-800 text-xs font-medium">{ct}</Text>
                       {formData.originCity === ct && <Check size={16} color="#e11d48" />}
+                    </TouchableOpacity>
+                  ))}
+
+              {activeModal === "diet" &&
+                DIET_OPTIONS
+                  .filter((d) => d.toLowerCase().includes(searchFilter.toLowerCase()))
+                  .map((d) => (
+                    <TouchableOpacity
+                      key={d}
+                      onPress={() => {
+                        handleChange("diet", d);
+                        setActiveModal(null);
+                      }}
+                      className={`py-3 px-2 border-b border-slate-100 flex-row items-center justify-between ${formData.diet === d ? "bg-rose-50" : ""}`}
+                    >
+                      <Text className={`text-sm ${formData.diet === d ? "text-rose-600 font-bold" : "text-slate-800"}`}>
+                        {d}
+                      </Text>
+                      {formData.diet === d && <Text className="text-rose-600 text-sm font-bold">✓</Text>}
+                    </TouchableOpacity>
+                  ))}
+
+              {activeModal === "sector" &&
+                SECTOR_OPTIONS
+                  .filter((s) => s.toLowerCase().includes(searchFilter.toLowerCase()))
+                  .map((s) => (
+                    <TouchableOpacity
+                      key={s}
+                      onPress={() => {
+                        handleChange("sector", s);
+                        setActiveModal(null);
+                      }}
+                      className={`py-3 px-2 border-b border-slate-100 flex-row items-center justify-between ${formData.sector === s ? "bg-rose-50" : ""}`}
+                    >
+                      <Text className={`text-sm ${formData.sector === s ? "text-rose-600 font-bold" : "text-slate-800"}`}>
+                        {s}
+                      </Text>
+                      {formData.sector === s && <Text className="text-rose-600 text-sm font-bold">✓</Text>}
+                    </TouchableOpacity>
+                  ))}
+
+              {activeModal === "salaryRange" &&
+                SALARY_RANGE_OPTIONS
+                  .filter((s) => s.toLowerCase().includes(searchFilter.toLowerCase()))
+                  .map((s) => (
+                    <TouchableOpacity
+                      key={s}
+                      onPress={() => {
+                        handleChange("salaryRange", s);
+                        setActiveModal(null);
+                      }}
+                      className={`py-3 px-2 border-b border-slate-100 flex-row items-center justify-between ${formData.salaryRange === s ? "bg-rose-50" : ""}`}
+                    >
+                      <Text className={`text-sm ${formData.salaryRange === s ? "text-rose-600 font-bold" : "text-slate-800"}`}>
+                        {s}
+                      </Text>
+                      {formData.salaryRange === s && <Text className="text-rose-600 text-sm font-bold">✓</Text>}
+                    </TouchableOpacity>
+                  ))}
+
+              {activeModal === "ethnicity" &&
+                ETHNICITY_OPTIONS
+                  .filter((e) => e.toLowerCase().includes(searchFilter.toLowerCase()))
+                  .map((e) => (
+                    <TouchableOpacity
+                      key={e}
+                      onPress={() => {
+                        handleChange("ethnicity", e);
+                        setActiveModal(null);
+                      }}
+                      className={`py-3 px-2 border-b border-slate-100 flex-row items-center justify-between ${formData.ethnicity === e ? "bg-rose-50" : ""}`}
+                    >
+                      <Text className={`text-sm ${formData.ethnicity === e ? "text-rose-600 font-bold" : "text-slate-800"}`}>
+                        {e}
+                      </Text>
+                      {formData.ethnicity === e && <Text className="text-rose-600 text-sm font-bold">✓</Text>}
                     </TouchableOpacity>
                   ))}
 

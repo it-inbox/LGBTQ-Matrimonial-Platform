@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../stores/auth.store";
-import { ALL_COUNTRIES } from "@everpride/shared";
+import { ALL_COUNTRIES, getCountryFlagUrl, getCountryFlagEmoji, phoneNumberSchema } from "@everpride/shared";
 import { api } from "../../lib/api";
 import { Phone, AlertCircle, ArrowRight, X, Lock, Search, Check, ChevronDown, UserPlus, HelpCircle } from "lucide-react";
 import { Button, AlertBanner } from "../ui";
@@ -10,7 +10,8 @@ export const LoginModal: React.FC = () => {
   const { isLoginModalOpen, authModalMode, closeLoginModal, login, register, sendOtp } = useAuthStore();
   const navigate = useNavigate();
 
-  const [selectedCountryCode, setSelectedCountryCode] = useState("+91");
+  const [selectedCountryCode, setSelectedCountryCode] = useState("+1");
+  const [selectedCountryIso, setSelectedCountryIso] = useState("US");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -83,8 +84,9 @@ export const LoginModal: React.FC = () => {
       return;
     }
     const fullPhone = getFullPhoneNumber();
-    if (!phoneNumber.trim() || fullPhone.replace(/\D/g, "").length < 7) {
-      setError("Please enter a valid mobile number.");
+    const parsed = phoneNumberSchema.safeParse(fullPhone);
+    if (!phoneNumber.trim() || !parsed.success) {
+      setError(parsed.error?.issues[0]?.message || "Please enter a valid mobile number.");
       return;
     }
     setError(null);
@@ -325,9 +327,21 @@ export const LoginModal: React.FC = () => {
                   >
                     {selectedCountryCode ? (
                       <>
-                        <span className="bg-brand-100 text-brand-700 font-extrabold px-1.5 py-0.5 rounded text-[11px] tracking-wide">
-                          {ALL_COUNTRIES.find((c) => c.dialCode === selectedCountryCode)?.code || ""}
-                        </span>
+                        {(() => {
+                          const matched =
+                            ALL_COUNTRIES.find((c) => c.code === selectedCountryIso) ||
+                            ALL_COUNTRIES.find((c) => c.dialCode === selectedCountryCode);
+                          const flagUrl = getCountryFlagUrl(matched?.code);
+                          return flagUrl ? (
+                            <img
+                              src={flagUrl}
+                              alt={matched?.name || "Flag"}
+                              className="w-5 h-3.5 object-cover rounded-[2px] border border-slate-200"
+                            />
+                          ) : (
+                            <span>{getCountryFlagEmoji(matched?.code)}</span>
+                          );
+                        })()}
                         <span className="text-slate-600 font-mono text-xs">{selectedCountryCode}</span>
                       </>
                     ) : (
@@ -351,12 +365,13 @@ export const LoginModal: React.FC = () => {
                       </div>
                       <div className="max-h-52 overflow-y-auto p-1 space-y-0.5">
                         {filteredCountries.map((c) => {
-                          const isSelected = selectedCountryCode === c.dialCode;
+                          const isSelected = selectedCountryIso === c.code;
                           return (
                             <button
                               type="button"
                               key={`${c.code}-${c.dialCode}`}
                               onClick={() => {
+                                setSelectedCountryIso(c.code);
                                 setSelectedCountryCode(c.dialCode);
                                 setCountryPickerOpen(false);
                               }}
@@ -366,8 +381,13 @@ export const LoginModal: React.FC = () => {
                                   : "text-slate-700 hover:bg-slate-50"
                               }`}
                             >
-                              <span className="truncate pr-2">
-                                {c.name} ({c.code})
+                              <span className="truncate pr-2 flex items-center gap-2">
+                                <img
+                                  src={getCountryFlagUrl(c.code)}
+                                  alt={c.code}
+                                  className="w-4 h-3 object-cover rounded-[2px] border border-slate-200 shrink-0"
+                                />
+                                <span className="truncate">{c.name}</span>
                               </span>
                               <span className="font-mono text-slate-500 font-bold shrink-0">
                                 {c.dialCode}
@@ -384,7 +404,7 @@ export const LoginModal: React.FC = () => {
                   type="tel"
                   required
                   value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ""))}
                   placeholder="98765 43210"
                   className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500 transition-all font-mono"
                   autoFocus

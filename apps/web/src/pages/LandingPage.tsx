@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Shield,
   EyeOff,
@@ -19,17 +19,35 @@ import {
 import { useAuthStore } from "../stores/auth.store";
 
 import heroCoupleImg from "/hero-couple.jpg";
+import { isOrientationAllowedForGender } from "@everpride/shared";
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const queryOrientation = searchParams.get("orientation")?.toLowerCase();
   const { isAuthenticated, profile, openLoginModal } = useAuthStore();
 
+  const heroImageUrl =
+    queryOrientation === "gay"
+      ? "/hero-gay.jpg"
+      : queryOrientation === "lesbian"
+        ? "/hero-lesbian.jpg"
+        : heroCoupleImg;
+
   // "Looking For" Hero Matchmaker Card State
-  const [lookingFor, setLookingFor] = useState({
-    gender: "MAN",
-    orientation: "GAY",
-    minAge: 22,
-    maxAge: 32,
+  const [lookingFor, setLookingFor] = useState(() => {
+    if (queryOrientation === "gay") {
+      return { gender: "MAN", orientation: "GAY", minAge: 22, maxAge: 32 };
+    }
+    if (queryOrientation === "lesbian") {
+      return { gender: "WOMAN", orientation: "LESBIAN", minAge: 22, maxAge: 32 };
+    }
+    return {
+      gender: "",
+      orientation: "",
+      minAge: 22,
+      maxAge: 32,
+    };
   });
 
   // Interactive Privacy Simulator State
@@ -96,7 +114,7 @@ export const LandingPage: React.FC = () => {
       <section
         className="relative w-full h-[calc(100vh-4rem)] min-h-[600px] flex flex-col justify-end pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 text-center overflow-hidden border-b border-slate-200/40 bg-cover bg-top"
         style={{
-          backgroundImage: `url(${heroCoupleImg})`,
+          backgroundImage: `url(${heroImageUrl})`,
         }}
       >
         <div className="max-w-7xl mx-auto w-full relative z-10">
@@ -119,19 +137,23 @@ export const LandingPage: React.FC = () => {
                 {/* Gender */}
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
-                    I'm looking for a
+                    I'm looking for...
                   </label>
                   <select
                     value={lookingFor.gender}
-                    onChange={(e) => setLookingFor({ ...lookingFor, gender: e.target.value })}
+                    onChange={(e) => {
+                      const nextGender = e.target.value;
+                      const nextOrientation = isOrientationAllowedForGender(nextGender, lookingFor.orientation)
+                        ? lookingFor.orientation
+                        : "";
+                      setLookingFor({ ...lookingFor, gender: nextGender, orientation: nextOrientation });
+                    }}
                     className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-brand-500 transition-colors"
                   >
-                    <option value="">Select</option>
+                    <option value="">Select gender</option>
                     <option value="MAN">Man</option>
                     <option value="WOMAN">Woman</option>
                     <option value="NON_BINARY">Non-Binary</option>
-                    <option value="TRANS_MAN">Trans Man</option>
-                    <option value="TRANS_WOMAN">Trans Woman</option>
                     <option value="GENDERQUEER">Genderqueer</option>
                     <option value="AGENDER">Agender</option>
                     <option value="OTHER">Other</option>
@@ -141,15 +163,16 @@ export const LandingPage: React.FC = () => {
                 {/* Sexual Orientation */}
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
-                    Orientation
+                    I am...
                   </label>
                   <select
                     value={lookingFor.orientation}
                     onChange={(e) => setLookingFor({ ...lookingFor, orientation: e.target.value })}
                     className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-brand-500 transition-colors"
                   >
-                    <option value="GAY">Gay</option>
-                    <option value="LESBIAN">Lesbian</option>
+                    <option value="">Select orientation</option>
+                    {isOrientationAllowedForGender(lookingFor.gender, "GAY") && <option value="GAY">Gay</option>}
+                    {isOrientationAllowedForGender(lookingFor.gender, "LESBIAN") && <option value="LESBIAN">Lesbian</option>}
                     <option value="BISEXUAL">Bisexual</option>
                     <option value="PANSEXUAL">Pansexual</option>
                     <option value="QUEER">Queer</option>
@@ -162,7 +185,7 @@ export const LandingPage: React.FC = () => {
                 {/* Age Range (18 to 40, plus 40+) */}
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
-                    Aged
+                    Aged Between
                   </label>
                   <div className="flex items-center gap-1.5">
                     <select

@@ -38,6 +38,7 @@ import {
   OUTNESS_OPTIONS,
   MARITAL_STATUS_OPTIONS,
   QUALIFICATION_OPTIONS,
+  sortEducationsByQualification,
   DEGREE_OPTIONS_BY_QUALIFICATION,
   SECTOR_OPTIONS,
   LANGUAGE_OPTIONS,
@@ -47,6 +48,10 @@ import {
   SMOKING_OPTIONS,
   PET_OPTIONS,
   CHILDREN_OPTIONS,
+  ETHNICITY_OPTIONS,
+  SALARY_RANGE_OPTIONS,
+  TRANSGENDER_IDENTITY_OPTIONS,
+  isOrientationAllowedForGender,
 } from "@everpride/shared";
 import { getStatesForCountry, getCitiesForState, getCitiesForCountry } from "../data/locations";
 import { api } from "../lib/api";
@@ -110,6 +115,10 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
 
   const [sector, setSector] = useState(profile?.sector || "Private / IT");
   const [profession, setProfession] = useState(profile?.profession || "");
+  const [salaryRange, setSalaryRange] = useState((profile as any)?.salaryRange || "");
+  const [ethnicity, setEthnicity] = useState((profile as any)?.ethnicity || "");
+  const [transgenderIdentity, setTransgenderIdentity] = useState((profile as any)?.transgenderIdentity || "");
+  const [customHobbyInput, setCustomHobbyInput] = useState("");
   const [bio, setBio] = useState(profile?.bio || "");
 
   const [diet, setDiet] = useState(profile?.diet || "Vegetarian");
@@ -129,6 +138,7 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
     "country" | "nationality" | "originCountry" | "originCity" | "state" | "city" | "languages" | null
   >(null);
   const [pickerSearch, setPickerSearch] = useState("");
+  const [editingEduIndex, setEditingEduIndex] = useState<number | null>(null);
 
   // Sync state whenever profile updates or modal opens
   useEffect(() => {
@@ -166,6 +176,9 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
       );
       setSector(profile.sector || "Private / IT");
       setProfession(profile.profession || "");
+      setSalaryRange((profile as any).salaryRange || "");
+      setEthnicity((profile as any).ethnicity || "");
+      setTransgenderIdentity((profile as any).transgenderIdentity || "");
       setBio(profile.bio || "");
       setDiet(profile.diet || "Vegetarian");
       setDrinking(profile.drinking || "Non-drinker");
@@ -287,6 +300,9 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
         degree: (educations?.[0]?.degreeName || "").trim() || undefined,
         sector: sector.trim() || undefined,
         profession: profession.trim() || undefined,
+        salaryRange: salaryRange || undefined,
+        ethnicity: ethnicity || undefined,
+        transgenderIdentity: transgenderIdentity || undefined,
         bio: bio.trim() || undefined,
         diet: diet.trim() || undefined,
         drinking: drinking || undefined,
@@ -630,7 +646,12 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
                       return (
                         <TouchableOpacity
                           key={g.value}
-                          onPress={() => setGender(g.value)}
+                          onPress={() => {
+                            setGender(g.value);
+                            if (!isOrientationAllowedForGender(g.value, orientation)) {
+                              setOrientation("" as any);
+                            }
+                          }}
                           className={`px-3 py-1.5 rounded-xl border ${sel
                             ? "bg-rose-600 border-rose-600"
                             : "bg-slate-50 border-slate-200"
@@ -648,13 +669,38 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
                   </View>
                 </View>
 
+                {/* Do you identify as Transgender? */}
+                <View>
+                  <Text className="text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    Do you identify as Transgender?
+                  </Text>
+                  <View className="flex-row flex-wrap gap-2">
+                    {TRANSGENDER_IDENTITY_OPTIONS.map((opt) => {
+                      const sel = transgenderIdentity === opt;
+                      return (
+                        <TouchableOpacity
+                          key={opt}
+                          onPress={() => setTransgenderIdentity(sel ? "" : opt)}
+                          className={`px-3 py-1.5 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"}`}
+                        >
+                          <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"}`}>
+                            {opt}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+
                 {/* Sexual Orientation */}
                 <View>
                   <Text className="text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Sexual Orientation *
+                    I am... *
                   </Text>
                   <View className="flex-row flex-wrap gap-2">
-                    {ORIENTATION_OPTIONS.map((o) => {
+                    {ORIENTATION_OPTIONS.filter((o) =>
+                      isOrientationAllowedForGender(gender, o.value)
+                    ).map((o) => {
                       const sel = orientation === o.value;
                       return (
                         <TouchableOpacity
@@ -769,28 +815,85 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
                   Education Details
                 </Text>
 
+                {/* Add Qualification Button */}
+                <TouchableOpacity
+                  onPress={() => {
+                    const nextIdx = educations.length;
+                    setEducations([
+                      ...educations,
+                      {
+                        degree: "Bachelor's Degree",
+                        degreeName: "",
+                        major: "",
+                        institution: "",
+                      },
+                    ]);
+                    setEditingEduIndex(nextIdx);
+                  }}
+                  className="py-2.5 rounded-xl border border-dashed border-rose-300 bg-rose-50/50 flex-row items-center justify-center gap-1.5 active:bg-rose-100/50 mb-3"
+                >
+                  <Plus size={15} color="#e11d48" />
+                  <Text className="text-xs font-bold text-rose-600">
+                    Add Qualification
+                  </Text>
+                </TouchableOpacity>
+
                 <View className="space-y-4">
                   {educations.map((edu, idx) => {
-                    const degreeList =
-                      DEGREE_OPTIONS_BY_QUALIFICATION[edu.degree] || [];
+                    const isEditing = editingEduIndex === idx;
+                    if (!isEditing) {
+                      return (
+                        <View
+                          key={idx}
+                          className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex-row items-center justify-between gap-3"
+                        >
+                          <View className="flex-1">
+                            <Text className="text-xs font-bold text-slate-800" numberOfLines={1}>
+                              {edu.degree || "Qualification"}
+                              {edu.degreeName ? ` • ${edu.degreeName}` : ""}
+                            </Text>
+                            <Text className="text-xs text-slate-500 mt-0.5" numberOfLines={1}>
+                              {edu.institution || "Institution not specified"}
+                              {edu.major ? ` — ${edu.major}` : ""}
+                            </Text>
+                          </View>
+                          <View className="flex-row items-center gap-2">
+                            <TouchableOpacity
+                              onPress={() => setEditingEduIndex(idx)}
+                              className="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200"
+                            >
+                              <Text className="text-rose-600 text-xs font-semibold">Edit</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setEducations(educations.filter((_, i) => i !== idx));
+                                if (editingEduIndex === idx) setEditingEduIndex(null);
+                              }}
+                              className="p-1.5 rounded-md bg-rose-50"
+                            >
+                              <Trash2 size={14} color="#e11d48" />
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+                      );
+                    }
 
                     return (
                       <View
                         key={idx}
                         className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3"
                       >
-                        {educations.length > 1 && (
-                          <View className="flex-row items-center justify-end">
-                            <TouchableOpacity
-                              onPress={() =>
-                                setEducations(educations.filter((_, i) => i !== idx))
-                              }
-                              className="p-1 rounded-md bg-rose-50"
-                            >
-                              <Trash2 size={14} color="#e11d48" />
-                            </TouchableOpacity>
-                          </View>
-                        )}
+                        <View className="flex-row items-center justify-end">
+                          <TouchableOpacity
+                            onPress={() => {
+                              setEducations(educations.filter((_, i) => i !== idx));
+                              if (editingEduIndex === idx) setEditingEduIndex(null);
+                            }}
+                            className="p-1 rounded-md bg-rose-50"
+                          >
+                            <Trash2 size={14} color="#e11d48" />
+                          </TouchableOpacity>
+                        </View>
 
                         {/* Level Chips */}
                         <Text className="text-[10px] font-bold text-slate-600 uppercase mb-1">
@@ -877,32 +980,51 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
                             className="bg-white text-slate-900 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium"
                           />
                         </View>
+
+                        <View className="flex-row justify-end pt-1">
+                          <TouchableOpacity
+                            onPress={() => {
+                              if (!edu.institution?.trim()) {
+                                Alert.alert("Required", "Please enter your School / College / University.");
+                                return;
+                              }
+                              if (edu.degree !== "High School" && !edu.degreeName?.trim()) {
+                                Alert.alert("Required", "Please enter your Degree / Program.");
+                                return;
+                              }
+                              setEducations(sortEducationsByQualification(educations));
+                              setEditingEduIndex(null);
+                            }}
+                            className="px-4 py-2 rounded-xl bg-rose-600"
+                          >
+                            <Text className="text-white text-xs font-bold">Save</Text>
+                          </TouchableOpacity>
+                        </View>
                       </View>
                     );
                   })}
-
-                  {/* Add Qualification Button */}
-                  <TouchableOpacity
-                    onPress={() =>
-                      setEducations([
-                        ...educations,
-                        {
-                          degree: "Bachelor's Degree",
-                          degreeName: "",
-                          major: "",
-                          institution: "",
-                        },
-                      ])
-                    }
-                    className="py-2.5 rounded-xl border border-dashed border-rose-300 bg-rose-50/50 flex-row items-center justify-center gap-1.5 active:bg-rose-100/50"
-                  >
-                    <Plus size={15} color="#e11d48" />
-                    <Text className="text-xs font-bold text-rose-600">
-                      Add Qualification
-                    </Text>
-                  </TouchableOpacity>
                 </View>
               </View>
+
+                <View className="mt-4">
+                  <Text className="text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    Salary Range
+                  </Text>
+                  <View className="flex-row flex-wrap gap-2">
+                    {SALARY_RANGE_OPTIONS.map((sal) => {
+                      const sel = salaryRange === sal;
+                      return (
+                        <TouchableOpacity
+                          key={sal}
+                          onPress={() => setSalaryRange(sel ? "" : sal)}
+                          className={`px-3 py-1.5 rounded-xl border ${sel ? "bg-rose-600 border-rose-600" : "bg-slate-50 border-slate-200"}`}
+                        >
+                          <Text className={`text-xs ${sel ? "text-white font-bold" : "text-slate-700 font-medium"}`}>{sal}</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
 
               <View className="h-px bg-slate-100 my-6" />
 
@@ -1139,7 +1261,7 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
                       </Text>
                     </View>
                     <View className="flex-row flex-wrap gap-1.5">
-                      {HOBBY_OPTIONS.map((hb) => {
+                      {Array.from(new Set([...HOBBY_OPTIONS, ...hobbies])).map((hb) => {
                         const sel = hobbies.includes(hb);
                         return (
                           <TouchableOpacity
@@ -1159,6 +1281,27 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
                           </TouchableOpacity>
                         );
                       })}
+                    </View>
+                    <View className="mt-3 flex-row items-center gap-2">
+                      <TextInput
+                        value={customHobbyInput}
+                        maxLength={30}
+                        onChangeText={setCustomHobbyInput}
+                        placeholder="Add a custom hobby..."
+                        className="flex-1 bg-slate-50 text-slate-900 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                      />
+                      <TouchableOpacity
+                        onPress={() => {
+                          const trimmed = customHobbyInput.trim();
+                          if (trimmed.length >= 2 && !hobbies.some((h) => h.toLowerCase() === trimmed.toLowerCase())) {
+                            setHobbies([...hobbies, trimmed]);
+                            setCustomHobbyInput("");
+                          }
+                        }}
+                        className="px-4 py-2 rounded-xl bg-slate-900"
+                      >
+                        <Text className="text-white text-xs font-bold">+ Add</Text>
+                      </TouchableOpacity>
                     </View>
                   </View>
                 </View>

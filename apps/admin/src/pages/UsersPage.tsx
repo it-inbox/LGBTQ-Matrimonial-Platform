@@ -372,7 +372,7 @@ export const UsersPage: React.FC = () => {
                       </td>
 
                       <td className="py-3 px-4 text-slate-400 font-mono text-[11px]">
-                        {new Date(u.createdAt).toLocaleDateString()}
+                        {new Date(u.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                       </td>
 
                       <td className="py-3 px-4 text-right">

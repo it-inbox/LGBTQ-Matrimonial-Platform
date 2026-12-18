@@ -10,7 +10,7 @@ import {
 import * as crypto from "crypto";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { TokenService } from "@everpride/auth";
-import { RegisterInput, LoginInput, SendOtpInput, VerifyOtpInput } from "@everpride/shared";
+import { RegisterInput, LoginInput, SendOtpInput, VerifyOtpInput, sortEducationsByQualification } from "@everpride/shared";
 import { SmsService } from "./sms.service.js";
 import { PaymentsService } from "../payments/payments.service.js";
 import { getJwtSecrets } from "../../config/jwt.config.js";
@@ -365,7 +365,12 @@ export class AuthService {
         role: "USER",
         onboardingCompleted: !!profile,
       },
-      profile,
+      profile: profile
+        ? {
+            ...profile,
+            educations: sortEducationsByQualification(profile.educations),
+          }
+        : null,
       membership,
     };
   }

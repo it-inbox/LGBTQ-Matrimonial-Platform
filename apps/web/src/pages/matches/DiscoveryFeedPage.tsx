@@ -899,7 +899,7 @@ export const DiscoveryFeedPage: React.FC = () => {
                 }}
                 className="w-2/3"
               >
-                Apply Criteria {feedResult?.pagination?.total ? `(${feedResult.pagination.total.toLocaleString()} Matches)` : ""}
+                Apply Criteria
               </Button>
             </div>
           </div>

@@ -269,13 +269,13 @@ export const DiscoverScreen: React.FC<{
                   ) : item.photoAccessStatus === "DECLINED" ? (
                     <View className="mt-2 px-2.5 py-1 rounded-full bg-rose-500/30 border border-rose-400/40">
                       <Text className="text-rose-200 text-[10px] font-bold text-center">
-                        Declined
+                        Photo request is declined. Maybe try again in 24 hours.
                       </Text>
                     </View>
                   ) : item.photoAccessIsHidden || item.photoAccessIsRevoked ? (
                     <View className="mt-2 px-2.5 py-1 rounded-full bg-slate-500/30 border border-slate-400/40">
                       <Text className="text-slate-200 text-[10px] font-bold text-center">
-                        Temporarily Revoked
+                        Photo request is declined. Maybe try again in 24 hours.
                       </Text>
                     </View>
                   ) : (
@@ -508,8 +508,8 @@ export const DiscoverScreen: React.FC<{
             <TouchableOpacity
               onPress={() => setIsFilterModalOpen(true)}
               className={`flex-row items-center px-3.5 py-1.5 rounded-full mr-2 border ${activeFilterCount > 0
-                  ? "bg-rose-50 border-rose-300"
-                  : "bg-slate-100 border-slate-200"
+                ? "bg-rose-50 border-rose-300"
+                : "bg-slate-100 border-slate-200"
                 }`}
             >
               <SlidersHorizontal

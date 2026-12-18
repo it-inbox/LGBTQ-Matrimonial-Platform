@@ -4,11 +4,15 @@ export const GENDER_OPTIONS: { label: string; value: Gender }[] = [
   { label: "Man", value: "MAN" },
   { label: "Woman", value: "WOMAN" },
   { label: "Non-Binary", value: "NON_BINARY" },
-  { label: "Trans Man", value: "TRANS_MAN" },
-  { label: "Trans Woman", value: "TRANS_WOMAN" },
   { label: "Genderqueer", value: "GENDERQUEER" },
   { label: "Agender", value: "AGENDER" },
   { label: "Other", value: "OTHER" },
+];
+
+export const TRANSGENDER_IDENTITY_OPTIONS: string[] = [
+  "Yes",
+  "No",
+  "Prefer not to say",
 ];
 
 export const ORIENTATION_OPTIONS: { label: string; value: Orientation }[] = [
@@ -20,6 +24,54 @@ export const ORIENTATION_OPTIONS: { label: string; value: Orientation }[] = [
   { label: "Asexual", value: "ASEXUAL" },
   { label: "Demisexual", value: "DEMISEXUAL" },
   { label: "Other", value: "OTHER" },
+];
+
+export function isOrientationAllowedForGender(gender?: string, orientation?: string): boolean {
+  if (!gender || !orientation) return true;
+  if ((gender === "MAN" || gender === "TRANS_MAN") && orientation === "LESBIAN") return false;
+  if ((gender === "WOMAN" || gender === "TRANS_WOMAN") && orientation === "GAY") return false;
+  return true;
+}
+
+export function isPreferredGenderAllowed(
+  _userGender?: string,
+  userOrientation?: string,
+  targetGender?: string
+): boolean {
+  if (!userOrientation || !targetGender) return true;
+  if (userOrientation === "GAY" && (targetGender === "WOMAN" || targetGender === "TRANS_WOMAN")) {
+    return false;
+  }
+  if (userOrientation === "LESBIAN" && (targetGender === "MAN" || targetGender === "TRANS_MAN")) {
+    return false;
+  }
+  return true;
+}
+
+export const ETHNICITY_OPTIONS: string[] = [
+  "Asian",
+  "South Asian",
+  "Southeast Asian",
+  "Black / African Descent",
+  "Hispanic / Latino",
+  "Middle Eastern / North African",
+  "Native American / Indigenous",
+  "Pacific Islander",
+  "White / Caucasian",
+  "Multiracial / Mixed",
+  "Other",
+  "Prefer not to say",
+];
+
+export const SALARY_RANGE_OPTIONS: string[] = [
+  "Prefer not to say",
+  "Under $30,000",
+  "$30,000 – $50,000",
+  "$50,000 – $75,000",
+  "$75,000 – $100,000",
+  "$100,000 – $150,000",
+  "$150,000 – $250,000",
+  "$250,000+",
 ];
 
 export const OUTNESS_OPTIONS: { id: OutnessStatus; label: string }[] = [
@@ -37,83 +89,92 @@ export const MARITAL_STATUS_OPTIONS: { id: string; desc: string }[] = [
 ];
 
 export const QUALIFICATION_OPTIONS: string[] = [
-  "Doctorate / Ph.D",
+  "Doctoral Degree",
   "Master's Degree",
   "Bachelor's Degree",
-  "Diploma",
+  "Associate Degree",
   "High School",
+  "Trade Certificate",
   "Other",
 ];
 
+export function getQualificationRank(qualification?: string | null): number {
+  if (!qualification) return QUALIFICATION_OPTIONS.length;
+  const idx = QUALIFICATION_OPTIONS.indexOf(qualification);
+  return idx === -1 ? QUALIFICATION_OPTIONS.length : idx;
+}
+
+export function sortEducationsByQualification<
+  T extends { qualification?: string | null; degree?: string | null }
+>(educations: T[]): T[] {
+  return [...educations].sort((a, b) => {
+    const rankA = getQualificationRank(a.qualification || a.degree);
+    const rankB = getQualificationRank(b.qualification || b.degree);
+    return rankA - rankB;
+  });
+}
+
 export const DEGREE_OPTIONS_BY_QUALIFICATION: Record<string, string[]> = {
-  "Doctorate / Ph.D": [
-    "Ph.D (Doctor of Philosophy)",
-    "Professional Doctorate (Ed.D, DBA, Psy.D)",
-    "Medical Doctorate (M.D. / D.M. / M.S. / MBBS Specialist)",
-    "Doctor of Science (D.Sc / Sc.D)",
-    "Doctor of Laws (LL.D / S.J.D / J.S.D)",
-    "Doctor of Pharmacy (Pharm.D)",
-    "Post-Doctoral Fellow",
-    "Other Doctorate",
+  "Doctoral Degree": [
+    "Ph.D. (Doctor of Philosophy)",
+    "M.D. (Doctor of Medicine)",
+    "D.O. (Doctor of Osteopathic Medicine)",
+    "J.D. (Juris Doctor)",
+    "Ed.D. (Doctor of Education)",
+    "Psy.D. (Doctor of Psychology)",
+    "D.D.S. (Doctor of Dental Surgery)",
+    "Pharm.D. (Doctor of Pharmacy)",
+    "D.N.P. (Doctor of Nursing Practice)",
+    "D.B.A. (Doctor of Business Administration)",
+    "Other",
   ],
   "Master's Degree": [
-    "M.S. / M.Sc / M.Tech (Science & Engineering)",
-    "MBA (Master of Business Administration)",
-    "M.A. (Master of Arts / Humanities)",
-    "M.Eng (Master of Engineering)",
-    "M.Com / M.Fin (Commerce & Finance)",
-    "MCA / M.S. IT (Computer Science & IT)",
-    "M.D. / M.S. / MDS (Medicine & Dental Surgery)",
-    "LL.M (Master of Laws)",
-    "M.Des (Master of Design)",
-    "M.Arch (Master of Architecture)",
-    "M.Ed (Education)",
-    "M.P.A. / M.P.P. (Public Admin & Policy)",
-    "M.P.H. (Public Health)",
-    "M.S.W. (Social Work)",
-    "Other Master's",
+    "M.S. (Master of Science)",
+    "M.A. (Master of Arts)",
+    "M.B.A. (Master of Business Administration)",
+    "M.Eng. (Master of Engineering)",
+    "M.Ed. (Master of Education)",
+    "M.P.H. (Master of Public Health)",
+    "M.S.W. (Master of Social Work)",
+    "M.F.A. (Master of Fine Arts)",
+    "M.P.A. (Master of Public Administration)",
+    "LL.M. (Master of Laws)",
+    "M.Arch. (Master of Architecture)",
+    "M.S.N. (Master of Science in Nursing)",
+    "Other",
   ],
   "Bachelor's Degree": [
-    "B.S. / B.Sc / B.Tech / B.E. (Science, Engineering & Tech)",
-    "B.A. (Bachelor of Arts / Humanities)",
-    "B.B.A. / B.Com / B.M.S. (Business, Commerce & Management)",
-    "B.C.A. / B.S. IT (Computer Applications & IT)",
-    "M.D. / M.B.B.S. (Medicine & Surgery - Primary Medical Degree)",
-    "B.D.S. (Dental Surgery)",
-    "B.Pharm (Pharmacy)",
-    "LL.B / J.D. (Law)",
-    "B.Arch (Architecture)",
-    "B.Des / B.F.A. (Design & Fine Arts)",
-    "B.Ed (Education)",
-    "B.S.N. / B.Sc Nursing (Nursing)",
-    "B.H.M. (Hospitality & Hotel Management)",
-    "B.J. / B.M.C. (Journalism & Communication)",
-    "Other Bachelor's",
+    "B.S. (Bachelor of Science)",
+    "B.A. (Bachelor of Arts)",
+    "B.B.A. (Bachelor of Business Administration)",
+    "B.F.A. (Bachelor of Fine Arts)",
+    "B.S.N. (Bachelor of Science in Nursing)",
+    "B.Eng. (Bachelor of Engineering)",
+    "B.Arch. (Bachelor of Architecture)",
+    "B.S.W. (Bachelor of Social Work)",
+    "Other",
   ],
-  "Diploma": [
-    "Associate Degree (A.A. / A.S. / A.A.S.)",
-    "Post-Graduate Diploma (PGD / PGCert)",
-    "Technical / Engineering Diploma",
-    "Vocational / Trade Certificate (ITI / Apprenticeship)",
-    "Diploma in Computing / IT",
-    "Diploma in Nursing / Healthcare",
-    "Diploma in Business / Management",
-    "Diploma in Design / Media",
-    "Other Diploma / Certificate",
+  "Associate Degree": [
+    "A.A. (Associate of Arts)",
+    "A.S. (Associate of Science)",
+    "A.A.S. (Associate of Applied Science)",
+    "Some College (No Degree)",
+    "Other",
   ],
   "High School": [
-    "High School Diploma / Secondary Certificate",
-    "Higher Secondary / 12th Standard",
-    "IB (International Baccalaureate)",
-    "Cambridge / A-Levels / IGCSE",
-    "Other High School",
+    "High School Diploma",
+    "GED (General Educational Development)",
+    "Other",
+  ],
+  "Trade Certificate": [
+    "Trade Certificate",
+    "Apprenticeship License",
+    "Professional Certification (CPA, CFA, PMP, RN)",
+    "Other",
   ],
   "Other": [
-    "Chartered / Certified Accountant (CPA, CA, ACCA)",
-    "Chartered Financial Analyst (CFA / FRM)",
-    "Professional Certification / License (PMP, Bar, Board)",
-    "Self-Taught / Alternative Education",
-    "Other Qualification",
+    "Self-Taught",
+    "Other",
   ],
 };
 
@@ -131,14 +192,14 @@ export const DEGREE_OPTIONS: string[] = Array.from(
 );
 
 export const SECTOR_OPTIONS: string[] = [
-  "Private / IT",
-  "Finance & Banking",
-  "Healthcare & Medicine",
-  "Education & Academia",
-  "Government / PSU",
-  "Business / Entrepreneur",
-  "Media & Creative",
-  "Legal & Law",
+  "Technology",
+  "Finance",
+  "Healthcare",
+  "Education",
+  "Government",
+  "Business",
+  "Media",
+  "Legal",
   "Other",
 ];
 
@@ -152,8 +213,14 @@ export const RELIGION_OPTIONS: string[] = [
   "Judaism",
   "Jainism",
   "Baháʼí",
+  "Zoroastrianism / Parsi",
+  "Unitarian Universalist",
+  "Pagan / Wiccan",
   "Spiritual but not religious",
   "Atheist / Agnostic",
+  "Humanist / Secular",
+  "Interfaith",
+  "Prefer not to say",
   "Other",
 ];
 
@@ -266,7 +333,15 @@ export const DIET_OPTIONS: string[] = [
   "Vegetarian",
   "Vegan",
   "Eggetarian",
+  "Pescatarian",
   "Non-Vegetarian",
+  "Halal",
+  "Kosher",
+  "Jain",
+  "Gluten-Free",
+  "Keto / Low-Carb",
+  "Flexitarian",
+  "Other",
 ];
 
 export const DRINKING_OPTIONS: { id: string; label: string }[] = [

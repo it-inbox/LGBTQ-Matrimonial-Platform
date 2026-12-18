@@ -158,6 +158,7 @@ describe("ChatService", () => {
           senderId: "user1",
           recipientId: "user2",
           content: "hello",
+          isDelivered: false,
         },
       });
       expect(result.message).toEqual(createdMsg);

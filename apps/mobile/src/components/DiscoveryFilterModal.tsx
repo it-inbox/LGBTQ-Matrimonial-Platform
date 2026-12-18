@@ -302,7 +302,7 @@ export const DiscoveryFilterModal: React.FC<DiscoveryFilterModalProps> = ({
               className="flex-2 py-3 bg-rose-600 rounded-xl items-center justify-center"
             >
               <Text className="text-xs font-bold text-white">
-                Apply Criteria {totalMatchesCount ? `(${totalMatchesCount})` : ""}
+                Apply Criteria
               </Text>
             </TouchableOpacity>
           </View>

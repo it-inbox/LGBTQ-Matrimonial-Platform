@@ -4,6 +4,18 @@ export interface CountryData {
   dialCode: string;
 }
 
+export function getCountryFlagEmoji(code?: string | null): string {
+  if (!code || code.length !== 2) return "🌐";
+  const upper = code.toUpperCase();
+  const codePoints = [...upper].map((char) => 0x1f1e6 + char.charCodeAt(0) - 65);
+  return String.fromCodePoint(...codePoints);
+}
+
+export function getCountryFlagUrl(code?: string | null): string {
+  if (!code || code.length !== 2) return "";
+  return `https://flagcdn.com/24x18/${code.toLowerCase()}.png`;
+}
+
 export const ALL_COUNTRIES: CountryData[] = [
   { name: "Afghanistan", code: "AF", dialCode: "+93" },
   { name: "Albania", code: "AL", dialCode: "+355" },

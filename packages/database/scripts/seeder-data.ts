@@ -66,13 +66,26 @@ export const PROFESSIONS = [
 ];
 
 export const SECTORS = [
-  "Private / IT", "Finance & Banking", "Healthcare & Medicine", "Education & Academia",
-  "Government / Public Sector", "Business / Entrepreneur", "Media, Design & Creative", "Legal & Law", "Other"
+  "Technology", "Finance", "Healthcare", "Education",
+  "Government", "Business", "Media", "Legal", "Other"
 ];
 
 export const EDUCATIONS = [
-  "Doctorate / Ph.D", "Master's Degree", "Bachelor's Degree", "Diploma", "High School", "Other"
+  "Doctoral Degree", "Master's Degree", "Bachelor's Degree", "Associate Degree", "High School", "Trade Certificate", "Other"
 ];
+
+export const ETHNICITIES = [
+  "Asian", "South Asian", "Southeast Asian", "Black / African Descent",
+  "Hispanic / Latino", "Middle Eastern / North African", "White / Caucasian",
+  "Multiracial / Mixed", "Prefer not to say"
+];
+
+export const SALARY_RANGES = [
+  "Prefer not to say", "Under $30,000", "$30,000 – $50,000", "$50,000 – $75,000",
+  "$75,000 – $100,000", "$100,000 – $150,000", "$150,000 – $250,000", "$250,000+"
+];
+
+export const TRANSGENDER_IDENTITIES = ["Yes", "No", "Prefer not to say"] as const;
 
 export const RELIGIONS = [
   "Christianity", "Islam", "Hinduism", "Buddhism", "Folk Religion / Shinto / Taoism",
@@ -83,7 +96,10 @@ export const MARITAL_STATUSES = [
   "Never Married", "Never Married", "Never Married", "Divorced", "Awaiting Divorce", "Widowed"
 ];
 
-export const DIETS = ["Vegetarian", "Vegan", "Eggetarian", "Non-Vegetarian"];
+export const DIETS = [
+  "Vegetarian", "Vegan", "Eggetarian", "Pescatarian", "Non-Vegetarian",
+  "Halal", "Kosher", "Jain", "Gluten-Free", "Keto / Low-Carb", "Flexitarian", "Other"
+];
 
 export const HOBBIES = [
   "Photography", "Running", "Hiking", "Cooking", "Reading", "Travel", "Yoga",
@@ -91,6 +107,6 @@ export const HOBBIES = [
   "Bouldering", "Board Games", "Cycling", "Meditation", "Live Music", "Baking"
 ];
 
-export const GENDERS = ["MAN", "WOMAN", "NON_BINARY", "TRANS_MAN", "TRANS_WOMAN", "GENDERQUEER", "AGENDER", "OTHER"] as const;
+export const GENDERS = ["MAN", "WOMAN", "NON_BINARY", "GENDERQUEER", "AGENDER", "OTHER"] as const;
 export const ORIENTATIONS = ["GAY", "LESBIAN", "BISEXUAL", "PANSEXUAL", "QUEER", "ASEXUAL", "DEMISEXUAL", "OTHER"] as const;
 export const OUTNESS = ["OUT_TO_ALL", "OUT_TO_SELECT_FEW", "DISCREET_NOT_OUT"] as const;

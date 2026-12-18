@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
+import { sortEducationsByQualification } from "@everpride/shared";
 import { QUERY_KEYS } from "../../lib/queryKeys";
 import { useAuthStore } from "../../stores/auth.store";
 import { ActivitySidebar } from "../../components/layout/ActivitySidebar";
@@ -33,7 +34,7 @@ import { Button } from "../../components/ui/Button";
 import { Badge } from "../../components/ui/Badge";
 import { Modal } from "../../components/ui/Modal";
 import { ProfileAvatarWithShield } from "../../components/ui/ProfileAvatarWithShield";
-import { formatActivityStatus } from "@everpride/shared";
+import { formatActivityStatus, formatOutnessStatus } from "@everpride/shared";
 
 export const MemberProfileDetailPage: React.FC = () => {
   const { userId: paramUserId } = useParams<{ userId: string }>();
@@ -457,22 +458,6 @@ export const MemberProfileDetailPage: React.FC = () => {
                         </span>
                       );
                     })()}
-                    {profile.outnessStatus && (
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md flex items-center gap-1 shadow-sm ${profile.outnessStatus === "DISCREET_NOT_OUT"
-                          ? "bg-amber-500/90 text-white"
-                          : profile.outnessStatus === "OUT_TO_SELECT_FEW"
-                            ? "bg-slate-700/90 text-white"
-                            : "bg-teal-500/90 text-white"
-                          }`}
-                      >
-                        {profile.outnessStatus === "DISCREET_NOT_OUT"
-                          ? "Discreet"
-                          : profile.outnessStatus === "OUT_TO_SELECT_FEW"
-                            ? "Out to friends"
-                            : "Openly Out"}
-                      </span>
-                    )}
                     {isMutualMatch && (
                       <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-pink-500/90 text-white backdrop-blur-md flex items-center gap-1 shadow-sm">
                         <Sparkles className="w-3 h-3" />
@@ -488,7 +473,9 @@ export const MemberProfileDetailPage: React.FC = () => {
                     </span>
                   ) : photoAccessStatus === "DECLINED" ? (
                     <span className="inline-block px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 font-semibold text-xs border border-rose-500/30">
-                      Declined
+                      {(profile.interaction?.photoAccessDeclineCount ?? 0) >= 2
+                        ? "Photo request declined twice."
+                        : "Photo request is declined. Maybe try again in 24 hours."}
                     </span>
                   ) : photoAccessStatus === "ACCEPTED" ? (
                     photoAccessIsHidden ? (
@@ -646,6 +633,14 @@ export const MemberProfileDetailPage: React.FC = () => {
 
                   {/* Basic Details List (Two left-aligned columns matching reference) */}
                   <div className="divide-y divide-slate-100 pt-1">
+                    {profile.outnessStatus && (
+                      <div className="py-2.5 flex items-baseline">
+                        <span className="w-48 sm:w-60 text-xs text-slate-500 font-medium shrink-0">Outness Status</span>
+                        <span className="text-xs font-semibold text-slate-800">
+                          {formatOutnessStatus(profile.outnessStatus)}
+                        </span>
+                      </div>
+                    )}
                     <div className="py-2.5 flex items-baseline">
                       <span className="w-48 sm:w-60 text-xs text-slate-500 font-medium shrink-0">Height</span>
                       <span className="text-xs font-semibold text-slate-800">
@@ -726,7 +721,7 @@ export const MemberProfileDetailPage: React.FC = () => {
                       <div className="min-w-0 flex-1">
                         {profile.educations && profile.educations.length > 0 ? (
                           <div className="space-y-1">
-                            {profile.educations.map((edu: any, i: number) => {
+                            {sortEducationsByQualification(profile.educations).map((edu: any, i: number) => {
                               const displayTitle = edu.degreeName || edu.degree;
                               const hasDistinctQual = edu.qualification && edu.qualification !== displayTitle;
                               return (
@@ -771,6 +766,14 @@ export const MemberProfileDetailPage: React.FC = () => {
                         <span className="w-48 sm:w-60 text-xs text-slate-500 font-medium shrink-0">Company / Organization</span>
                         <span className="text-xs font-semibold text-slate-800">
                           {profile.company}
+                        </span>
+                      </div>
+                    )}
+                    {profile.salaryRange && (
+                      <div className="py-2.5 flex items-baseline">
+                        <span className="w-48 sm:w-60 text-xs text-slate-500 font-medium shrink-0">Salary Range</span>
+                        <span className="text-xs font-semibold text-slate-800">
+                          {profile.salaryRange}
                         </span>
                       </div>
                     )}

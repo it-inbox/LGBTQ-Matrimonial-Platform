@@ -108,7 +108,7 @@ export const MatchesPage: React.FC = () => {
 
                   const rawDate = match.matchedAt || match.createdAt || match.updatedAt;
                   const formattedDate = rawDate
-                    ? new Date(rawDate).toLocaleDateString("en-GB")
+                    ? new Date(rawDate).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })
                     : null;
 
                   return (

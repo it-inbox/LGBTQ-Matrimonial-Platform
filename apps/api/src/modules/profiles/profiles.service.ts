@@ -14,6 +14,7 @@ import {
   Orientation,
   OutnessStatus,
   PhotoVisibility,
+  sortEducationsByQualification,
 } from "@everpride/shared";
 
 @Injectable()
@@ -45,7 +46,10 @@ export class ProfilesService {
     if (!profile) {
       throw new NotFoundException("Profile has not been created yet");
     }
-    return profile;
+    return {
+      ...profile,
+      educations: sortEducationsByQualification(profile.educations),
+    };
   }
 
   async getProfileByUserId(targetUserId: string, currentUserId: string) {
@@ -75,6 +79,8 @@ export class ProfilesService {
     if (!profile) {
       throw new NotFoundException("Profile not found");
     }
+
+    profile.educations = sortEducationsByQualification(profile.educations);
 
     // Always normalize targetUserId to the profile's underlying userId
     const canonicalTargetUserId = profile.userId;
@@ -173,6 +179,7 @@ export class ProfilesService {
         receivedInterestId: receivedInterest?.id || null,
         photoAccessStatus: sentPhotoRequest?.status || null,
         photoAccessId: sentPhotoRequest?.id || null,
+        photoAccessDeclineCount: sentPhotoRequest?.declineCount || 0,
         photoAccessIsHidden: sentPhotoRequest?.isHidden || false,
         photoAccessIsRevoked: sentPhotoRequest?.isRevoked || false,
         receivedPhotoAccessStatus: receivedPhotoRequest?.status || null,
@@ -196,12 +203,14 @@ export class ProfilesService {
         userId,
         displayName: data.displayName,
         gender: data.gender as Gender,
+        transgenderIdentity: data.transgenderIdentity || null,
         orientation: data.orientation as Orientation,
         pronouns: data.pronouns,
         outnessStatus: data.outnessStatus as OutnessStatus,
         dateOfBirth: new Date(data.dateOfBirth),
         heightCm: data.heightCm,
         nationality: data.nationality,
+        ethnicity: data.ethnicity || null,
         religion: data.religion,
         motherTongue: data.motherTongue,
         languagesSpoken: data.languagesSpoken || [],
@@ -216,6 +225,7 @@ export class ProfilesService {
         sector: data.sector,
         profession: data.profession,
         company: data.company,
+        salaryRange: data.salaryRange || null,
         bio: data.bio,
         diet: data.diet,
         drinking: data.drinking,
@@ -235,7 +245,7 @@ export class ProfilesService {
         }),
         ...(data.educations && data.educations.length > 0 && {
           educations: {
-            create: data.educations.map((edu) => ({
+            create: sortEducationsByQualification(data.educations).map((edu) => ({
               qualification: edu.qualification || edu.degree,
               degree: edu.degreeName || edu.degree,
               degreeName: edu.degreeName || null,
@@ -322,13 +332,14 @@ export class ProfilesService {
 
     // If educations are provided, replace existing educations with the updated list
     if (educations && Array.isArray(educations)) {
+      const sortedEducations = sortEducationsByQualification(educations);
       await this.prisma.client.profileEducation.deleteMany({
         where: { profileId: profile.id },
       });
 
-      if (educations.length > 0) {
+      if (sortedEducations.length > 0) {
         await this.prisma.client.profileEducation.createMany({
-          data: educations.map((edu) => ({
+          data: sortedEducations.map((edu) => ({
             profileId: profile.id,
             qualification: edu.qualification || edu.degree,
             degree: edu.degreeName || edu.degree,

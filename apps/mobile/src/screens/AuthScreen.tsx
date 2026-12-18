@@ -23,7 +23,7 @@ import {
   AlertCircle,
   UserPlus,
 } from "lucide-react-native";
-import { ALL_COUNTRIES, CountryData } from "@everpride/shared";
+import { ALL_COUNTRIES, CountryData, getCountryFlagUrl, phoneNumberSchema } from "@everpride/shared";
 
 const heroCoupleImg = require("../../assets/hero-couple.jpg");
 
@@ -33,7 +33,7 @@ export const AuthScreen: React.FC = () => {
   // Auth / Login Modal State
   const [loginModalVisible, setLoginModalVisible] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<CountryData>(() => {
-    return ALL_COUNTRIES.find((c: CountryData) => c.dialCode === "+91") || ALL_COUNTRIES[0];
+    return ALL_COUNTRIES.find((c: CountryData) => c.code === "US") || ALL_COUNTRIES[0];
   });
   const [phoneNumber, setPhoneNumber] = useState("");
   const [otp, setOtp] = useState("");
@@ -87,8 +87,9 @@ export const AuthScreen: React.FC = () => {
   const handleSendOtp = async (overrideMode?: "login" | "register") => {
     if (busy) return;
     const fullPhone = getFullPhoneNumber();
-    if (!phoneNumber.trim() || fullPhone.replace(/\D/g, "").length < 7) {
-      setErrorMsg("Please enter a valid mobile number.");
+    const parsed = phoneNumberSchema.safeParse(fullPhone);
+    if (!phoneNumber.trim() || !parsed.success) {
+      setErrorMsg(parsed.error?.issues[0]?.message || "Please enter a valid mobile number.");
       return;
     }
     setErrorMsg(null);
@@ -397,11 +398,11 @@ export const AuthScreen: React.FC = () => {
                     onPress={() => setCountryModalVisible(true)}
                     className="bg-slate-50 px-3 py-3 rounded-xl border border-slate-200 flex-row items-center gap-1.5 active:bg-slate-100"
                   >
-                    <View className="bg-rose-100 px-1.5 py-0.5 rounded">
-                      <Text className="text-rose-700 font-extrabold text-xs">
-                        {selectedCountry.code}
-                      </Text>
-                    </View>
+                    <Image
+                      source={{ uri: getCountryFlagUrl(selectedCountry.code) }}
+                      className="w-5 h-3.5 rounded-[2px]"
+                      contentFit="cover"
+                    />
                     <Text className="text-slate-800 text-sm font-semibold font-mono">
                       {selectedCountry.dialCode}
                     </Text>
@@ -412,7 +413,7 @@ export const AuthScreen: React.FC = () => {
                   <View className="flex-1 relative justify-center">
                     <TextInput
                       value={phoneNumber}
-                      onChangeText={setPhoneNumber}
+                      onChangeText={(val) => setPhoneNumber(val.replace(/\D/g, ""))}
                       keyboardType="phone-pad"
                       placeholder="98765 43210"
                       placeholderTextColor="#94a3b8"
@@ -538,9 +539,11 @@ export const AuthScreen: React.FC = () => {
                       }`}
                   >
                     <View className="flex-row items-center gap-2.5">
-                      <View className="bg-rose-100 px-2 py-0.5 rounded">
-                        <Text className="text-rose-700 font-bold text-xs">{c.code}</Text>
-                      </View>
+                      <Image
+                        source={{ uri: getCountryFlagUrl(c.code) }}
+                        className="w-5 h-3.5 rounded-[2px]"
+                        contentFit="cover"
+                      />
                       <Text className="text-slate-800 text-xs font-medium">{c.name}</Text>
                     </View>
                     <Text className="text-slate-600 font-mono text-xs font-bold">

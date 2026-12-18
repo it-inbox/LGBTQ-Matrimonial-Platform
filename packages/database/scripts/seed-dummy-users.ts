@@ -1,12 +1,15 @@
 import { PrismaClient } from "@prisma/client";
 import { randomUUID } from "crypto";
-import { buildLocationPool, LocationEntry } from "./seeder-locations";
+import { buildLocationPool, type LocationEntry } from "./seeder-locations.ts";
 import {
   FIRST_NAMES,
   LAST_NAMES,
   PROFESSIONS,
   SECTORS,
   EDUCATIONS,
+  ETHNICITIES,
+  SALARY_RANGES,
+  TRANSGENDER_IDENTITIES,
   RELIGIONS,
   MARITAL_STATUSES,
   DIETS,
@@ -15,7 +18,7 @@ import {
   ORIENTATIONS,
   OUTNESS,
   PHOTO_URLS,
-} from "./seeder-data";
+} from "./seeder-data.ts";
 
 const prisma = new PrismaClient();
 
@@ -24,12 +27,13 @@ const TARGET_USERS = 10_000; // Target: 10,000 dummy users
 const BATCH_SIZE = 1_000; // 1,000 records per transaction chunk for fast reliable SQL delivery
 
 const DEGREE_MAP: Record<string, string[]> = {
-  "Doctorate / Ph.D": ["Ph.D. Computer Science", "Ph.D. Economics", "M.D. Medicine", "Ph.D. Molecular Biology"],
-  "Master's Degree": ["M.Tech Software Engineering", "MBA International Business", "M.Sc Data Analytics", "LL.M International Law", "M.A. Psychology"],
-  "Bachelor's Degree": ["B.Tech Computer Science", "B.Des Product Design", "B.Sc Mathematics", "B.A. Literature", "B.Com Finance", "B.Arch Architecture"],
-  "Diploma": ["Diploma in Graphic Design", "Diploma in Culinary Arts", "Diploma in Web Technologies"],
-  "High School": ["High School Diploma", "Senior Secondary"],
-  "Other": ["Professional Certificate", "Certified Associate"],
+  "Doctoral Degree": ["Ph.D. (Doctor of Philosophy)", "M.D. (Doctor of Medicine)", "J.D. (Juris Doctor)"],
+  "Master's Degree": ["M.S. (Master of Science)", "M.B.A. (Master of Business Administration)", "M.A. (Master of Arts)"],
+  "Bachelor's Degree": ["B.S. (Bachelor of Science)", "B.A. (Bachelor of Arts)", "B.B.A. (Bachelor of Business Administration)"],
+  "Associate Degree": ["A.A. (Associate of Arts)", "A.S. (Associate of Science)", "Some College (No Degree)"],
+  "High School": ["High School Diploma", "GED (General Educational Development)"],
+  "Trade Certificate": ["Trade Certificate", "Apprenticeship License"],
+  "Other": ["Self-Taught", "Other"],
 };
 
 const INSTITUTIONS = [
@@ -161,11 +165,11 @@ async function runSeeder() {
         '${dobStr}',
         ${height},
         ${escapeSql(loc.country)},
+        ${escapeSql(getRandomItem(ETHNICITIES))},
         ${escapeSql(religion)},
         'English',
-        ${formatSqlArray(["English", "Hindi"])},
+        ${formatSqlArray(["English", "Spanish"])},
         ${escapeSql(marital)},
-        ${escapeSql(dummyPhone)},
         ${escapeSql(loc.city)},
         ${escapeSql(loc.state)},
         ${escapeSql(loc.country)},
@@ -174,15 +178,16 @@ async function runSeeder() {
         ${escapeSql(sector)},
         ${escapeSql(profession)},
         NULL,
-        '₹15 Lakh - ₹25 Lakh',
+        ${escapeSql(getRandomItem(SALARY_RANGES))},
         'Excited to connect with genuine, like-minded people on EverPride.',
         ${escapeSql(diet)},
         'Socially',
-        'Never',
+        'Non-smoker',
         'Have pets',
         ${formatSqlArray(hobbiesList)},
         '${photoVisibility}',
         false,
+        ${escapeSql(getRandomItem(TRANSGENDER_IDENTITIES))},
         NOW(),
         NOW()
       )`);
@@ -201,11 +206,17 @@ async function runSeeder() {
       )`);
 
       // Preference SQL Row: id, profile_id, preferred_genders, preferred_orientations, min_age, max_age, max_distance_km, created_at, updated_at
+      const prefGenders =
+        orientation === "GAY"
+          ? "{MAN,NON_BINARY,GENDERQUEER,AGENDER,OTHER}"
+          : orientation === "LESBIAN"
+            ? "{WOMAN,NON_BINARY,GENDERQUEER,AGENDER,OTHER}"
+            : "{MAN,WOMAN,NON_BINARY,GENDERQUEER,AGENDER,OTHER}";
       preferenceRows.push(`(
         '${randomUUID()}',
         '${profileId}',
-        '{MAN,WOMAN,NON_BINARY}',
-        '{GAY,LESBIAN,QUEER,BISEXUAL}',
+        '${prefGenders}',
+        '{}',
         21,
         55,
         NULL,
@@ -236,9 +247,9 @@ async function runSeeder() {
       await tx.$executeRawUnsafe(`
         INSERT INTO "profiles" (
           id, user_id, display_name, gender, orientation, pronouns, outness_status, date_of_birth, height_cm,
-          nationality, religion, mother_tongue, languages_spoken, marital_status,
-          city, state, country, education, degree, sector, profession, company, annual_income, bio, diet,
-          drinking, smoking, pets, hobbies, photo_visibility, ghost_mode_enabled, created_at, updated_at
+          nationality, ethnicity, religion, mother_tongue, languages_spoken, marital_status,
+          city, state, country, education, degree, sector, profession, company, salary_range, bio, diet,
+          drinking, smoking, pets, hobbies, photo_visibility, ghost_mode_enabled, transgender_identity, created_at, updated_at
         ) VALUES ${profileRows.join(",")};
       `);
 

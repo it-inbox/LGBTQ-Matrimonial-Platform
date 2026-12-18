@@ -137,11 +137,11 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
               </div>
             ) : photoAccessStatus === "DECLINED" ? (
               <div className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200 border border-rose-500/30 text-xs font-semibold">
-                Declined
+                Photo request is declined. Maybe try again in 24 hours.
               </div>
             ) : photoAccessIsHidden || photoAccessIsRevoked ? (
               <div className="px-3 py-1.5 rounded-xl bg-slate-500/20 text-slate-200 border border-slate-500/30 text-xs font-semibold">
-                Temporarily Revoked
+                Photo request is declined. Maybe try again in 24 hours.
               </div>
             ) : onRequestUnblur ? (
               <button
@@ -222,7 +222,7 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
               disabled
               className="mt-2 sm:mt-2.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-rose-500/30 text-rose-200 border border-rose-400/40 cursor-not-allowed opacity-90 shadow-sm"
             >
-              Declined
+              Photo request is declined. Maybe try again in 24 hours.
             </button>
           ) : photoAccessIsHidden || photoAccessIsRevoked ? (
             <button
@@ -230,7 +230,7 @@ export const ProfileAvatarWithShield: React.FC<ProfileAvatarWithShieldProps> = (
               disabled
               className="mt-2 sm:mt-2.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-500/30 text-slate-200 border border-slate-400/40 cursor-not-allowed opacity-90 shadow-sm"
             >
-              Temporarily Revoked
+              Photo request is declined. Maybe try again in 24 hours.
             </button>
           ) : onRequestUnblur ? (
             <button

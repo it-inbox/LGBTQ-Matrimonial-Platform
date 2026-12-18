@@ -94,10 +94,13 @@ export const AgeRangeSlider: React.FC<AgeRangeSliderProps> = ({
   return (
     <div className="space-y-2 select-none">
       {!hideLabel && (
-        <div>
+        <div className="flex items-center gap-2">
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-            Partner Age Range
+            Age Range
           </label>
+          <span className="text-xs font-bold text-rose-600">
+            {minAge} - {maxAge >= maxLimit ? `${maxLimit}+` : maxAge} yrs
+          </span>
         </div>
       )}
 
@@ -156,28 +159,6 @@ export const AgeRangeSlider: React.FC<AgeRangeSliderProps> = ({
           >
             <div className="w-1.5 h-1.5 rounded-full bg-brand-600" />
           </div>
-        </div>
-
-        {/* Min / Max Guidance */}
-        <div className="flex items-center justify-between text-xs text-slate-500 font-medium -mx-3">
-          <button
-            type="button"
-            onClick={() => onChange(Math.max(minLimit, minAge - 1), maxAge)}
-            className="flex items-center gap-1.5 hover:text-slate-900 cursor-pointer"
-          >
-            <span className="text-[11px] text-slate-400">Min:</span>
-            <span className="font-bold text-slate-800 font-mono text-xs">{minAge} yrs</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange(minAge, Math.min(maxLimit, maxAge + 1))}
-            className="flex items-center gap-1.5 hover:text-slate-900 cursor-pointer"
-          >
-            <span className="text-[11px] text-slate-400">Max:</span>
-            <span className="font-bold text-slate-800 font-mono text-xs">
-              {maxAge >= maxLimit ? `${maxLimit}+` : `${maxAge} yrs`}
-            </span>
-          </button>
         </div>
       </div>
     </div>

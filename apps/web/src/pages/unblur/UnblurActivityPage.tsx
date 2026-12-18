@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { formatDisplayDate } from "@everpride/shared";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { QUERY_KEYS } from "../../lib/queryKeys";
@@ -246,7 +247,7 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
                       headerStatusLeft={
                         <span>
                           {currentTab === "received" ? "Received on " : "Sent on "}
-                          {new Date(item.createdAt).toLocaleDateString()}
+                          {formatDisplayDate(item.createdAt)}
                         </span>
                       }
                       headerStatusRight={renderStatusBadge(item.status, item.isHidden, item.isRevoked)}
@@ -355,9 +356,13 @@ export const UnblurActivityPage: React.FC<UnblurActivityPageProps> = ({
                                   ? "Member has temporarily hidden their photos."
                                   : "Member approved your request! Their original photos are visible."
                                 : item.isRevoked
-                                  ? "Member revoked your photo request."
+                                  ? (item.declineCount ?? 0) >= 2
+                                    ? "Photo request declined twice."
+                                    : "Photo request is declined. Maybe try again in 24 hours."
                                   : item.status === "DECLINED"
-                                    ? "Member declined your photo request."
+                                    ? (item.declineCount ?? 0) >= 2
+                                      ? "Photo request declined twice."
+                                      : "Photo request is declined. Maybe try again in 24 hours."
                                     : "Waiting for the member to approve photo access."}
                             </span>
                             <div className="flex items-center gap-2 shrink-0">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { ImageCropModal } from "../../components/common/ImageCropModal";
 import { api } from "../../lib/api";
 import { useAuthStore } from "../../stores/auth.store";
 import {
@@ -30,15 +31,21 @@ import {
 import {
   ALL_COUNTRIES,
   GENDER_OPTIONS,
+  TRANSGENDER_IDENTITY_OPTIONS,
   ORIENTATION_OPTIONS,
   OUTNESS_OPTIONS,
   MARITAL_STATUS_OPTIONS,
   QUALIFICATION_OPTIONS,
+  sortEducationsByQualification,
   DEGREE_OPTIONS,
   DEGREE_OPTIONS_BY_QUALIFICATION,
   getDegreesForQualification,
   SECTOR_OPTIONS,
   RELIGION_OPTIONS,
+  ETHNICITY_OPTIONS,
+  SALARY_RANGE_OPTIONS,
+  isOrientationAllowedForGender,
+  isPreferredGenderAllowed,
   LANGUAGE_OPTIONS,
   HOBBY_OPTIONS,
   DIET_OPTIONS,
@@ -71,11 +78,13 @@ export interface OnboardingFormData {
   state: string;
   city: string;
   nationality: string;
+  ethnicity?: string;
   originCountry?: string;
   originCity?: string;
   religion: string;
   languagesSpoken: string[];
   gender: string;
+  transgenderIdentity?: string;
   orientation: string;
   pronouns: string;
   outnessStatus: string;
@@ -85,6 +94,7 @@ export interface OnboardingFormData {
   educations: EducationEntry[];
   sector: string;
   profession: string;
+  salaryRange?: string;
   photos: string[];
   photoVisibility: string;
   bio: string;
@@ -106,6 +116,10 @@ export const OnboardingWizard: React.FC = () => {
   const { fetchProfile, setProfile, user, isAuthenticated } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sameAsResidenceCountry, setSameAsResidenceCountry] = useState(true);
+  const [customHobbyInput, setCustomHobbyInput] = useState("");
+  const [editingEduIndex, setEditingEduIndex] = useState<number | null>(null);
+  const [cropQueue, setCropQueue] = useState<string[]>([]);
 
   // Default Form State
   const initialFormData: OnboardingFormData = {
@@ -113,10 +127,11 @@ export const OnboardingWizard: React.FC = () => {
     displayName: "",
     dateOfBirth: "2000-01-01",
     heightCm: 170,
-    nationality: "",
-    originCountry: "",
+    nationality: "United States",
+    ethnicity: "",
+    originCountry: "United States",
     originCity: "",
-    country: "",
+    country: "United States",
     state: "",
     city: "",
     religion: "",
@@ -124,6 +139,7 @@ export const OnboardingWizard: React.FC = () => {
 
     // Step 2: Identity
     gender: "",
+    transgenderIdentity: "",
     orientation: "",
     pronouns: "",
     outnessStatus: "",
@@ -134,15 +150,10 @@ export const OnboardingWizard: React.FC = () => {
     // Step 4: Education & Work
     education: "Bachelor's Degree",
     degree: "",
-    educations: [
-      {
-        degree: "Bachelor's Degree",
-        major: "",
-        institution: "",
-      },
-    ],
+    educations: [],
     sector: "Private / IT",
     profession: "",
+    salaryRange: "",
 
     // Step 5: Upload Photos
     photos: [],
@@ -152,7 +163,7 @@ export const OnboardingWizard: React.FC = () => {
     bio: "",
 
     // Step 7: More About You (Lifestyle)
-    diet: "Vegetarian",
+    diet: "",
     drinking: "Non-drinker",
     smoking: "Non-smoker",
     pets: "",
@@ -163,8 +174,8 @@ export const OnboardingWizard: React.FC = () => {
     ghostModeEnabled: false,
 
     // Partner Preferences (Looking for)
-    preferredGenders: ["MAN"],
-    preferredOrientations: ["GAY"],
+    preferredGenders: [],
+    preferredOrientations: [],
     minAge: 22,
     maxAge: 32,
   };
@@ -203,10 +214,6 @@ export const OnboardingWizard: React.FC = () => {
       if (savedStep) {
         const parsed = parseInt(savedStep, 10);
         if (parsed >= 1 && parsed <= 10) return parsed;
-      }
-      const heroPref = localStorage.getItem("everpride_hero_preferences");
-      if (heroPref) {
-        return 2; // Jump straight to About You
       }
     } catch { }
     return 1;
@@ -249,16 +256,16 @@ export const OnboardingWizard: React.FC = () => {
 
   // Track whether the user selected preferences on the landing page ("Let's Begin" flow)
   const hasLandingPreferences = Boolean(localStorage.getItem("everpride_hero_preferences"));
-  const minStep = hasLandingPreferences ? 2 : 1;
+  const minStep = 1;
   const totalSteps = 10;
   const effectiveTotalSteps = hasLandingPreferences ? 9 : 10;
-  const effectiveCurrentStep = hasLandingPreferences ? step - 1 : step;
+  const effectiveCurrentStep = hasLandingPreferences && step >= 3 ? step - 1 : step;
   const progressPercent = Math.round((effectiveCurrentStep / effectiveTotalSteps) * 100);
 
   const stepTitles = [
-    "Looking For (Preferences)",
-    "About You",
-    "Identity",
+    "I am...",
+    "I'm looking for...",
+    "About Me",
     "Marital Status",
     "Education Details",
     "Career",
@@ -286,6 +293,7 @@ export const OnboardingWizard: React.FC = () => {
   };
 
   const handleAddEducation = () => {
+    const nextIdx = (formData.educations || []).length;
     setFormData((prev) => ({
       ...prev,
       educations: [
@@ -293,6 +301,7 @@ export const OnboardingWizard: React.FC = () => {
         { degree: "Bachelor's Degree", major: "", institution: "" },
       ],
     }));
+    setEditingEduIndex(nextIdx);
   };
 
   const handleUpdateEducation = (index: number, field: keyof EducationEntry, value: any) => {
@@ -332,14 +341,10 @@ export const OnboardingWizard: React.FC = () => {
   const validateCurrentStep = (): boolean => {
     setError(null);
 
-    // Step 1: Looking For (Partner Preferences)
-    if (step === 1) {
+    // Step 2: Looking For (Partner Preferences)
+    if (step === 2) {
       if (!formData.preferredGenders || formData.preferredGenders.length === 0) {
         setError("Please select at least one preferred gender.");
-        return false;
-      }
-      if (!formData.preferredOrientations || formData.preferredOrientations.length === 0) {
-        setError("Please select at least one preferred orientation.");
         return false;
       }
       if (formData.minAge > formData.maxAge) {
@@ -348,12 +353,8 @@ export const OnboardingWizard: React.FC = () => {
       }
     }
 
-    // Step 2: About You
-    if (step === 2) {
-      if (!formData.displayName.trim() || formData.displayName.trim().length < 2) {
-        setError("Display Name is required (at least 2 characters).");
-        return false;
-      }
+    // Step 3: About Me
+    if (step === 3) {
       if (!formData.dateOfBirth) {
         setError("Date of birth is required.");
         return false;
@@ -380,14 +381,22 @@ export const OnboardingWizard: React.FC = () => {
       }
     }
 
-    // Step 3: Identity
-    if (step === 3) {
+    // Step 1: I am...
+    if (step === 1) {
+      if (!formData.displayName.trim() || formData.displayName.trim().length < 2) {
+        setError("Display Name is required (at least 2 characters).");
+        return false;
+      }
       if (!formData.gender) {
-        setError("Please select your Gender Identity.");
+        setError("Please select your Gender.");
+        return false;
+      }
+      if (!formData.transgenderIdentity) {
+        setError("Please indicate whether you identify as Transgender.");
         return false;
       }
       if (!formData.orientation) {
-        setError("Please select your Sexual / Romantic Orientation.");
+        setError("Please select your Sexual Orientation.");
         return false;
       }
       if (!formData.outnessStatus) {
@@ -415,7 +424,9 @@ export const OnboardingWizard: React.FC = () => {
   const handleNext = () => {
     if (validateCurrentStep()) {
       setError(null);
-      if (step < totalSteps) {
+      if (step === 1 && hasLandingPreferences) {
+        setStep(3);
+      } else if (step < totalSteps) {
         setStep(step + 1);
       } else {
         handleSubmit();
@@ -425,7 +436,9 @@ export const OnboardingWizard: React.FC = () => {
 
   const handleBack = () => {
     setError(null);
-    if (step > minStep) {
+    if (step === 3 && hasLandingPreferences) {
+      setStep(1);
+    } else if (step > minStep) {
       setStep(step - 1);
     }
   };
@@ -435,46 +448,26 @@ export const OnboardingWizard: React.FC = () => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
+    const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+    const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+
     Array.from(files).forEach((file) => {
       if (formData.photos.length >= 6) return;
-      if (!file.type.startsWith("image/")) return;
+      if (!ALLOWED_TYPES.has(file.type)) {
+        setError("Unsupported file format. Please upload JPG, PNG, or WebP images only.");
+        return;
+      }
+      if (file.size > MAX_BYTES) {
+        setError(`"${file.name}" exceeds the 10 MB maximum file size limit.`);
+        return;
+      }
+      setError(null);
 
       const reader = new FileReader();
       reader.onload = (event) => {
         const rawDataUrl = event.target?.result as string;
         if (!rawDataUrl) return;
-
-        // Compress and optimize image to ensure fast network payload & reliable DB storage
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxDim = 1200;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > maxDim || height > maxDim) {
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
-            }
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          if (ctx) {
-            ctx.drawImage(img, 0, 0, width, height);
-            const optimizedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-            setFormData((prev) => {
-              if (prev.photos.length >= 6) return prev;
-              return { ...prev, photos: [...prev.photos, optimizedDataUrl] };
-            });
-          }
-        };
-        img.src = rawDataUrl;
+        setCropQueue((prev) => [...prev, rawDataUrl]);
       };
       reader.readAsDataURL(file);
     });
@@ -497,12 +490,14 @@ export const OnboardingWizard: React.FC = () => {
       const payload = {
         displayName: formData.displayName.trim(),
         gender: formData.gender,
+        transgenderIdentity: formData.transgenderIdentity || undefined,
         orientation: formData.orientation,
         pronouns: formData.pronouns.trim() || undefined,
         outnessStatus: formData.outnessStatus,
         dateOfBirth: formData.dateOfBirth,
         heightCm: formData.heightCm ? Number(formData.heightCm) : undefined,
         nationality: formData.nationality.trim() || "India",
+        ethnicity: formData.ethnicity?.trim() || undefined,
         religion: formData.religion.trim() || undefined,
         motherTongue: formData.languagesSpoken[0] || "English",
         languagesSpoken: formData.languagesSpoken,
@@ -527,6 +522,7 @@ export const OnboardingWizard: React.FC = () => {
           })),
         sector: formData.sector.trim() || undefined,
         profession: formData.profession.trim() || undefined,
+        salaryRange: formData.salaryRange?.trim() || undefined,
         photos: formData.photos,
         bio: formData.bio.trim() || undefined,
         diet: formData.diet.trim() || undefined,
@@ -599,11 +595,11 @@ export const OnboardingWizard: React.FC = () => {
           />
         )}
 
-        {/* ── STEP 1: LOOKING FOR (PARTNER PREFERENCES) ── */}
-        {step === 1 && (
+        {/* ── STEP 2: LOOKING FOR (PARTNER PREFERENCES) ── */}
+        {step === 2 && (
           <div className="space-y-8">
             <div className="pb-2">
-              <h2 className="text-xl sm:text-2xl font-black text-rose-600 tracking-tight">Looking For (Preferences)</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-rose-600 tracking-tight">I'm looking for...</h2>
             </div>
 
             {/* Preferred Genders */}
@@ -612,19 +608,40 @@ export const OnboardingWizard: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                   PREFERRED GENDER(S) <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-[11px] text-slate-400">
-                  {formData.preferredGenders.length} selected
-                </span>
+                {(() => {
+                  const allowedGenders = GENDER_OPTIONS.filter((g) =>
+                    isPreferredGenderAllowed(formData.gender, formData.orientation, g.value)
+                  ).map((g) => g.value);
+                  const allSelected =
+                    allowedGenders.length > 0 &&
+                    allowedGenders.every((g) => formData.preferredGenders.includes(g));
+                  return (
+                    <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={allSelected}
+                        onChange={(e) =>
+                          handleChange("preferredGenders", e.target.checked ? allowedGenders : [])
+                        }
+                        className="w-4 h-4 accent-brand-600 rounded"
+                      />
+                      <span className="text-xs font-semibold text-slate-600">Select All</span>
+                    </label>
+                  );
+                })()}
               </div>
               <div className="flex flex-wrap gap-2">
                 {GENDER_OPTIONS.map((g) => {
+                  const allowed = isPreferredGenderAllowed(formData.gender, formData.orientation, g.value);
                   const selected = formData.preferredGenders.includes(g.value);
                   return (
                     <SelectableChip
                       key={g.value}
                       selected={selected}
+                      disabled={!allowed}
                       shape="rect"
                       onClick={() => {
+                        if (!allowed) return;
                         const current = formData.preferredGenders;
                         const next = current.includes(g.value)
                           ? current.filter((x) => x !== g.value)
@@ -633,39 +650,6 @@ export const OnboardingWizard: React.FC = () => {
                       }}
                     >
                       {g.label}
-                    </SelectableChip>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Preferred Orientations */}
-            <div className="pt-2 border-t border-slate-100">
-              <div className="flex items-center justify-between mb-3">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  PREFERRED ORIENTATION(S) <span className="text-rose-500">*</span>
-                </label>
-                <span className="text-[11px] text-slate-400">
-                  {formData.preferredOrientations.length} selected
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {ORIENTATION_OPTIONS.map((o) => {
-                  const selected = formData.preferredOrientations.includes(o.value);
-                  return (
-                    <SelectableChip
-                      key={o.value}
-                      selected={selected}
-                      shape="rect"
-                      onClick={() => {
-                        const current = formData.preferredOrientations;
-                        const next = current.includes(o.value)
-                          ? current.filter((x) => x !== o.value)
-                          : [...current, o.value];
-                        handleChange("preferredOrientations", next);
-                      }}
-                    >
-                      {o.label}
                     </SelectableChip>
                   );
                 })}
@@ -686,28 +670,11 @@ export const OnboardingWizard: React.FC = () => {
           </div>
         )}
 
-        {/* ── STEP 2: ABOUT YOU ── */}
-        {step === 2 && (
+        {/* ── STEP 3: ABOUT ME ── */}
+        {step === 3 && (
           <div className="space-y-8">
             <div className="pb-2">
-              <h2 className="text-xl sm:text-2xl font-black text-rose-600 tracking-tight">About You</h2>
-            </div>
-
-            {/* Name */}
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                NAME <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.displayName}
-                onChange={(e) => handleChange("displayName", e.target.value)}
-                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500"
-              />
-              <p className="text-[11px] text-slate-400 mt-1.5">
-                Note: You do not need to use your legal name. You may use your chosen name or alias.
-              </p>
+              <h2 className="text-xl sm:text-2xl font-black text-rose-600 tracking-tight">About Me</h2>
             </div>
 
             {/* DOB */}
@@ -753,6 +720,10 @@ export const OnboardingWizard: React.FC = () => {
                     handleChange("country", newCountry);
                     handleChange("state", "");
                     handleChange("city", "");
+                    if (sameAsResidenceCountry) {
+                      handleChange("nationality", newCountry);
+                      handleChange("originCountry", newCountry);
+                    }
                   }}
                 />
 
@@ -793,13 +764,38 @@ export const OnboardingWizard: React.FC = () => {
 
             {/* Origin & Demographics Section */}
             <div className="pt-2 border-t border-slate-100">
-              <span className="text-sm font-extrabold text-slate-800 uppercase tracking-wider block mb-4">
-                Origin & Citizenship
-              </span>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="text-sm font-extrabold text-slate-800 uppercase tracking-wider">
+                  Origin & Citizenship
+                </span>
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={sameAsResidenceCountry}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setSameAsResidenceCountry(next);
+                      if (next && formData.country) {
+                        handleChange("nationality", formData.country);
+                        handleChange("originCountry", formData.country);
+                      } else if (!next) {
+                        handleChange("nationality", "");
+                        handleChange("originCountry", "");
+                      }
+                    }}
+                    className="w-4 h-4 accent-brand-600 rounded"
+                  />
+                  <span className="text-xs font-semibold text-slate-600">
+                    Same as Country of Residence
+                  </span>
+                </label>
+              </div>
               <div className="space-y-4">
                 <SearchableSelect
                   label="NATIONALITY / CITIZENSHIP"
                   value={formData.nationality}
+                  disabled={sameAsResidenceCountry}
+                  disabledMessage={formData.country || "Select Country of Residence first"}
                   options={ALL_COUNTRIES.map((c) => ({ label: c.name, value: c.name }))}
                   placeholder="Select nationality..."
                   onChange={(newNat) => handleChange("nationality", newNat)}
@@ -808,6 +804,8 @@ export const OnboardingWizard: React.FC = () => {
                 <SearchableSelect
                   label="COUNTRY OF ORIGIN"
                   value={formData.originCountry || ""}
+                  disabled={sameAsResidenceCountry}
+                  disabledMessage={formData.country || "Select Country of Residence first"}
                   options={ALL_COUNTRIES.map((c) => ({ label: c.name, value: c.name }))}
                   placeholder="Select origin country..."
                   onChange={(newOrig) => handleChange("originCountry", newOrig)}
@@ -827,6 +825,25 @@ export const OnboardingWizard: React.FC = () => {
                   onChange={(newCity) => handleChange("originCity", newCity)}
                 />
               </div>
+            </div>
+
+            {/* Ethnicity */}
+            <div className="pt-2 border-t border-slate-100">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                ETHNICITY
+              </label>
+              <select
+                value={formData.ethnicity || ""}
+                onChange={(e) => handleChange("ethnicity", e.target.value)}
+                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500"
+              >
+                <option value="">Select</option>
+                {ETHNICITY_OPTIONS.map((eth) => (
+                  <option key={eth} value={eth}>
+                    {eth}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Religion */}
@@ -861,17 +878,34 @@ export const OnboardingWizard: React.FC = () => {
           </div>
         )}
 
-        {/* ── STEP 3: IDENTITY ── */}
-        {step === 3 && (
+        {/* ── STEP 1: I AM... ── */}
+        {step === 1 && (
           <div className="space-y-8">
             <div>
-              <h2 className="text-xl sm:text-2xl font-black text-rose-600 tracking-tight">Identity</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-rose-600 tracking-tight">I am...</h2>
             </div>
 
-            {/* Gender Identity */}
+            {/* Name */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                GENDER IDENTITY <span className="text-rose-500">*</span>
+                NAME <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={formData.displayName}
+                onChange={(e) => handleChange("displayName", e.target.value)}
+                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500"
+              />
+              <p className="text-[11px] text-slate-400 mt-1.5">
+                Note: You do not need to use your legal name. You may use your chosen name or alias.
+              </p>
+            </div>
+
+            {/* Gender */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                GENDER <span className="text-rose-500">*</span>
               </label>
               <div className="flex flex-wrap gap-2">
                 {GENDER_OPTIONS.map((g) => {
@@ -881,12 +915,41 @@ export const OnboardingWizard: React.FC = () => {
                       key={g.value}
                       selected={selected}
                       shape="rect"
-                      onClick={() => handleChange("gender", g.value)}
+                      onClick={() => {
+                        handleChange("gender", g.value);
+                        if (!isOrientationAllowedForGender(g.value, formData.orientation)) {
+                          handleChange("orientation", "");
+                        }
+                      }}
                     >
                       {g.label}
                     </SelectableChip>
                   );
                 })}
+              </div>
+            </div>
+
+            {/* Do you identify as Transgender? */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                DO YOU IDENTIFY AS TRANSGENDER? <span className="text-rose-500">*</span>
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {TRANSGENDER_IDENTITY_OPTIONS.map((opt) => (
+                  <SelectableChip
+                    key={opt}
+                    selected={formData.transgenderIdentity === opt}
+                    shape="rect"
+                    onClick={() =>
+                      handleChange(
+                        "transgenderIdentity",
+                        formData.transgenderIdentity === opt ? "" : opt
+                      )
+                    }
+                  >
+                    {opt}
+                  </SelectableChip>
+                ))}
               </div>
             </div>
 
@@ -897,13 +960,22 @@ export const OnboardingWizard: React.FC = () => {
               </label>
               <div className="flex flex-wrap gap-2">
                 {ORIENTATION_OPTIONS.map((o) => {
+                  const allowed = isOrientationAllowedForGender(formData.gender, o.value);
                   const selected = formData.orientation === o.value;
                   return (
                     <SelectableChip
                       key={o.value}
                       selected={selected}
+                      disabled={!allowed}
                       shape="rect"
-                      onClick={() => handleChange("orientation", o.value)}
+                      onClick={() => {
+                        if (!allowed) return;
+                        handleChange("orientation", o.value);
+                        const allowedGenders = GENDER_OPTIONS.filter((g) =>
+                          isPreferredGenderAllowed(formData.gender, o.value, g.value)
+                        ).map((g) => g.value);
+                        handleChange("preferredGenders", allowedGenders);
+                      }}
                     >
                       {o.label}
                     </SelectableChip>
@@ -983,24 +1055,78 @@ export const OnboardingWizard: React.FC = () => {
 
             {/* Qualifications & Degrees (Multiple) */}
             <div className="space-y-4">
+              {/* + Add Qualification Button (Above qualification cards) */}
+              <div>
+                <button
+                  type="button"
+                  onClick={handleAddEducation}
+                  className="px-4 py-2 text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-xl border border-brand-200 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Qualification</span>
+                </button>
+              </div>
+
               <div className="space-y-3">
-                {(formData.educations || []).map((edu, idx) => (
+                {(formData.educations || []).map((edu, idx) => {
+                  const isEditing = editingEduIndex === idx;
+                  if (!isEditing) {
+                    return (
+                      <div
+                        key={idx}
+                        className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-900 truncate">
+                            {edu.degreeName || edu.degree}
+                            {edu.major ? ` • ${edu.major}` : ""}
+                          </p>
+                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                            {edu.institution || "Institution not specified"}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setEditingEduIndex(idx)}
+                            className="px-2.5 py-1 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleRemoveEducation(idx);
+                              setEditingEduIndex(null);
+                            }}
+                            title="Remove qualification"
+                            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
                   <div
                     key={idx}
                     className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3 relative group"
                   >
-                    {formData.educations.length > 1 && (
-                      <div className="flex items-center justify-end">
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveEducation(idx)}
-                          title="Remove qualification"
-                          className="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    )}
+                    <div className="flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleRemoveEducation(idx);
+                          setEditingEduIndex(null);
+                        }}
+                        title="Remove qualification"
+                        className="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
 
                     <div className="space-y-3">
                       <div>
@@ -1077,20 +1203,34 @@ export const OnboardingWizard: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
 
-              {/* + Add Qualification Button (Below qualification cards) */}
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={handleAddEducation}
-                  className="px-4 py-2 text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-xl border border-brand-200 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Qualification</span>
-                </button>
+                    <div className="flex justify-end pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!edu.institution.trim()) {
+                            setError("Please enter the institution / school / university.");
+                            return;
+                          }
+                          if (edu.degree !== "High School" && !edu.degreeName) {
+                            setError("Please select a degree.");
+                            return;
+                          }
+                          setError(null);
+                          setFormData((prev) => ({
+                            ...prev,
+                            educations: sortEducationsByQualification(prev.educations || []),
+                          }));
+                          setEditingEduIndex(null);
+                        }}
+                        className="px-4 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -1105,24 +1245,21 @@ export const OnboardingWizard: React.FC = () => {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  SECTOR
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  SECTOR OF WORK
                 </label>
-                <div className="flex flex-wrap gap-2">
-                  {SECTOR_OPTIONS.map((sec) => {
-                    const selected = formData.sector === sec;
-                    return (
-                      <SelectableChip
-                        key={sec}
-                        selected={selected}
-                        shape="rect"
-                        onClick={() => handleChange("sector", sec)}
-                      >
-                        {sec}
-                      </SelectableChip>
-                    );
-                  })}
-                </div>
+                <select
+                  value={formData.sector}
+                  onChange={(e) => handleChange("sector", e.target.value)}
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500"
+                >
+                  <option value="">Select</option>
+                  {SECTOR_OPTIONS.map((sec) => (
+                    <option key={sec} value={sec}>
+                      {sec}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -1135,6 +1272,24 @@ export const OnboardingWizard: React.FC = () => {
                   onChange={(e) => handleChange("profession", e.target.value)}
                   className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  SALARY RANGE
+                </label>
+                <select
+                  value={formData.salaryRange || ""}
+                  onChange={(e) => handleChange("salaryRange", e.target.value)}
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500"
+                >
+                  <option value="">Select</option>
+                  {SALARY_RANGE_OPTIONS.map((sal) => (
+                    <option key={sal} value={sal}>
+                      {sal}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
           </div>
@@ -1250,7 +1405,7 @@ export const OnboardingWizard: React.FC = () => {
                 <label className="aspect-square rounded-2xl border-2 border-dashed border-slate-300 hover:border-brand-500 flex flex-col items-center justify-center gap-1.5 text-slate-500 hover:text-brand-600 transition-all cursor-pointer bg-slate-50/50 hover:bg-brand-50/20 p-2 text-center group">
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     multiple
                     onChange={handleFileUpload}
                     className="hidden"
@@ -1259,14 +1414,20 @@ export const OnboardingWizard: React.FC = () => {
                   <span className="text-[11px] font-bold text-slate-700 group-hover:text-brand-600">
                     + Upload Photo
                   </span>
-                  <span className="text-[9px] text-slate-400">PNG, JPG, WebP</span>
+                  <span className="text-[9px] text-slate-400">JPG, PNG, WebP (Max 10 MB)</span>
                 </label>
               )}
             </div>
 
-            <p className="text-xs text-slate-400">
-              You can upload up to 6 photos. The first photo will be your primary profile picture.
-            </p>
+            <div className="text-xs text-slate-400 space-y-1">
+              <p className="font-semibold text-slate-500">Note:</p>
+              <ul className="list-disc list-inside space-y-0.5 pl-1">
+                <li>You can upload up to 6 photos.</li>
+                <li>Supported formats: JPG, PNG, WebP.</li>
+                <li>Max size per photo: 10 MB</li>
+                <li>The first photo will be your primary profile picture.</li>
+              </ul>
+            </div>
           </div>
         )}
 
@@ -1298,21 +1459,21 @@ export const OnboardingWizard: React.FC = () => {
 
             {/* Dietary Preferences */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 DIETARY PREFERENCE
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {["Vegetarian", "Vegan", "Eggetarian", "Non-Vegetarian"].map((dietOption) => (
-                  <SelectableChip
-                    key={dietOption}
-                    selected={formData.diet === dietOption}
-                    shape="rect"
-                    onClick={() => handleChange("diet", dietOption)}
-                  >
+              <select
+                value={formData.diet}
+                onChange={(e) => handleChange("diet", e.target.value)}
+                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500"
+              >
+                <option value="">Select</option>
+                {DIET_OPTIONS.map((dietOption) => (
+                  <option key={dietOption} value={dietOption}>
                     {dietOption}
-                  </SelectableChip>
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
 
             {/* Drinking Habits (Separately) */}
@@ -1414,7 +1575,7 @@ export const OnboardingWizard: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
-                {HOBBY_OPTIONS.map((hobby) => {
+                {Array.from(new Set([...HOBBY_OPTIONS, ...formData.hobbies])).map((hobby) => {
                   const selected = formData.hobbies.includes(hobby);
                   return (
                     <SelectableChip
@@ -1427,6 +1588,41 @@ export const OnboardingWizard: React.FC = () => {
                     </SelectableChip>
                   );
                 })}
+              </div>
+
+              {/* Add Custom Hobby */}
+              <div className="mt-3 flex gap-2">
+                <input
+                  type="text"
+                  value={customHobbyInput}
+                  maxLength={30}
+                  onChange={(e) => setCustomHobbyInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      const trimmed = customHobbyInput.trim();
+                      if (trimmed.length >= 2 && !formData.hobbies.some((h) => h.toLowerCase() === trimmed.toLowerCase())) {
+                        handleChange("hobbies", [...formData.hobbies, trimmed]);
+                        setCustomHobbyInput("");
+                      }
+                    }
+                  }}
+                  placeholder="Add a custom hobby..."
+                  className="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const trimmed = customHobbyInput.trim();
+                    if (trimmed.length >= 2 && !formData.hobbies.some((h) => h.toLowerCase() === trimmed.toLowerCase())) {
+                      handleChange("hobbies", [...formData.hobbies, trimmed]);
+                      setCustomHobbyInput("");
+                    }
+                  }}
+                  className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  + Add
+                </button>
               </div>
             </div>
           </div>
@@ -1465,6 +1661,19 @@ export const OnboardingWizard: React.FC = () => {
           </button>
         </div>
       </div>
+      {cropQueue.length > 0 && (
+        <ImageCropModal
+          imageSrc={cropQueue[0]}
+          onCancel={() => setCropQueue((prev) => prev.slice(1))}
+          onCropComplete={(croppedDataUrl) => {
+            setFormData((prev) => {
+              if (prev.photos.length >= 6) return prev;
+              return { ...prev, photos: [...prev.photos, croppedDataUrl] };
+            });
+            setCropQueue((prev) => prev.slice(1));
+          }}
+        />
+      )}
     </div>
   );
 };
